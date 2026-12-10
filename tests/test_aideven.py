@@ -316,6 +316,19 @@ class TestAiDevenEndToEnd(unittest.TestCase):
             update_application_status(pkg["id"], "interview", db_path=db)
             self.assertEqual(list_applications(db_path=db)["counts"]["interview"], 1)
 
+    def test_21_morning_brief_interactions_and_bulk_archive(self) -> None:
+        from copilot.conversations_store import ConversationsStore
+
+        with tempfile.TemporaryDirectory() as tmp:
+            st = ConversationsStore(db_path=Path(tmp) / "c.db")
+            st.record_outbound("a@co.mu", "Co A", "Dir", "Deven", "Hi", "Body", "en", "sent")
+            st.record_outbound("b@co.mu", "Co B", "Dir", "Deven", "Hi", "Body", "en", "failed", "550")
+            self.assertEqual(len(st.list_threads(include_archived=False)), 2)
+            res = st.archive_many(["a@co.mu", "b@co.mu"])
+            self.assertEqual(res["archived_count"], 2)
+            self.assertEqual(len(st.list_threads(include_archived=False)), 0)
+            self.assertEqual(len(st.list_threads(include_archived=True)), 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

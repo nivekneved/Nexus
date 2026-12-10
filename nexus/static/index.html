@@ -529,10 +529,31 @@
               <div class="pulse-lbl">Pipeline Leads</div>
             </div>
             <div class="pulse-tile">
-              <div class="pulse-val" id="pulseSkills">8</div>
+              <div class="pulse-val" id="pulseSkills">13</div>
               <div class="pulse-lbl">Co-Pilot Skills</div>
             </div>
           </div>
+        </div>
+
+        <!-- 6. All Interactions Status & Bulk Archive -->
+        <div class="card span-12">
+          <div class="card-head" style="flex-wrap:wrap;gap:10px;">
+            <div>
+              <span class="card-title">All Interactions &amp; Outreach Status</span>
+              <span class="badge" id="interSummaryBadge" style="margin-left:8px;">0 active</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label style="font-size:0.78rem;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="interSelectAll" onchange="toggleSelectAllInteractions(this.checked)" /> Select All
+              </label>
+              <button class="chip" style="border-color:var(--amber);color:var(--amber);" onclick="archiveSelectedInteractions()">🗄 Archive Selected</button>
+              <button class="chip" onclick="syncClientReplies().then(()=>loadMorningBrief())">🔄 Sync Replies</button>
+              <label style="font-size:0.78rem;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="interShowArch" onchange="loadMorningInteractions()" /> Show Archived
+              </label>
+            </div>
+          </div>
+          <div class="prospect-list" id="morningInterList" style="max-height:360px;"></div>
         </div>
       </div>
 
@@ -2364,6 +2385,78 @@ Manual admin invoice fix | 1</textarea>
       document.getElementById('pulseAgents').textContent = briefData.pulse.working_agents;
       document.getElementById('pulseLeads').textContent = briefData.pulse.leads_in_pipeline;
       document.getElementById('pulseSkills').textContent = briefData.pulse.active_skills;
+
+      renderMorningInteractions(briefData.interactions || [], briefData.interaction_counts || {});
+    }
+
+    function renderMorningInteractions(rows, counts) {
+      const b = document.getElementById('interSummaryBadge');
+      if (counts && typeof counts.active === 'number') {
+        b.textContent = `${counts.active} active · ${counts.sent || 0} sent · ${counts.replied || 0} replied · ${counts.failed || 0} failed · ${counts.archived || 0} archived`;
+      } else {
+        b.textContent = `${rows.length} shown`;
+      }
+      const list = document.getElementById('morningInterList');
+      list.innerHTML = '';
+      document.getElementById('interSelectAll').checked = false;
+      if (!rows.length) {
+        list.innerHTML = '<div class="prospect-row"><div class="prospect-name">No active interactions</div><div class="prospect-meta">Sent deals, job applications, and WhatsApp follow-ups appear here with live status.</div></div>';
+        return;
+      }
+      for (const t of rows) {
+        const st = (t.status || 'sent').toLowerCase();
+        const stLabel = st === 'replied' ? '🔥 REPLIED' : (st === 'won' ? '✓ WON' : (st === 'failed' ? '✗ FAILED' : (st === 'archived' ? '🗄 ARCHIVED' : '✓ SENT')));
+        const row = document.createElement('div');
+        row.className = 'prospect-row';
+        row.style.cursor = 'default';
+        row.innerHTML =
+          `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">` +
+            `<label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-width:220px;">` +
+              `<input type="checkbox" class="inter-cb" value="${escHtml(t.client_email)}" />` +
+              `<div><div class="prospect-name">${escHtml(t.company)} <span class="badge${st === 'failed' || st === 'archived' ? ' warn' : ''}" style="font-size:0.68rem;padding:2px 8px;margin-left:6px;">${stLabel}</span></div>` +
+              `<div class="prospect-meta">✉ ${escHtml(t.client_email)} · ${t.msg_count || 1} msg(s) · ${escHtml(t.last_time || '')} · ${escHtml((t.last_preview || '').slice(0, 90))}</div></div>` +
+            `</label>` +
+            `<div style="display:flex;gap:6px;flex-shrink:0;">` +
+              `<button class="chip" onclick="jumpToThread('${escHtml(t.client_email)}')">💬 Open</button>` +
+              (st !== 'archived' ? `<button class="chip" style="border-color:var(--amber);color:var(--amber);" onclick="archiveOneInteraction('${escHtml(t.client_email)}')">Archive</button>` : '') +
+            `</div>` +
+          `</div>`;
+        list.appendChild(row);
+      }
+    }
+
+    async function loadMorningInteractions() {
+      const showArch = document.getElementById('interShowArch').checked;
+      const r = await fetch(`/api/deals/conversations?include_archived=${showArch ? 'true' : 'false'}`);
+      const d = await r.json();
+      renderMorningInteractions(d.threads || [], null);
+    }
+
+    function toggleSelectAllInteractions(checked) {
+      document.querySelectorAll('.inter-cb').forEach(cb => { cb.checked = checked; });
+    }
+
+    async function archiveOneInteraction(emailAddr) {
+      await fetch('/api/deals/conversations/archive-bulk', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emails: [emailAddr] })
+      });
+      loadMorningBrief();
+    }
+
+    async function archiveSelectedInteractions() {
+      const emails = Array.from(document.querySelectorAll('.inter-cb:checked')).map(cb => cb.value);
+      if (!emails.length) return;
+      await fetch('/api/deals/conversations/archive-bulk', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emails })
+      });
+      loadMorningBrief();
+    }
+
+    function jumpToThread(emailAddr) {
+      showStage(2, document.querySelectorAll('.step-btn')[1]);
+      openConversationThread(emailAddr);
     }
 
     async function resolveApp(id, ok) {

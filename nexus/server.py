@@ -350,6 +350,17 @@ def morning_brief() -> dict[str, Any]:
     hour = datetime.now().hour
     greeting = "Good morning, Deven" if hour < 12 else ("Good afternoon, Deven" if hour < 18 else "Good evening, Deven")
 
+    all_threads = conversations_store.list_threads(include_archived=True)
+    active_interactions = [t for t in all_threads if t.get("status") != "archived"]
+    inter_counts = {
+        "active": len(active_interactions),
+        "sent": sum(1 for t in active_interactions if t.get("status") == "sent"),
+        "replied": sum(1 for t in active_interactions if t.get("status") == "replied"),
+        "failed": sum(1 for t in active_interactions if t.get("status") == "failed"),
+        "won": sum(1 for t in active_interactions if t.get("status") == "won"),
+        "archived": sum(1 for t in all_threads if t.get("status") == "archived"),
+    }
+
     return {
         "ok": True,
         "greeting": greeting,
@@ -361,6 +372,8 @@ def morning_brief() -> dict[str, Any]:
         "owned_assets": cfg.get("owned_ip_assets", []),
         "pending_approvals": pending,
         "creator_override": tool_guard.creator_override,
+        "interactions": active_interactions,
+        "interaction_counts": inter_counts,
         "pulse": {
             "mau_companies": mau_companies,
             "leads_in_pipeline": leads_count,
@@ -541,12 +554,22 @@ def api_send_whatsapp_prospect(req: ProspectWhatsAppReq) -> dict[str, Any]:
     )
 
 
+class BulkArchiveReq(BaseModel):
+    emails: list[str] = Field(default_factory=list)
+
+
 @app.get("/api/deals/conversations")
-def list_deal_conversations(q: str = "", status: str = "") -> dict[str, Any]:
+def list_deal_conversations(q: str = "", status: str = "", include_archived: bool = False) -> dict[str, Any]:
     """List all contacted clients with message/reply counts and status."""
-    threads = conversations_store.list_threads(query=q, status=status)
+    threads = conversations_store.list_threads(query=q, status=status, include_archived=include_archived)
     replied = sum(1 for t in threads if t.get("status") == "replied")
     return {"ok": True, "count": len(threads), "replied_count": replied, "threads": threads}
+
+
+@app.post("/api/deals/conversations/archive-bulk")
+def archive_deal_conversations_bulk(req: BulkArchiveReq) -> dict[str, Any]:
+    """Archive one or multiple client interactions at once."""
+    return conversations_store.archive_many(req.emails)
 
 
 @app.post("/api/deals/conversations/sync-replies")

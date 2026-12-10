@@ -156,7 +156,7 @@ class ConversationsStore:
             conn.commit()
         return True
 
-    def list_threads(self, query: str = "", status: str = "") -> list[dict[str, Any]]:
+    def list_threads(self, query: str = "", status: str = "", include_archived: bool = False) -> list[dict[str, Any]]:
         q = query.strip().lower()
         st = status.strip().lower()
         with closing(sqlite3.connect(str(self.db_path))) as conn:
@@ -168,12 +168,14 @@ class ConversationsStore:
                        (SELECT count(*) FROM messages m WHERE m.client_email = t.client_email AND m.direction = 'inbound') AS reply_count
                 FROM threads t
                 ORDER BY t.last_activity_ts DESC
-                LIMIT 100;
+                LIMIT 150;
                 """
             ).fetchall()
         out = []
         for r in rows:
             item = dict(r)
+            if not include_archived and not st and item["status"].lower() == "archived":
+                continue
             if st and item["status"].lower() != st:
                 continue
             if q and q not in item["company"].lower() and q not in item["client_email"].lower() and q not in item["last_preview"].lower():
@@ -181,6 +183,17 @@ class ConversationsStore:
             item["last_time"] = time.strftime("%Y-%m-%d %H:%M", time.localtime(item["last_activity_ts"])) if item["last_activity_ts"] else ""
             out.append(item)
         return out
+
+    def archive_many(self, client_emails: list[str]) -> dict[str, Any]:
+        clean = [e.strip().lower() for e in client_emails if e and e.strip()]
+        if not clean:
+            return {"ok": True, "archived_count": 0}
+        with closing(sqlite3.connect(str(self.db_path))) as conn:
+            placeholders = ",".join("?" for _ in clean)
+            cur = conn.execute(f"UPDATE threads SET status = 'archived' WHERE client_email IN ({placeholders});", clean)
+            conn.commit()
+            n = cur.rowcount
+        return {"ok": True, "archived_count": n, "emails": clean}
 
     def get_thread(self, client_email: str) -> dict[str, Any]:
         addr = client_email.strip().lower()
