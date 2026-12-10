@@ -38,6 +38,7 @@ for p in (str(ROOT_DIR), str(PLATFORM_DIR)):
 load_dotenv(ROOT_DIR / ".env")
 
 from copilot.conversations_store import ConversationsStore
+from copilot.outreach_autopilot import OutreachAutopilot
 from copilot.runtime import chat_gemini, chat_ollama, discover_skills, run_tool
 from copilot.synergy_engine import log_error, read_recent_logs, run_collaborative_chain, self_heal_and_improve
 from nexus.core.artex_guard import LLMProfile, LLMPool, LLMRecorder, MaskedNotifier, ToolGuard
@@ -58,6 +59,7 @@ llm_pool = LLMPool(
 )
 memory_client = MemoryClient()
 conversations_store = ConversationsStore()
+outreach_autopilot = OutreachAutopilot(conversations_store)
 
 # Mount Mau-AI local sovereign engine if available
 try:
@@ -115,6 +117,7 @@ def kill_all_activities() -> dict[str, Any]:
     """Instant Red Kill Switch — stops all aiDeven activity and terminates the server immediately with zero prompts."""
     import threading
 
+    outreach_autopilot.stop()
     tool_guard.pending.clear()
     tool_guard.creator_override = False
     tool_guard._log({"ts": time.time(), "tool": "system.kill", "status": "terminated", "reason": "Creator pressed instant Red Kill Switch"})
@@ -512,6 +515,41 @@ def set_deal_conversation_status(client_email: str, req: ThreadStatusReq) -> dic
         return conversations_store.update_status(client_email, req.status)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class AutopilotStartReq(BaseModel):
+    batch_size: int = Field(default=5, ge=1, le=20)
+    interval_hours: float = Field(default=4.0, ge=0.5, le=24.0)
+    lang: str = "en"
+    allow_generic_fallback: bool = False
+
+
+@app.get("/api/deals/autopilot/status")
+def api_autopilot_status() -> dict[str, Any]:
+    return outreach_autopilot.status()
+
+
+@app.post("/api/deals/autopilot/start")
+def api_autopilot_start(req: AutopilotStartReq) -> dict[str, Any]:
+    return outreach_autopilot.start(
+        batch_size=req.batch_size,
+        interval_hours=req.interval_hours,
+        lang=req.lang,
+        allow_generic_fallback=req.allow_generic_fallback,
+    )
+
+
+@app.post("/api/deals/autopilot/stop")
+def api_autopilot_stop() -> dict[str, Any]:
+    return outreach_autopilot.stop()
+
+
+@app.post("/api/deals/autopilot/run-now")
+def api_autopilot_run_now(req: AutopilotStartReq) -> dict[str, Any]:
+    outreach_autopilot.batch_size = req.batch_size
+    outreach_autopilot.lang = "fr" if req.lang.lower().startswith("fr") else "en"
+    outreach_autopilot.allow_generic_fallback = req.allow_generic_fallback
+    return outreach_autopilot.run_one_batch()
 
 
 class SynergyChainReq(BaseModel):

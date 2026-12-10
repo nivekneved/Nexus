@@ -1,0 +1,248 @@
+"""
+aiDeven Autonomous 4-Hour Outreach Autopilot
+--------------------------------------------
+Sends up to `batch_size` (default 5) personalized emails to `batch_size` different
+uncontacted Mauritius prospects every `interval_hours` (default 4.0h).
+
+Built-in protections:
+  - Strict deduplication against `nexus/data/conversations.db` (never emails same company/domain twice)
+  - Real Target Lock-On enrichment (prioritizes named decision-makers; skips generic info@ unless explicitly enabled)
+  - Pre-send DNS MX Bounce Shield (blocks NXDOMAIN / zero-MX domains before SMTP)
+  - Records every sent/skipped attempt in `conversations.db` (`sender_label="aiDeven Autopilot"`) and `data/synergy_log.jsonl`
+  - Auto-syncs IMAP replies each cycle
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import smtplib
+import sqlite3
+import threading
+import time
+from contextlib import closing
+from email.message import EmailMessage
+from pathlib import Path
+from typing import Any
+
+from copilot.conversations_store import ConversationsStore
+from copilot.synergy_engine import _append_jsonl, log_error, SYNERGY_LOG
+from skills.target_intelligence.tools import lock_on_target
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+MAU_DB = ROOT_DIR / "local_ai" / "mau.db"
+STATE_PATH = ROOT_DIR / "data" / "outreach_autopilot.json"
+
+
+class OutreachAutopilot:
+    def __init__(self, store: ConversationsStore) -> None:
+        self.store = store
+        self._stop_event = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._lock = threading.Lock()
+        self.running: bool = False
+        self.batch_size: int = 5
+        self.interval_hours: float = 4.0
+        self.lang: str = "en"
+        self.allow_generic_fallback: bool = False
+        self.total_sent: int = 0
+        self.last_run_ts: float = 0.0
+        self.next_run_ts: float = 0.0
+        self.recent_runs: list[dict[str, Any]] = []
+        self._load_state()
+
+    def _load_state(self) -> None:
+        if not STATE_PATH.exists():
+            return
+        try:
+            d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+            self.total_sent = int(d.get("total_sent", 0))
+            self.last_run_ts = float(d.get("last_run_ts", 0.0))
+            self.recent_runs = list(d.get("recent_runs", []))[-10:]
+        except Exception:
+            pass
+
+    def _save_state(self) -> None:
+        STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        STATE_PATH.write_text(
+            json.dumps(
+                {
+                    "running": self.running,
+                    "batch_size": self.batch_size,
+                    "interval_hours": self.interval_hours,
+                    "lang": self.lang,
+                    "allow_generic_fallback": self.allow_generic_fallback,
+                    "total_sent": self.total_sent,
+                    "last_run_ts": self.last_run_ts,
+                    "next_run_ts": self.next_run_ts,
+                    "recent_runs": self.recent_runs[-10:],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+    def status(self) -> dict[str, Any]:
+        return {
+            "ok": True,
+            "running": self.running,
+            "batch_size": self.batch_size,
+            "interval_hours": self.interval_hours,
+            "lang": self.lang,
+            "allow_generic_fallback": self.allow_generic_fallback,
+            "total_sent": self.total_sent,
+            "last_run_iso": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(self.last_run_ts)) if self.last_run_ts else "Never",
+            "next_run_iso": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(self.next_run_ts)) if (self.running and self.next_run_ts) else "—",
+            "recent_runs": self.recent_runs[-5:],
+        }
+
+    def _get_uncontacted_candidates(self, scan_limit: int = 80) -> list[dict[str, str]]:
+        contacted = self.store.list_threads()
+        seen_companies = {t["company"].strip().lower() for t in contacted if t.get("company")}
+        seen_domains = {t["client_email"].split("@", 1)[-1].lower() for t in contacted if "@" in t.get("client_email", "")}
+
+        if not MAU_DB.exists():
+            return []
+        with closing(sqlite3.connect(str(MAU_DB))) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                "SELECT legal_name, district, domains, phones FROM entities "
+                "WHERE domains IS NOT NULL AND length(domains) > 3 "
+                "ORDER BY id ASC LIMIT ?;",
+                (scan_limit,),
+            ).fetchall()
+
+        out: list[dict[str, str]] = []
+        for r in rows:
+            comp = str(r["legal_name"] or "").strip()
+            dom = str(r["domains"] or "").split(",")[0].strip().lower().replace("https://", "").replace("http://", "").split("/")[0]
+            if not comp or not dom:
+                continue
+            if comp.lower() in seen_companies or dom in seen_domains:
+                continue
+            seen_domains.add(dom)
+            out.append({"company": comp, "domain": dom, "district": str(r["district"] or "Mauritius")})
+        return out
+
+    def _compose_email(self, company: str, contact_name: str, angle: str, lang: str) -> tuple[str, str]:
+        if lang == "fr":
+            subj = f"Audit Express 48h Architecture IT & Sécurité — {company}"
+            body = (
+                f"Bonjour {contact_name},\n\n"
+                f"Après plus de 20 ans en direction informatique à Maurice, j'accompagne au maximum 3 équipes dirigeantes à la fois sur l'audit technique et l'automatisation clé en main.\n\n"
+                f"En consultant l'empreinte publique de {company}, j'ai noté un point rapide d'amélioration : {angle}.\n\n"
+                f"Je propose un Audit Express 48h Architecture IT & Risques Prestataires à tarif fixe (Rs 25,000 – 35,000, sans engagement de développement). "
+                f"Un échange de 15 minutes entre 09h30 et 12h30 cette semaine vous conviendrait-il ?\n\n"
+                f"Cordialement,\nKaruna Deven Pawaray\nFractional CTO & Technical Director (Maurice)"
+            )
+            return subj, body
+
+        subj = f"48-Hour Executive IT Architecture & Security Audit — {company}"
+        body = (
+            f"Hi {contact_name},\n\n"
+            f"After 20+ years leading IT operations in Mauritius, I now work exclusively with a maximum of 3 leadership teams at a time on high-leverage technical oversight and turnkey automation.\n\n"
+            f"Reviewing {company}'s public web footprint, I noticed an actionable quick win: {angle}.\n\n"
+            f"I offer a flat-fee 48-Hour Executive IT Architecture & Vendor Risk Audit (Rs 25,000 – 35,000, zero long agency retainers). "
+            f"Would a brief 15-minute call during my 09:30–12:30 MUT window this week make sense?\n\n"
+            f"Best regards,\nKaruna Deven Pawaray\nFractional CTO & Technical Director (Mauritius)"
+        )
+        return subj, body
+
+    def run_one_batch(self) -> dict[str, Any]:
+        """Execute one batch of up to `self.batch_size` emails to distinct uncontacted prospects."""
+        with self._lock:
+            t0 = time.perf_counter()
+            user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
+            pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
+            smtp_host = (os.getenv("SMTP_SERVER") or "smtp.gmail.com").strip()
+            if not user or not pwd:
+                return {"ok": False, "error": "SMTP credentials not configured in .env", "sent_count": 0}
+
+            candidates = self._get_uncontacted_candidates(scan_limit=120)
+            sent: list[dict[str, str]] = []
+            skipped: list[dict[str, str]] = []
+
+            for cand in candidates:
+                if len(sent) >= self.batch_size or self._stop_event.is_set():
+                    break
+                intel = lock_on_target(cand["company"], cand["domain"])
+                if not intel.get("mx_deliverable"):
+                    skipped.append({"company": cand["company"], "reason": intel.get("mx_note", "No MX")})
+                    continue
+
+                direct = intel.get("direct_emails") or []
+                generic = intel.get("generic_emails") or []
+                target_email = direct[0] if direct else (generic[0] if (self.allow_generic_fallback and generic) else "")
+                if not target_email:
+                    skipped.append({"company": cand["company"], "reason": "No direct decision-maker email (generic skipped)"})
+                    continue
+
+                subj, body = self._compose_email(cand["company"], intel.get("contact_name", "Director"), intel.get("recommended_sales_angle", ""), self.lang)
+                msg = EmailMessage()
+                msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
+                msg["To"] = target_email
+                msg["Subject"] = subj
+                msg.set_content(body)
+
+                try:
+                    with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:
+                        srv.login(user, pwd)
+                        srv.send_message(msg)
+                    self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "sent", "")
+                    sent.append({"company": cand["company"], "email": target_email})
+                    self.total_sent += 1
+                    time.sleep(2.0)  # polite pacing between SMTP sends
+                except Exception as exc:
+                    self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "failed", str(exc))
+                    log_error("outreach_autopilot.send", str(exc), {"to": target_email})
+                    skipped.append({"company": cand["company"], "reason": f"SMTP error: {exc}"})
+
+            # Sync replies after batch
+            reply_sync = self.store.sync_imap_replies()
+            self.last_run_ts = time.time()
+            run_summary = {
+                "iso_time": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "sent_count": len(sent),
+                "skipped_count": len(skipped),
+                "sent": sent,
+                "new_replies": reply_sync.get("new_replies", 0),
+                "elapsed_s": round(time.perf_counter() - t0, 1),
+            }
+            self.recent_runs.append(run_summary)
+            self._save_state()
+            _append_jsonl(SYNERGY_LOG, {"event": "outreach_autopilot_batch", **run_summary})
+            return {"ok": True, **run_summary}
+
+    def _loop(self) -> None:
+        while not self._stop_event.is_set():
+            self.run_one_batch()
+            wait_sec = max(60.0, self.interval_hours * 3600.0)
+            self.next_run_ts = time.time() + wait_sec
+            self._save_state()
+            if self._stop_event.wait(timeout=wait_sec):
+                break
+        self.running = False
+        self.next_run_ts = 0.0
+        self._save_state()
+
+    def start(self, batch_size: int = 5, interval_hours: float = 4.0, lang: str = "en", allow_generic_fallback: bool = False) -> dict[str, Any]:
+        if self.running:
+            return self.status()
+        self.batch_size = max(1, min(int(batch_size), 20))
+        self.interval_hours = max(0.5, min(float(interval_hours), 24.0))
+        self.lang = "fr" if str(lang).lower().startswith("fr") else "en"
+        self.allow_generic_fallback = bool(allow_generic_fallback)
+        self._stop_event.clear()
+        self.running = True
+        self.next_run_ts = time.time()
+        self._save_state()
+        self._thread = threading.Thread(target=self._loop, name="aiDeven-OutreachAutopilot", daemon=True)
+        self._thread.start()
+        return self.status()
+
+    def stop(self) -> dict[str, Any]:
+        self._stop_event.set()
+        self.running = False
+        self.next_run_ts = 0.0
+        self._save_state()
+        return self.status()

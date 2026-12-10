@@ -365,7 +365,128 @@ def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
     }
 
 
+def harvest_live_mauritius_companies(sector: str = "all", limit: int = 150) -> dict[str, Any]:
+    """Fetch fresh, real operating Mauritian companies (hotels, travel agencies, clinics, offices) from official OpenStreetMap Overpass API and upsert into local_ai/mau.db."""
+    bbox = "-20.53,57.30,-19.97,57.82"
+    sec = sector.strip().lower()
+    filters = []
+    if sec in ("all", "travel", "hotels"):
+        filters += [
+            f'nwr["tourism"~"hotel|resort"]["name"]({bbox});',
+            f'nwr["shop"="travel_agency"]["name"]({bbox});',
+            f'nwr["office"="travel_agent"]["name"]({bbox});',
+        ]
+    if sec in ("all", "medical", "clinics"):
+        filters += [
+            f'nwr["amenity"~"clinic|hospital|dentist|doctors"]["name"]({bbox});',
+        ]
+    if sec in ("all", "sme", "corporate"):
+        filters += [
+            f'nwr["office"~"company|it|financial|accountant|estate_agent|insurance|lawyer"]["name"]({bbox});',
+        ]
+    if not filters:
+        filters = [f'nwr["office"]["name"]({bbox});']
+
+    query = f"[out:json][timeout:25];(\n" + "\n".join(filters) + "\n);out tags center;"
+    endpoints = [
+        "https://overpass.private.coffee/api/interpreter",
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+    ]
+    elements: list[dict[str, Any]] = []
+    used_ep = ""
+    last_err = ""
+    for ep in endpoints:
+        try:
+            with httpx.Client(timeout=28.0, headers={"User-Agent": "aiDeven-Mauritius-Directory/1.0"}) as client:
+                r = client.post(ep, data={"data": query})
+                if r.status_code == 200 and r.text.strip().startswith("{"):
+                    elements = r.json().get("elements") or []
+                    used_ep = ep
+                    break
+                last_err = f"HTTP {r.status_code} (non-JSON response)"
+        except Exception as exc:
+            last_err = str(exc)
+
+    if not elements:
+        return {"ok": False, "error": f"Could not fetch live Mauritius directory ({last_err})", "inserted": 0, "updated": 0}
+
+    inserted = 0
+    updated = 0
+    with_website = 0
+    with_email = 0
+    samples: list[dict[str, str]] = []
+
+    with closing(sqlite3.connect(str(MAU_DB))) as conn:
+        for el in elements:
+            tags = el.get("tags") or {}
+            name = str(tags.get("name") or "").strip()
+            if len(name) < 3:
+                continue
+            website = str(tags.get("website") or tags.get("contact:website") or tags.get("url") or "").strip()
+            email_val = str(tags.get("email") or tags.get("contact:email") or "").strip().lower()
+            phone = str(tags.get("phone") or tags.get("contact:phone") or "").strip()
+            city = str(tags.get("addr:city") or tags.get("addr:suburb") or "Mauritius").strip()
+
+            clean_dom = ""
+            if website:
+                clean_dom = re.sub(r"^https?://", "", website).split("/")[0].strip().lower()
+                if clean_dom.startswith("www."):
+                    clean_dom = clean_dom[4:]
+            elif email_val and "@" in email_val:
+                clean_dom = email_val.split("@", 1)[-1].lower()
+
+            # Require at least a website, email, or phone so we only keep actionable real businesses
+            if not (clean_dom or phone or email_val):
+                continue
+
+            if clean_dom:
+                with_website += 1
+            if email_val:
+                with_email += 1
+
+            existing = conn.execute("SELECT id FROM entities WHERE lower(legal_name) = lower(?) LIMIT 1;", (name,)).fetchone()
+            if existing:
+                conn.execute(
+                    "UPDATE entities SET district = ?, phones = COALESCE(NULLIF(?, ''), phones), domains = COALESCE(NULLIF(?, ''), domains) WHERE id = ?;",
+                    (city, phone, clean_dom, existing[0]),
+                )
+                updated += 1
+            else:
+                conn.execute(
+                    "INSERT INTO entities(legal_name, brn, vat_no, is_vat_active, district, conglomerate, phones, domains) VALUES (?, '', '', 1, ?, ?, ?, ?);",
+                    (name, city, sec, phone or None, clean_dom or None),
+                )
+                inserted += 1
+
+            # If a direct email was published on OSM, also save it into leads_pipeline.json so Lock On Target sees it immediately
+            if email_val and "@" in email_val and not _is_generic_email(email_val):
+                lp = NEXUS_DATA / "leads_pipeline.json"
+                rows = _load_json_safe(lp)
+                if isinstance(rows, list) and not any(str(x.get("contact_email", "")).lower() == email_val for x in rows if isinstance(x, dict)):
+                    rows.append({"company": name, "contact_name": "Director", "contact_email": email_val, "website": clean_dom, "sector": sec, "status": "verified_osm"})
+                    lp.write_text(json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
+
+            if len(samples) < 8:
+                samples.append({"name": name, "district": city, "domain": clean_dom, "phone": phone, "email": email_val})
+            if (inserted + updated) >= max(10, min(int(limit), 500)):
+                break
+        conn.commit()
+
+    return {
+        "ok": True,
+        "source": used_ep,
+        "sector": sec,
+        "inserted": inserted,
+        "updated": updated,
+        "with_website": with_website,
+        "with_email": with_email,
+        "samples": samples,
+    }
+
+
 TOOLS = {
     "lock_on_target": lock_on_target,
     "list_warm_leads": list_warm_leads,
+    "harvest_live_mauritius_companies": harvest_live_mauritius_companies,
 }

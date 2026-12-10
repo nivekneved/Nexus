@@ -246,6 +246,21 @@ class TestAiDevenEndToEnd(unittest.TestCase):
             store.update_status("ceo@islanddmc.mu", "won")
             self.assertEqual(store.get_thread("ceo@islanddmc.mu")["thread"]["status"], "won")
 
+    def test_17_outreach_autopilot_status_and_controls(self) -> None:
+        from fastapi.testclient import TestClient
+        from nexus.server import app
+
+        client = TestClient(app)
+        st = client.get("/api/deals/autopilot/status")
+        self.assertEqual(st.status_code, 200)
+        body = st.json()
+        self.assertEqual(body["batch_size"], 5)
+        self.assertEqual(body["interval_hours"], 4.0)
+        self.assertFalse(body["running"])
+        sp = client.post("/api/deals/autopilot/stop")
+        self.assertEqual(sp.status_code, 200)
+        self.assertFalse(sp.json()["running"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

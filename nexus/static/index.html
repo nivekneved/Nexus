@@ -562,6 +562,28 @@
       </div>
 
       <div class="bento">
+        <!-- Full-Width 4-Hour Outreach Autopilot Bar -->
+        <div class="card span-12" style="padding:16px 20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div class="card-title" style="margin-bottom:4px;">Autonomous 4-Hour Outreach Engine (5 Prospects / 4h)</div>
+              <div id="apStatusText" style="font-size:0.84rem;color:var(--muted);">Stopped · Deduplicates against Conversations DB · DNS MX Bounce Shield ON</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select class="field-select" id="apLang" style="width:auto;padding:7px 10px;font-size:0.8rem;">
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+              </select>
+              <label style="font-size:0.78rem;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="apAllowGen" /> Allow generic inbox fallback
+              </label>
+              <button class="btn-primary" id="apStartBtn" onclick="startAutopilot()">▶ Start (5 every 4h)</button>
+              <button class="btn-ghost" id="apStopBtn" onclick="stopAutopilot()" style="display:none;">⏹ Stop</button>
+              <button class="btn-ghost" onclick="runAutopilotBatchNow()">⚡ Send 5 Now</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Left: Live Mauritius Prospects -->
         <div class="card span-5">
           <div class="card-head">
@@ -575,11 +597,11 @@
           </div>
           <div class="chip-row">
             <button class="chip" style="border-color:var(--accent);color:var(--accent);font-weight:700;" id="convChip" onclick="loadConversationsList()">💬 Conversations</button>
-            <button class="chip" style="border-color:var(--emerald);color:var(--emerald);" onclick="loadDomainCompanies()">🌐 Real Domains (306)</button>
+            <button class="chip" style="border-color:var(--emerald);color:var(--emerald);" onclick="loadDomainCompanies()">🌐 Real Domains</button>
+            <button class="chip" style="border-color:#38bdf8;color:#38bdf8;" id="harvestBtn" onclick="harvestLiveMauritius()">⬇ Harvest Live MU</button>
             <button class="chip" onclick="quickSector('')">Top Directory</button>
             <button class="chip" onclick="quickSector('Ebene')">Ebene</button>
             <button class="chip" onclick="quickSector('Port Louis')">Port Louis</button>
-            <button class="chip" onclick="quickSector('Medical')">Medical</button>
           </div>
           <div class="prospect-list" id="prospectList"></div>
         </div>
@@ -1139,6 +1161,7 @@ Manual admin invoice fix | 1</textarea>
       document.getElementById('stage-5').style.display = num === 5 ? 'block' : 'none';
       document.getElementById('stage-6').style.display = num === 6 ? 'block' : 'none';
       if (num === 2 && !prospectsLoaded) searchProspects();
+      if (num === 2) loadAutopilotStatus();
       if (num === 4) renderAssetPortfolio();
       if (num === 6) loadSynergyLogs();
     }
@@ -1530,9 +1553,75 @@ Manual admin invoice fix | 1</textarea>
       generateDealDraft();
     }
 
+    async function loadAutopilotStatus() {
+      const r = await fetch('/api/deals/autopilot/status');
+      const d = await r.json();
+      document.getElementById('apStartBtn').style.display = d.running ? 'none' : 'inline-block';
+      document.getElementById('apStopBtn').style.display = d.running ? 'inline-block' : 'none';
+      document.getElementById('apStatusText').textContent = d.running
+        ? `🟢 RUNNING (${d.batch_size} every ${d.interval_hours}h · ${d.lang.toUpperCase()}) · Total sent: ${d.total_sent} · Last: ${d.last_run_iso} · Next: ${d.next_run_iso}`
+        : `Stopped · Total sent by Autopilot: ${d.total_sent} · Last run: ${d.last_run_iso} · Deduplicated + Bounce Shield ON`;
+    }
+
+    async function startAutopilot() {
+      const lang = document.getElementById('apLang').value;
+      const allow_generic_fallback = document.getElementById('apAllowGen').checked;
+      await fetch('/api/deals/autopilot/start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ batch_size: 5, interval_hours: 4.0, lang, allow_generic_fallback })
+      });
+      loadAutopilotStatus();
+    }
+
+    async function stopAutopilot() {
+      await fetch('/api/deals/autopilot/stop', { method: 'POST' });
+      loadAutopilotStatus();
+    }
+
+    async function runAutopilotBatchNow() {
+      const lang = document.getElementById('apLang').value;
+      const allow_generic_fallback = document.getElementById('apAllowGen').checked;
+      document.getElementById('apStatusText').textContent = '⏳ Running batch of 5 prospects (Lock-On + MX check + SMTP)...';
+      const r = await fetch('/api/deals/autopilot/run-now', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ batch_size: 5, interval_hours: 4.0, lang, allow_generic_fallback })
+      });
+      const d = await r.json();
+      document.getElementById('apStatusText').textContent = d.ok
+        ? `✓ Batch done in ${d.elapsed_s}s: ${d.sent_count} sent, ${d.skipped_count} skipped, ${d.new_replies} new replies. Check 💬 Conversations!`
+        : (d.error || 'Batch failed');
+      searchProspects();
+      fetch('/api/deals/conversations').then(x => x.json()).then(c => {
+        document.getElementById('convChip').textContent = `💬 Conversations (${c.count || 0})`;
+      }).catch(() => {});
+    }
+
     function loadDomainCompanies() {
       prospectMode = 'domains';
       searchProspects();
+    }
+
+    async function harvestLiveMauritius() {
+      const btn = document.getElementById('harvestBtn');
+      btn.textContent = '⏳ Harvesting...';
+      document.getElementById('dealStatus').textContent = 'Pulling live Mauritius hotels, travel agencies, clinics & offices from OpenStreetMap...';
+      try {
+        const r = await fetch('/api/copilot/run/target_intelligence/harvest_live_mauritius_companies', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ args: { sector: 'all', limit: 250 } })
+        });
+        const res = (await r.json()).result || {};
+        if (res.ok) {
+          document.getElementById('dealStatus').textContent = `✓ Live MU Harvest: +${res.inserted} new, ${res.updated} updated (${res.with_website} websites, ${res.with_email} emails)!`;
+          prospectMode = 'domains';
+          searchProspects();
+        } else {
+          document.getElementById('dealStatus').textContent = res.error || 'Harvest failed.';
+        }
+      } catch (e) {
+        document.getElementById('dealStatus').textContent = 'Harvest error: ' + e.message;
+      }
+      btn.textContent = '⬇ Harvest Live MU';
     }
 
     function quickSector(q) {
