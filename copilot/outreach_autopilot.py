@@ -49,7 +49,23 @@ class OutreachAutopilot:
         self.last_run_ts: float = 0.0
         self.next_run_ts: float = 0.0
         self.recent_runs: list[dict[str, Any]] = []
+        self.in_progress: bool = False
+        self.current_target: str = ""
+        self.batch_sent_so_far: int = 0
+        self.batch_checked_so_far: int = 0
+        self.live_events: list[dict[str, Any]] = []
         self._load_state()
+
+    def _emit(self, action: str, company: str, detail: str, email: str = "") -> None:
+        self.live_events.insert(0, {
+            "time": time.strftime("%H:%M:%S"),
+            "action": action,
+            "company": company,
+            "email": email,
+            "detail": detail,
+        })
+        if len(self.live_events) > 40:
+            self.live_events = self.live_events[:40]
 
     def _load_state(self) -> None:
         if not STATE_PATH.exists():
@@ -86,6 +102,10 @@ class OutreachAutopilot:
         return {
             "ok": True,
             "running": self.running,
+            "in_progress": self.in_progress,
+            "current_target": self.current_target,
+            "batch_sent_so_far": self.batch_sent_so_far,
+            "batch_checked_so_far": self.batch_checked_so_far,
             "batch_size": self.batch_size,
             "interval_hours": self.interval_hours,
             "lang": self.lang,
@@ -94,6 +114,7 @@ class OutreachAutopilot:
             "last_run_iso": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(self.last_run_ts)) if self.last_run_ts else "Never",
             "next_run_iso": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(self.next_run_ts)) if (self.running and self.next_run_ts) else "—",
             "recent_runs": self.recent_runs[-5:],
+            "live_events": self.live_events[:25],
         }
 
     def _get_uncontacted_candidates(self, scan_limit: int = 80) -> list[dict[str, str]]:
@@ -148,70 +169,97 @@ class OutreachAutopilot:
         )
         return subj, body
 
+    def run_one_batch_async(self) -> dict[str, Any]:
+        """Start a single batch in a background thread so the UI can stream live per-company progress."""
+        if self.in_progress:
+            return {"ok": True, "already_running": True, **self.status()}
+        self._stop_event.clear()
+        threading.Thread(target=self.run_one_batch, name="aiDeven-OutreachBatch", daemon=True).start()
+        return {"ok": True, "started": True, **self.status()}
+
     def run_one_batch(self) -> dict[str, Any]:
         """Execute one batch of up to `self.batch_size` emails to distinct uncontacted prospects."""
         with self._lock:
+            self.in_progress = True
+            self.batch_sent_so_far = 0
+            self.batch_checked_so_far = 0
+            self.current_target = "Loading uncontacted Mauritius companies..."
+            self._emit("BATCH_START", "Autopilot", f"Target: {self.batch_size} emails ({self.lang.upper()})")
             t0 = time.perf_counter()
-            user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
-            pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
-            smtp_host = (os.getenv("SMTP_SERVER") or "smtp.gmail.com").strip()
-            if not user or not pwd:
-                return {"ok": False, "error": "SMTP credentials not configured in .env", "sent_count": 0}
+            try:
+                user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
+                pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
+                smtp_host = (os.getenv("SMTP_SERVER") or "smtp.gmail.com").strip()
+                if not user or not pwd:
+                    self._emit("FAILED", "SMTP Config", "EMAIL_USER / EMAIL_PASSWORD not set in .env")
+                    return {"ok": False, "error": "SMTP credentials not configured in .env", "sent_count": 0}
 
-            candidates = self._get_uncontacted_candidates(scan_limit=120)
-            sent: list[dict[str, str]] = []
-            skipped: list[dict[str, str]] = []
+                candidates = self._get_uncontacted_candidates(scan_limit=120)
+                sent: list[dict[str, str]] = []
+                skipped: list[dict[str, str]] = []
 
-            for cand in candidates:
-                if len(sent) >= self.batch_size or self._stop_event.is_set():
-                    break
-                intel = lock_on_target(cand["company"], cand["domain"])
-                if not intel.get("mx_deliverable"):
-                    skipped.append({"company": cand["company"], "reason": intel.get("mx_note", "No MX")})
-                    continue
+                for cand in candidates:
+                    if len(sent) >= self.batch_size or self._stop_event.is_set():
+                        break
+                    self.batch_checked_so_far += 1
+                    self.current_target = f"{cand['company']} ({cand['domain']})"
+                    intel = lock_on_target(cand["company"], cand["domain"])
+                    if not intel.get("mx_deliverable"):
+                        reason = intel.get("mx_note", "No MX")
+                        skipped.append({"company": cand["company"], "reason": reason})
+                        self._emit("SKIPPED", cand["company"], reason)
+                        continue
 
-                direct = intel.get("direct_emails") or []
-                generic = intel.get("generic_emails") or []
-                target_email = direct[0] if direct else (generic[0] if (self.allow_generic_fallback and generic) else "")
-                if not target_email:
-                    skipped.append({"company": cand["company"], "reason": "No direct decision-maker email (generic skipped)"})
-                    continue
+                    direct = intel.get("direct_emails") or []
+                    generic = intel.get("generic_emails") or []
+                    target_email = direct[0] if direct else (generic[0] if (self.allow_generic_fallback and generic) else "")
+                    if not target_email:
+                        reason = "No direct decision-maker email (generic inbox skipped)"
+                        skipped.append({"company": cand["company"], "reason": reason})
+                        self._emit("SKIPPED", cand["company"], reason)
+                        continue
 
-                subj, body = self._compose_email(cand["company"], intel.get("contact_name", "Director"), intel.get("recommended_sales_angle", ""), self.lang)
-                msg = EmailMessage()
-                msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
-                msg["To"] = target_email
-                msg["Subject"] = subj
-                msg.set_content(body)
+                    subj, body = self._compose_email(cand["company"], intel.get("contact_name", "Director"), intel.get("recommended_sales_angle", ""), self.lang)
+                    msg = EmailMessage()
+                    msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
+                    msg["To"] = target_email
+                    msg["Subject"] = subj
+                    msg.set_content(body)
 
-                try:
-                    with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:
-                        srv.login(user, pwd)
-                        srv.send_message(msg)
-                    self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "sent", "")
-                    sent.append({"company": cand["company"], "email": target_email})
-                    self.total_sent += 1
-                    time.sleep(2.0)  # polite pacing between SMTP sends
-                except Exception as exc:
-                    self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "failed", str(exc))
-                    log_error("outreach_autopilot.send", str(exc), {"to": target_email})
-                    skipped.append({"company": cand["company"], "reason": f"SMTP error: {exc}"})
+                    try:
+                        with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:
+                            srv.login(user, pwd)
+                            srv.send_message(msg)
+                        self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "sent", "")
+                        sent.append({"company": cand["company"], "email": target_email})
+                        self.total_sent += 1
+                        self.batch_sent_so_far = len(sent)
+                        self._emit("SENT", cand["company"], f"Delivered via SMTP ({self.lang.upper()})", email=target_email)
+                        time.sleep(2.0)
+                    except Exception as exc:
+                        self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "failed", str(exc))
+                        log_error("outreach_autopilot.send", str(exc), {"to": target_email})
+                        skipped.append({"company": cand["company"], "reason": f"SMTP error: {exc}"})
+                        self._emit("FAILED", cand["company"], f"SMTP error: {exc}", email=target_email)
 
-            # Sync replies after batch
-            reply_sync = self.store.sync_imap_replies()
-            self.last_run_ts = time.time()
-            run_summary = {
-                "iso_time": time.strftime("%Y-%m-%d %H:%M:%S"),
-                "sent_count": len(sent),
-                "skipped_count": len(skipped),
-                "sent": sent,
-                "new_replies": reply_sync.get("new_replies", 0),
-                "elapsed_s": round(time.perf_counter() - t0, 1),
-            }
-            self.recent_runs.append(run_summary)
-            self._save_state()
-            _append_jsonl(SYNERGY_LOG, {"event": "outreach_autopilot_batch", **run_summary})
-            return {"ok": True, **run_summary}
+                reply_sync = self.store.sync_imap_replies()
+                self.last_run_ts = time.time()
+                run_summary = {
+                    "iso_time": time.strftime("%Y-%m-%d %H:%M:%S"),
+                    "sent_count": len(sent),
+                    "skipped_count": len(skipped),
+                    "sent": sent,
+                    "new_replies": reply_sync.get("new_replies", 0),
+                    "elapsed_s": round(time.perf_counter() - t0, 1),
+                }
+                self.recent_runs.append(run_summary)
+                self._save_state()
+                self._emit("BATCH_DONE", "Autopilot", f"Sent {len(sent)}, skipped {len(skipped)}, {reply_sync.get('new_replies', 0)} new replies ({run_summary['elapsed_s']}s)")
+                _append_jsonl(SYNERGY_LOG, {"event": "outreach_autopilot_batch", **run_summary})
+                return {"ok": True, **run_summary}
+            finally:
+                self.in_progress = False
+                self.current_target = ""
 
     def _loop(self) -> None:
         while not self._stop_event.is_set():

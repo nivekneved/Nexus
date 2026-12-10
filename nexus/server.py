@@ -549,7 +549,7 @@ def api_autopilot_run_now(req: AutopilotStartReq) -> dict[str, Any]:
     outreach_autopilot.batch_size = req.batch_size
     outreach_autopilot.lang = "fr" if req.lang.lower().startswith("fr") else "en"
     outreach_autopilot.allow_generic_fallback = req.allow_generic_fallback
-    return outreach_autopilot.run_one_batch()
+    return outreach_autopilot.run_one_batch_async()
 
 
 class SynergyChainReq(BaseModel):

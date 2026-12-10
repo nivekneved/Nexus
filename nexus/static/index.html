@@ -582,6 +582,7 @@
               <button class="btn-ghost" onclick="runAutopilotBatchNow()">⚡ Send 5 Now</button>
             </div>
           </div>
+          <div id="apLiveFeed" class="log-list" style="display:none;max-height:175px;margin-top:12px;"></div>
         </div>
 
         <!-- Left: Live Mauritius Prospects -->
@@ -1553,14 +1554,43 @@ Manual admin invoice fix | 1</textarea>
       generateDealDraft();
     }
 
+    let apPollTimer = null;
+
     async function loadAutopilotStatus() {
       const r = await fetch('/api/deals/autopilot/status');
       const d = await r.json();
       document.getElementById('apStartBtn').style.display = d.running ? 'none' : 'inline-block';
       document.getElementById('apStopBtn').style.display = d.running ? 'inline-block' : 'none';
-      document.getElementById('apStatusText').textContent = d.running
-        ? `🟢 RUNNING (${d.batch_size} every ${d.interval_hours}h · ${d.lang.toUpperCase()}) · Total sent: ${d.total_sent} · Last: ${d.last_run_iso} · Next: ${d.next_run_iso}`
-        : `Stopped · Total sent by Autopilot: ${d.total_sent} · Last run: ${d.last_run_iso} · Deduplicated + Bounce Shield ON`;
+
+      if (d.in_progress) {
+        document.getElementById('apStatusText').textContent =
+          `⚡ LIVE: Checking ${d.current_target || '...'} · Sent ${d.batch_sent_so_far}/${d.batch_size} (${d.batch_checked_so_far} scanned)`;
+        if (!apPollTimer) apPollTimer = setInterval(loadAutopilotStatus, 1500);
+      } else {
+        if (apPollTimer) {
+          clearInterval(apPollTimer);
+          apPollTimer = null;
+          searchProspects();
+          fetch('/api/deals/conversations').then(x => x.json()).then(c => {
+            document.getElementById('convChip').textContent = `💬 Conversations (${c.count || 0})`;
+          }).catch(() => {});
+        }
+        document.getElementById('apStatusText').textContent = d.running
+          ? `🟢 RUNNING (${d.batch_size} every ${d.interval_hours}h · ${d.lang.toUpperCase()}) · Total sent: ${d.total_sent} · Last: ${d.last_run_iso} · Next: ${d.next_run_iso}`
+          : `Stopped · Total sent by Autopilot: ${d.total_sent} · Last run: ${d.last_run_iso} · Deduplicated + Bounce Shield ON`;
+      }
+
+      const feed = document.getElementById('apLiveFeed');
+      const evs = d.live_events || [];
+      if (evs.length) {
+        feed.style.display = 'grid';
+        feed.innerHTML = evs.map(e => {
+          const col = e.action === 'SENT' ? 'var(--emerald)' : (e.action === 'FAILED' ? 'var(--rose)' : (e.action === 'SKIPPED' ? 'var(--amber)' : 'var(--accent)'));
+          const icon = e.action === 'SENT' ? '✓ SENT' : (e.action === 'FAILED' ? '✗ FAILED' : (e.action === 'SKIPPED' ? '↷ SKIPPED' : `• ${e.action}`));
+          const openBtn = e.email ? ` <button class="chip" style="padding:2px 8px;font-size:0.7rem;" onclick="openConversationThread('${escHtml(e.email)}')">💬 Thread</button>` : '';
+          return `<div class="log-row"><strong style="color:${col};">${icon}</strong> <span style="color:var(--muted);">${escHtml(e.time)}</span> · <strong>${escHtml(e.company)}</strong>${e.email ? ' → ' + escHtml(e.email) : ''} · <span style="color:var(--muted);">${escHtml(e.detail)}</span>${openBtn}</div>`;
+        }).join('');
+      }
     }
 
     async function startAutopilot() {
@@ -1581,19 +1611,12 @@ Manual admin invoice fix | 1</textarea>
     async function runAutopilotBatchNow() {
       const lang = document.getElementById('apLang').value;
       const allow_generic_fallback = document.getElementById('apAllowGen').checked;
-      document.getElementById('apStatusText').textContent = '⏳ Running batch of 5 prospects (Lock-On + MX check + SMTP)...';
-      const r = await fetch('/api/deals/autopilot/run-now', {
+      document.getElementById('apStatusText').textContent = '⚡ Launching live tracked batch of 5 prospects...';
+      await fetch('/api/deals/autopilot/run-now', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ batch_size: 5, interval_hours: 4.0, lang, allow_generic_fallback })
       });
-      const d = await r.json();
-      document.getElementById('apStatusText').textContent = d.ok
-        ? `✓ Batch done in ${d.elapsed_s}s: ${d.sent_count} sent, ${d.skipped_count} skipped, ${d.new_replies} new replies. Check 💬 Conversations!`
-        : (d.error || 'Batch failed');
-      searchProspects();
-      fetch('/api/deals/conversations').then(x => x.json()).then(c => {
-        document.getElementById('convChip').textContent = `💬 Conversations (${c.count || 0})`;
-      }).catch(() => {});
+      loadAutopilotStatus();
     }
 
     function loadDomainCompanies() {
