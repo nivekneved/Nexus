@@ -145,6 +145,12 @@ def chat_ollama(prompt: str, model: str | None = None) -> dict[str, Any]:
                 f"{base_url}/api/chat",
                 json={"model": model_id, "stream": False, "tools": _ollama_tool_schemas(), "messages": msgs},
             )
+            if r.status_code == 400:
+                # Some compact local models reject large tool lists — retry cleanly as direct chat
+                r = client.post(
+                    f"{base_url}/api/chat",
+                    json={"model": model_id, "stream": False, "messages": msgs},
+                )
             r.raise_for_status()
             msg = r.json().get("message", {})
             tcs = msg.get("tool_calls") or []
