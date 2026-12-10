@@ -201,12 +201,14 @@ def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
     tech_signals: list[str] = []
     website_title = ""
 
-    # 1. Search mau.db
+    # 1. Search mau.db (including newly enriched emails/whatsapp/social_links columns if present)
     if MAU_DB.exists():
         with closing(sqlite3.connect(str(MAU_DB))) as conn:
             conn.row_factory = sqlite3.Row
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(entities);").fetchall()}
+            extra = ", emails, whatsapp, social_links" if {"emails", "whatsapp", "social_links"}.issubset(cols) else ""
             row = conn.execute(
-                "SELECT legal_name, brn, vat_no, district, phones, domains FROM entities WHERE lower(legal_name) LIKE ? LIMIT 1;",
+                f"SELECT legal_name, brn, vat_no, district, phones, domains{extra} FROM entities WHERE lower(legal_name) LIKE ? LIMIT 1;",
                 (f"%{low[:40]}%",),
             ).fetchone()
             if row:
@@ -216,6 +218,15 @@ def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
                     phones.extend([p.strip() for p in str(row["phones"]).split(",") if p.strip()])
                 if row["domains"]:
                     domains.extend([d.strip() for d in str(row["domains"]).split(",") if d.strip()])
+                if "emails" in row.keys() and row["emails"]:
+                    for em in str(row["emails"]).split(","):
+                        em = em.strip().lower()
+                        if em and em not in emails:
+                            emails.append(em)
+                if "whatsapp" in row.keys() and row["whatsapp"]:
+                    wa_p = str(row["whatsapp"]).strip()
+                    if wa_p and wa_p not in phones:
+                        phones.insert(0, wa_p)
 
     # 2. Search local warm lead files
     for fname in ("leads_pipeline.json", "live_leads_sales_pipeline.json"):

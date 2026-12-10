@@ -588,6 +588,16 @@ def api_autopilot_status() -> dict[str, Any]:
     return outreach_autopilot.status()
 
 
+@app.get("/api/deals/enrichment-status")
+def api_enrichment_status() -> dict[str, Any]:
+    """Live progress of the overnight Mauritius Directory enricher."""
+    import json
+    p = ROOT_DIR / "data" / "enrichment_progress.json"
+    if not p.exists():
+        return {"ok": True, "running": False, "processed": 0}
+    return {"ok": True, **json.loads(p.read_text(encoding="utf-8"))}
+
+
 @app.post("/api/deals/autopilot/start")
 def api_autopilot_start(req: AutopilotStartReq) -> dict[str, Any]:
     return outreach_autopilot.start(
