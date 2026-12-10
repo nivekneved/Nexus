@@ -41,6 +41,7 @@ from copilot.conversations_store import ConversationsStore
 from copilot.outreach_autopilot import OutreachAutopilot
 from copilot.runtime import chat_gemini, chat_ollama, discover_skills, run_tool
 from copilot.synergy_engine import log_error, read_recent_logs, run_collaborative_chain, self_heal_and_improve
+from skills.kreol_morisien.tools import ground_kreol_context, is_kreol_text, kreol_stats, lookup_kreol
 from nexus.core.artex_guard import LLMProfile, LLMPool, LLMRecorder, MaskedNotifier, ToolGuard
 from services.memory_mcp.client import MemoryClient
 
@@ -178,13 +179,22 @@ def run_skill_tool(skill_name: str, tool_name: str, req: ToolRunReq) -> dict[str
 @app.post("/api/copilot/chat")
 def copilot_chat(req: ChatReq) -> dict[str, Any]:
     t0 = time.perf_counter()
+    prompt_to_send = req.prompt
+    if is_kreol_text(req.prompt):
+        g = ground_kreol_context(req.prompt, limit=8)
+        if g.get("glossary_block"):
+            prompt_to_send = (
+                f"{req.prompt}\n\n"
+                f"[Mauritian Kreol Dictionary Reference (reply naturally in authentic Kreol Morisien if user wrote in Kreol):\n"
+                f"{g['glossary_block']}]"
+            )
     if req.provider == "gemini":
-        res = chat_gemini(req.prompt, model=req.model)
+        res = chat_gemini(prompt_to_send, model=req.model)
     elif req.provider == "ollama":
-        res = chat_ollama(req.prompt, model=req.model)
+        res = chat_ollama(prompt_to_send, model=req.model)
     else:
         def _invoke(prof: LLMProfile) -> dict[str, Any]:
-            r = chat_gemini(req.prompt, model=req.model or prof.model) if prof.provider == "gemini" else chat_ollama(req.prompt, model=req.model or prof.model)
+            r = chat_gemini(prompt_to_send, model=req.model or prof.model) if prof.provider == "gemini" else chat_ollama(prompt_to_send, model=req.model or prof.model)
             if not r.get("ok"):
                 raise RuntimeError(r.get("error", "Provider failed"))
             return r
@@ -193,6 +203,14 @@ def copilot_chat(req: ChatReq) -> dict[str, Any]:
     ms = (time.perf_counter() - t0) * 1000.0
     llm_recorder.record(res.get("provider", req.provider), res.get("model", ""), req.prompt, res.get("text", ""), ms)
     return res
+
+
+@app.get("/api/kreol/lookup")
+def api_kreol_lookup(q: str = "", limit: int = 10) -> dict[str, Any]:
+    """Bidirectional Mauritian Kreol <-> English dictionary lookup (2,166 assimilated entries)."""
+    if not q.strip():
+        return kreol_stats()
+    return lookup_kreol(q, limit=limit)
 
 
 @app.post("/api/guard/evaluate")

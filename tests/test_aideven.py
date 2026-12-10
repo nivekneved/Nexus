@@ -35,7 +35,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertIn("NO LOCAL MAC", prompt)
         skills = discover_skills()
         self.assertEqual(sorted(skills.keys()), sorted(SKILL_NAMES))
-        self.assertEqual(len(skills), 11)
+        self.assertEqual(len(skills), 12)
 
     def test_02_skill_ip_packager(self) -> None:
         arch = run_tool("ip_packager", "scan_repo_architecture", repo_path=str(ROOT / "local_ai"))["result"]
@@ -155,7 +155,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         h = client.get("/api/health")
         self.assertEqual(h.status_code, 200)
         body = h.json()
-        self.assertEqual(body["skills_count"], 11)
+        self.assertEqual(body["skills_count"], 12)
         self.assertEqual(body["working_agents_count"], 16)
 
         r = client.post("/api/copilot/run/bandwidth_guardian/check_commitments", json={"args": {}})
@@ -260,6 +260,26 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         sp = client.post("/api/deals/autopilot/stop")
         self.assertEqual(sp.status_code, 200)
         self.assertFalse(sp.json()["running"])
+
+    def test_18_kreol_morisien_dictionary_and_lookup(self) -> None:
+        from fastapi.testclient import TestClient
+        from nexus.server import app
+
+        st = run_tool("kreol_morisien", "kreol_stats")["result"]
+        self.assertGreater(st["entries"], 2000)
+
+        lk = run_tool("kreol_morisien", "lookup_kreol", query="akoz")["result"]
+        self.assertGreater(lk["count"], 0)
+        self.assertIn("because", lk["entries"][0]["meaning_en"].lower())
+
+        g = run_tool("kreol_morisien", "ground_kreol_context", user_text="Bonzour, mo bizin led akoz mo travay")["result"]
+        self.assertTrue(g["detected_kreol"])
+        self.assertGreater(g["matches"], 0)
+
+        client = TestClient(app)
+        api_r = client.get("/api/kreol/lookup?q=akoz")
+        self.assertEqual(api_r.status_code, 200)
+        self.assertGreater(api_r.json()["count"], 0)
 
 
 if __name__ == "__main__":
