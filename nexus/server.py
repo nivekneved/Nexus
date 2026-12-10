@@ -38,6 +38,7 @@ for p in (str(ROOT_DIR), str(PLATFORM_DIR)):
 load_dotenv(ROOT_DIR / ".env")
 
 from copilot.runtime import chat_gemini, chat_ollama, discover_skills, run_tool
+from copilot.synergy_engine import log_error, read_recent_logs, run_collaborative_chain, self_heal_and_improve
 from nexus.core.artex_guard import LLMProfile, LLMPool, LLMRecorder, MaskedNotifier, ToolGuard
 from services.memory_mcp.client import MemoryClient
 
@@ -165,6 +166,7 @@ def run_skill_tool(skill_name: str, tool_name: str, req: ToolRunReq) -> dict[str
     try:
         return run_tool(skill_name, tool_name, **req.args)
     except Exception as exc:
+        log_error(f"{skill_name}.{tool_name}", str(exc), req.args)
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
@@ -313,7 +315,7 @@ def morning_brief() -> dict[str, Any]:
             "leads_in_pipeline": leads_count,
             "contact_history": contacts_count,
             "working_agents": 16,
-            "active_skills": 8,
+            "active_skills": len(discover_skills()),
         },
         "top_moves": moves,
     }
@@ -371,3 +373,27 @@ def notify_founder_whatsapp(req: WhatsAppNotifyReq) -> dict[str, Any]:
     url = f"https://api.callmebot.com/whatsapp.php?phone={urllib.parse.quote(phone)}&text={urllib.parse.quote(req.message[:900])}&apikey={urllib.parse.quote(apikey)}"
     r = httpx.get(url, timeout=12.0)
     return {"ok": r.status_code == 200, "status_code": r.status_code, "sent_to": phone[-4:]}
+
+
+class SynergyChainReq(BaseModel):
+    goal: str = Field(min_length=2)
+    target_company: str = "Mauritius SME"
+    asset: str = "travellounge"
+
+
+@app.post("/api/synergy/chain")
+def api_synergy_chain(req: SynergyChainReq) -> dict[str, Any]:
+    """Run all skills collaboratively without asking questions, logging every handoff."""
+    return run_collaborative_chain(goal=req.goal, target_company=req.target_company, asset=req.asset)
+
+
+@app.post("/api/synergy/self-heal")
+def api_synergy_self_heal() -> dict[str, Any]:
+    """Run autonomous diagnostics, auto-correct deterministic issues, and log lessons learned."""
+    return self_heal_and_improve()
+
+
+@app.get("/api/synergy/logs")
+def api_synergy_logs(limit: int = 25) -> dict[str, Any]:
+    """Return recent synergy, self-improvement, and error journal logs."""
+    return read_recent_logs(limit=max(1, min(int(limit), 100)))

@@ -35,7 +35,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertIn("NO LOCAL MAC", prompt)
         skills = discover_skills()
         self.assertEqual(sorted(skills.keys()), sorted(SKILL_NAMES))
-        self.assertEqual(len(skills), 8)
+        self.assertEqual(len(skills), 9)
 
     def test_02_skill_ip_packager(self) -> None:
         arch = run_tool("ip_packager", "scan_repo_architecture", repo_path=str(ROOT / "local_ai"))["result"]
@@ -155,7 +155,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         h = client.get("/api/health")
         self.assertEqual(h.status_code, 200)
         body = h.json()
-        self.assertEqual(body["skills_count"], 8)
+        self.assertEqual(body["skills_count"], 9)
         self.assertEqual(body["working_agents_count"], 16)
 
         r = client.post("/api/copilot/run/bandwidth_guardian/check_commitments", json={"args": {}})
@@ -165,6 +165,29 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         ag = client.get("/api/platform/agents")
         self.assertEqual(ag.status_code, 200)
         self.assertEqual(ag.json()["count"], 16)
+
+    def test_13_content_studio_synergy_and_self_heal(self) -> None:
+        from fastapi.testclient import TestClient
+        from nexus.server import app
+
+        post = run_tool("content_studio", "write_and_grade_post", topic="48h IT Audit")["result"]
+        self.assertGreaterEqual(post["evaluation"]["score"], 80)
+        sb = run_tool("content_studio", "create_video_storyboard", topic="48h IT Audit")["result"]
+        self.assertEqual(len(sb["scenes"]), 4)
+
+        client = TestClient(app)
+        ch = client.post("/api/synergy/chain", json={"goal": "Launch TravelTech offer", "target_company": "Island DMC"})
+        self.assertEqual(ch.status_code, 200)
+        self.assertEqual(len(ch.json()["collaboration_trace"]), 4)
+
+        sh = client.post("/api/synergy/self-heal")
+        self.assertEqual(sh.status_code, 200)
+        self.assertTrue(sh.json()["ok"])
+        self.assertGreater(sh.json()["checked_python_files"], 20)
+
+        logs = client.get("/api/synergy/logs")
+        self.assertEqual(logs.status_code, 200)
+        self.assertGreaterEqual(len(logs.json()["synergy_log"]), 2)
 
 
 if __name__ == "__main__":

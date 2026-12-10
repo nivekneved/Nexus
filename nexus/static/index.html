@@ -140,6 +140,22 @@
     }
     .pane-lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
 
+    /* Stage 6 Phone-Size 9:16 Storyboard Preview & Synergy Log */
+    .phone-wrap { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-top: 12px; }
+    .phone-frame {
+      width: 210px; min-height: 350px; border-radius: 26px; padding: 18px 14px;
+      border: 3px solid var(--border-strong);
+      background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #064e3b 100%);
+      color: #f8fafc; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45); flex-shrink: 0;
+    }
+    .phone-pill { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fcd34d; }
+    .phone-cap { font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin: 10px 0; }
+    .phone-vis { font-size: 0.76rem; color: #cbd5e1; line-height: 1.45; }
+    .phone-vo { font-size: 0.78rem; background: rgba(0,0,0,0.38); padding: 10px; border-radius: 10px; line-height: 1.4; }
+    .log-list { display: grid; gap: 8px; max-height: 260px; overflow: auto; margin-top: 10px; }
+    .log-row { font-size: 0.78rem; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: rgba(128,128,128,0.04); line-height: 1.45; }
+
     .controls { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
       border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
@@ -361,6 +377,9 @@
         </button>
         <button class="step-btn" onclick="showStage(5, this)">
           <span class="step-num">5</span> Quant &amp; Audit
+        </button>
+        <button class="step-btn" onclick="showStage(6, this)">
+          <span class="step-num">6</span> Content &amp; Synergy
         </button>
       </nav>
 
@@ -833,6 +852,129 @@ Manual admin invoice fix | 1</textarea>
         </div>
       </div>
     </section>
+
+    <!-- STAGE 6: CONTENT STUDIO, AUTONOMOUS SYNERGY & SELF-HEALING -->
+    <section id="stage-6" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Stage 6 · Content Engine &amp; Autonomous Self-Healing</div>
+          <h1>Content Studio &amp; Inter-Skill Synergy</h1>
+          <p class="hero-sub">Create viral hooks, grade posts 0–100, preview 9:16 vertical video storyboards in a phone frame, let all 9 skills collaborate without asking questions, and run autonomous self-healing with full logging.</p>
+        </div>
+        <div class="controls">
+          <button class="btn-ghost" onclick="showStage(5, document.querySelectorAll('.step-btn')[4])">&larr; Quant &amp; Audit</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- Left: Content Studio -->
+        <div class="card span-7">
+          <div class="card-head">
+            <span class="card-title">aiDeven Content Studio</span>
+            <span class="badge" id="postGradeBadge">Ready</span>
+          </div>
+
+          <div class="tab-row">
+            <button class="tab-btn active" onclick="setContentTab('post', this)">Post Writer &amp; Grader</button>
+            <button class="tab-btn" onclick="setContentTab('video', this)">9:16 Video Storyboard</button>
+            <button class="tab-btn" onclick="setContentTab('repurpose', this)">Hooks &amp; 5-Day Repurpose</button>
+            <button class="tab-btn" onclick="setContentTab('brief', this)">Shared Brand Brief</button>
+          </div>
+
+          <!-- Tab 1: Post Writer & 0-100 Grader -->
+          <div id="ct-post">
+            <div class="field-grid">
+              <input class="field-input" id="ctTopic" value="14-day white-label travel automation vs 6-month agency builds" placeholder="Topic" />
+              <select class="field-select" id="ctPlatform">
+                <option value="linkedin">LinkedIn</option>
+                <option value="x">X / Thread</option>
+                <option value="instagram">Instagram / Reels</option>
+                <option value="tiktok">TikTok / Shorts</option>
+              </select>
+            </div>
+            <textarea class="field-input" id="ctDraft" rows="3" placeholder="Optional: paste your own draft to grade it 0–100 (leave empty to auto-write EN + FR)..."></textarea>
+            <div style="display:flex;gap:8px;margin:8px 0 12px;">
+              <button class="btn-primary" onclick="runPostGrade()">Write &amp; Grade (0–100)</button>
+              <button class="btn-ghost" onclick="copyText(lastContentOut)">Copy</button>
+            </div>
+            <div class="draft-pane" id="ctPostOut" style="min-height:200px;">Auto-writes EN/FR executive posts and scores them 0–100 on hook strength, numbers, CTA, and zero fluff.</div>
+          </div>
+
+          <!-- Tab 2: 9:16 Phone Storyboard Preview -->
+          <div id="ct-video" style="display:none;">
+            <div class="field-grid">
+              <input class="field-input" id="ctVidTopic" value="48-Hour IT Architecture Audit for Mauritius SMEs" placeholder="Video Topic" />
+              <select class="field-select" id="ctVidLang">
+                <option value="en">English (45s)</option>
+                <option value="fr">Français (45s)</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary" onclick="runStoryboard()">Generate 9:16 Storyboard</button>
+              <button class="btn-ghost" onclick="speakStoryboard()">Speak Full Voiceover</button>
+            </div>
+            <div class="phone-wrap">
+              <div class="phone-frame" id="phoneFrame">
+                <div>
+                  <div class="phone-pill" id="phRole">SCENE 1 · HOOK</div>
+                  <div class="phone-cap" id="phCap">Press "Generate 9:16 Storyboard"</div>
+                  <div class="phone-vis" id="phVis">Phone-size live preview of each scene's visual direction and on-screen caption.</div>
+                </div>
+                <div class="phone-vo" id="phVo">Voiceover narration appears here.</div>
+              </div>
+              <div style="flex:1;min-width:220px;">
+                <div class="chip-row" id="sceneButtons"></div>
+                <div class="draft-pane" id="ctVidOut" style="min-height:260px;">Scene-by-scene breakdown will appear here.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Hooks & 5-Day Repurpose -->
+          <div id="ct-repurpose" style="display:none;">
+            <textarea class="field-input" id="ctSource" rows="4" placeholder="Paste any Deal Room, 48h Audit, or Playbook text to turn into 6 EN/FR hooks or a full 5-day multi-platform week..."></textarea>
+            <div style="display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap;">
+              <button class="btn-primary" onclick="runHooks()">Generate 6 EN/FR Viral Hooks</button>
+              <button class="btn-ghost" onclick="runRepurpose()">Repurpose into 5-Day Week</button>
+            </div>
+            <div class="draft-pane" id="ctRepOut" style="min-height:200px;">One executive asset becomes 5 days of LinkedIn, X, Video, and WhatsApp content.</div>
+          </div>
+
+          <!-- Tab 4: Shared Brand Brief -->
+          <div id="ct-brief" style="display:none;">
+            <input class="field-input" id="bbAudience" placeholder="Target Audience (optional update)" />
+            <input class="field-input" id="bbVoice" placeholder="Voice & Tone (optional update)" style="margin-top:8px;" />
+            <input class="field-input" id="bbCta" placeholder="Default CTA (optional update)" style="margin-top:8px;" />
+            <div style="margin:10px 0 12px;">
+              <button class="btn-primary" onclick="saveBrandBrief()">Load / Save Shared Brand Brief</button>
+            </div>
+            <div class="draft-pane" id="bbOut" style="min-height:170px;">Shared automatically with all 9 aiDeven skills.</div>
+          </div>
+        </div>
+
+        <!-- Right: Autonomous Synergy Mesh & Self-Healing Console -->
+        <div class="card span-5">
+          <div class="card-head">
+            <span class="card-title">Autonomous Synergy &amp; Self-Heal</span>
+            <span class="badge" id="healBadge">Logged</span>
+          </div>
+
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">All 9 skills assist each other automatically (no questions asked):</div>
+          <input class="field-input" id="synGoal" value="Launch 14-day TravelTech white-label offer to Mauritius DMCs" placeholder="Executive Goal" />
+          <input class="field-input" id="synCompany" value="Mauritius DMC" placeholder="Target Company" style="margin-top:6px;" />
+          <div style="display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="runSynergyChain()">Run All Skills Together</button>
+            <button class="btn-ghost" onclick="runSelfHeal()">Self-Heal &amp; Improve Now</button>
+          </div>
+          <div class="draft-pane" id="synOutput" style="min-height:140px;max-height:210px;">Every collaboration, error, auto-fix, and lesson learned is logged automatically.</div>
+
+          <div class="card-head" style="margin-top:16px;margin-bottom:6px;">
+            <span class="card-title">Live Activity &amp; Self-Improvement Log</span>
+            <button class="chip" onclick="loadSynergyLogs()">Refresh</button>
+          </div>
+          <div class="log-list" id="synergyLogList"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="killed-overlay" id="killedOverlay">
@@ -895,8 +1037,158 @@ Manual admin invoice fix | 1</textarea>
       document.getElementById('stage-3').style.display = num === 3 ? 'block' : 'none';
       document.getElementById('stage-4').style.display = num === 4 ? 'block' : 'none';
       document.getElementById('stage-5').style.display = num === 5 ? 'block' : 'none';
+      document.getElementById('stage-6').style.display = num === 6 ? 'block' : 'none';
       if (num === 2 && !prospectsLoaded) searchProspects();
       if (num === 4) renderAssetPortfolio();
+      if (num === 6) loadSynergyLogs();
+    }
+
+    // ---- STAGE 6: CONTENT STUDIO, SYNERGY & SELF-HEAL LOGIC ----
+    let lastContentOut = '';
+    let activeStoryboard = null;
+
+    function setContentTab(tab, btn) {
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      for (const k of ['post', 'video', 'repurpose', 'brief']) {
+        document.getElementById('ct-' + k).style.display = k === tab ? 'block' : 'none';
+      }
+      if (tab === 'brief') saveBrandBrief();
+    }
+
+    async function runPostGrade() {
+      const topic = document.getElementById('ctTopic').value.trim() || 'Executive IT Automation';
+      const platform = document.getElementById('ctPlatform').value;
+      const draft = document.getElementById('ctDraft').value.trim();
+      const r = await fetch('/api/copilot/run/content_studio/write_and_grade_post', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args: { topic, platform, draft, language: 'both' } })
+      });
+      const res = (await r.json()).result;
+      const ev = res.evaluation || {};
+      const b = document.getElementById('postGradeBadge');
+      b.textContent = `${ev.score}/100 (${ev.grade})`;
+      b.className = 'badge' + (ev.score < 80 ? ' warn' : '');
+      lastContentOut = `SCORE: ${ev.score}/100 (${ev.grade}) · ${ev.word_count} words\nNOTES: ${(ev.improvements || []).join(' | ')}\n\nENGLISH:\n${res.post_en || ''}\n\nFRANÇAIS:\n${res.post_fr || ''}`;
+      document.getElementById('ctPostOut').textContent = lastContentOut;
+    }
+
+    function renderScene(idx) {
+      if (!activeStoryboard?.scenes?.[idx]) return;
+      const s = activeStoryboard.scenes[idx];
+      document.getElementById('phRole').textContent = `SCENE ${s.scene} · ${s.role} (${s.seconds})`;
+      document.getElementById('phCap').textContent = s.caption;
+      document.getElementById('phVis').textContent = s.visual;
+      document.getElementById('phVo').textContent = `"${s.voiceover}"`;
+    }
+
+    async function runStoryboard() {
+      const topic = document.getElementById('ctVidTopic').value.trim() || '48-Hour IT Audit';
+      const language = document.getElementById('ctVidLang').value;
+      const r = await fetch('/api/copilot/run/content_studio/create_video_storyboard', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args: { topic, duration_sec: 45, language } })
+      });
+      activeStoryboard = (await r.json()).result;
+      const sb = document.getElementById('sceneButtons');
+      sb.innerHTML = '';
+      (activeStoryboard.scenes || []).forEach((s, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'chip';
+        btn.textContent = `Scene ${s.scene}: ${s.role}`;
+        btn.onclick = () => renderScene(i);
+        sb.appendChild(btn);
+      });
+      renderScene(0);
+      document.getElementById('ctVidOut').textContent = (activeStoryboard.scenes || [])
+        .map(s => `[${s.seconds}] ${s.role}\nVisual: ${s.visual}\nCaption: ${s.caption}\nVO: ${s.voiceover}`).join('\n\n');
+    }
+
+    async function speakStoryboard() {
+      if (!activeStoryboard?.full_voiceover) return;
+      try {
+        const r = await fetch('/local-ai/api/voice/speak', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: activeStoryboard.full_voiceover })
+        });
+        if (r.ok) { new Audio(URL.createObjectURL(await r.blob())).play(); return; }
+      } catch (_) {}
+      if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(activeStoryboard.full_voiceover));
+    }
+
+    async function runHooks() {
+      const topic = document.getElementById('ctSource').value.trim().slice(0, 80) || document.getElementById('ctTopic').value.trim();
+      const r = await fetch('/api/copilot/run/content_studio/generate_viral_hooks', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args: { topic, language: 'both' } })
+      });
+      const res = (await r.json()).result;
+      document.getElementById('ctRepOut').textContent = `ENGLISH HOOKS:\n- ${(res.hooks_en || []).join('\n- ')}\n\nACCROCHES FRANÇAIS:\n- ${(res.hooks_fr || []).join('\n- ')}`;
+    }
+
+    async function runRepurpose() {
+      const src = document.getElementById('ctSource').value.trim() || '48-Hour Executive IT Architecture & Vendor Risk Audit (Rs 35,000 flat fee, zero coding)';
+      const r = await fetch('/api/copilot/run/content_studio/repurpose_content', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args: { source_text: src, language: 'both' } })
+      });
+      document.getElementById('ctRepOut').textContent = formatResult(await r.json());
+    }
+
+    async function saveBrandBrief() {
+      const r = await fetch('/api/copilot/run/content_studio/get_or_update_brand_brief', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args: {
+          audience: document.getElementById('bbAudience').value.trim(),
+          voice: document.getElementById('bbVoice').value.trim(),
+          cta: document.getElementById('bbCta').value.trim()
+        }})
+      });
+      document.getElementById('bbOut').textContent = formatResult(await r.json());
+    }
+
+    async function runSynergyChain() {
+      const goal = document.getElementById('synGoal').value.trim() || 'Launch 14-day white-label offer';
+      const target_company = document.getElementById('synCompany').value.trim() || 'Mauritius SME';
+      document.getElementById('synOutput').textContent = 'Running collaborative skill mesh...';
+      const r = await fetch('/api/synergy/chain', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ goal, target_company })
+      });
+      const d = await r.json();
+      const trace = (d.collaboration_trace || []).map((s, i) => `${i + 1}. [${s.skill}] ${s.role}: ${s.summary}`).join('\n');
+      document.getElementById('synOutput').textContent = `COMPLETED IN ${d.elapsed_ms}ms\n\n${trace}`;
+      loadSynergyLogs();
+    }
+
+    async function runSelfHeal() {
+      document.getElementById('synOutput').textContent = 'Running autonomous diagnostics & self-heal sweep...';
+      const r = await fetch('/api/synergy/self-heal', { method: 'POST' });
+      const d = await r.json();
+      const b = document.getElementById('healBadge');
+      b.textContent = d.ok ? `Healthy (${d.checked_python_files} files)` : `${d.syntax_errors.length} Issues`;
+      b.className = 'badge' + (d.ok ? '' : ' warn');
+      document.getElementById('synOutput').textContent =
+        `CHECKED: ${d.checked_python_files} Python modules in ${d.elapsed_ms}ms\nAUTO-FIXES: ${(d.auto_fixes_applied || []).join('; ') || 'None needed'}\nLESSONS:\n- ${(d.lessons_learned || []).join('\n- ')}`;
+      loadSynergyLogs();
+    }
+
+    async function loadSynergyLogs() {
+      const r = await fetch('/api/synergy/logs?limit=15');
+      const d = await r.json();
+      const list = document.getElementById('synergyLogList');
+      list.innerHTML = '';
+      const entries = d.synergy_log || [];
+      if (!entries.length) {
+        list.innerHTML = '<div class="log-row">No events yet. Run "All Skills Together" or "Self-Heal" above.</div>';
+        return;
+      }
+      for (const e of entries) {
+        const div = document.createElement('div');
+        div.className = 'log-row';
+        div.innerHTML = `<strong>${e.event || 'event'}</strong> <span style="color:var(--muted);">· ${e.iso_time || ''}</span><div style="color:var(--muted);margin-top:2px;">${e.goal || (e.lessons && e.lessons[0]) || e.error || 'Logged'}</div>`;
+        list.appendChild(div);
+      }
     }
 
     // ---- STAGE 5: LOCAL QUANT LAB & WEEKLY LEVERAGE AUDIT ----
