@@ -41,6 +41,13 @@ from copilot.conversations_store import ConversationsStore
 from copilot.outreach_autopilot import OutreachAutopilot, extract_mu_mobile, send_prospect_whatsapp
 from copilot.runtime import chat_gemini, chat_ollama, discover_skills, run_tool
 from copilot.synergy_engine import log_error, read_recent_logs, run_collaborative_chain, self_heal_and_improve
+from skills.job_application_desk.tools import (
+    generate_application_package,
+    get_application,
+    list_applications,
+    mark_application_delivery,
+    update_application_status,
+)
 from skills.kreol_morisien.tools import ground_kreol_context, is_kreol_text, kreol_stats, lookup_kreol
 from nexus.core.artex_guard import LLMProfile, LLMPool, LLMRecorder, MaskedNotifier, ToolGuard
 from services.memory_mcp.client import MemoryClient
@@ -596,6 +603,121 @@ def api_enrichment_status() -> dict[str, Any]:
     if not p.exists():
         return {"ok": True, "running": False, "processed": 0}
     return {"ok": True, **json.loads(p.read_text(encoding="utf-8"))}
+
+
+class JobGenerateReq(BaseModel):
+    job_title: str = Field(min_length=2)
+    company_name: str = Field(min_length=2)
+    recipient_email: str = Field(min_length=5)
+    job_description: str = ""
+    language: str = "en"
+    include_brief: bool = True
+
+
+class JobSendReq(BaseModel):
+    force_approve: bool = False
+    custom_subject: str = ""
+    custom_body: str = ""
+
+
+class JobStatusReq(BaseModel):
+    status: str = Field(min_length=2)
+    notes: str = ""
+
+
+@app.post("/api/jobs/generate")
+def api_jobs_generate(req: JobGenerateReq) -> dict[str, Any]:
+    return generate_application_package(
+        job_title=req.job_title,
+        company_name=req.company_name,
+        recipient_email=req.recipient_email,
+        job_description=req.job_description,
+        language=req.language,
+        include_brief=req.include_brief,
+    )
+
+
+@app.get("/api/jobs/list")
+def api_jobs_list(status: str = "") -> dict[str, Any]:
+    return list_applications(status=status)
+
+
+@app.post("/api/jobs/{app_id}/status")
+def api_jobs_status(app_id: int, req: JobStatusReq) -> dict[str, Any]:
+    try:
+        return update_application_status(app_id, req.status, req.notes)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/jobs/send/{app_id}")
+def api_jobs_send(app_id: int, req: JobSendReq) -> dict[str, Any]:
+    """Send real job application email with CV + Cover Letter + 90-Day Brief PDFs attached."""
+    import json
+    import smtplib
+    from email.message import EmailMessage
+
+    app_rec = get_application(app_id)
+    if not app_rec:
+        raise HTTPException(status_code=404, detail="Application not found")
+
+    to_email = app_rec["recipient_email"].strip()
+    subject = req.custom_subject.strip() or app_rec["subject"]
+    body = req.custom_body.strip() or app_rec["email_body"]
+    attachments = json.loads(app_rec.get("attachments_json") or "[]")
+
+    if not req.force_approve:
+        verdict = tool_guard.evaluate("send_external_email", {"to": to_email, "subject": subject, "company": app_rec["company"]})
+        if verdict["status"] != "allow":
+            return {"ok": False, "queued_for_approval": True, "verdict": verdict}
+
+    # Pre-send DNS MX Bounce Shield
+    try:
+        import dns.resolver
+        dns.resolver.resolve(to_email.split("@", 1)[-1].lower(), "MX", lifetime=4.0)
+    except Exception as mx_exc:
+        err = f"BLOCKED BEFORE SEND (Bounce Shield): Domain '{to_email.split('@')[-1]}' has no valid MX record ({type(mx_exc).__name__})."
+        mark_application_delivery(app_id, "failed", err)
+        return {"ok": False, "blocked_bounce": True, "error": err}
+
+    user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
+    pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
+    smtp_host = (os.getenv("SMTP_SERVER") or "smtp.gmail.com").strip()
+    if not user or not pwd:
+        err = "SMTP credentials (EMAIL_USER / EMAIL_PASSWORD) not configured in .env"
+        mark_application_delivery(app_id, "failed", err)
+        return {"ok": False, "error": err}
+
+    msg = EmailMessage()
+    msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
+    msg["To"] = to_email
+    msg["Subject"] = subject
+    msg.set_content(body)
+
+    attached_names: list[str] = []
+    for fpath in attachments:
+        p = Path(fpath)
+        if p.exists() and p.is_file():
+            msg.add_attachment(p.read_bytes(), maintype="application", subtype="pdf", filename=p.name)
+            attached_names.append(p.name)
+
+    try:
+        with smtplib.SMTP_SSL(smtp_host, 465, timeout=25) as srv:
+            srv.login(user, pwd)
+            srv.send_message(msg)
+        mark_application_delivery(app_id, "sent", "")
+        conversations_store.record_outbound(
+            to_email, f"{app_rec['company']} ({app_rec['job_title']})", "Hiring Team",
+            "Deven (Job Application)", subject,
+            f"{body}\n\n[Attachments sent: {', '.join(attached_names)}]",
+            app_rec.get("language", "en"), "sent", ""
+        )
+        return {"ok": True, "id": app_id, "sent_to": to_email, "from": user, "subject": subject, "attachments": attached_names, "sent_at": time.strftime("%Y-%m-%d %H:%M:%S")}
+    except Exception as exc:
+        err = f"SMTP send failed: {exc}"
+        mark_application_delivery(app_id, "failed", err)
+        log_error("jobs.send", str(exc), {"app_id": app_id, "to": to_email})
+        return {"ok": False, "error": err}
 
 
 @app.post("/api/deals/autopilot/start")

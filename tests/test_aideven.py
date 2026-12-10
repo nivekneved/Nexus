@@ -35,7 +35,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertIn("NO LOCAL MAC", prompt)
         skills = discover_skills()
         self.assertEqual(sorted(skills.keys()), sorted(SKILL_NAMES))
-        self.assertEqual(len(skills), 12)
+        self.assertEqual(len(skills), 13)
 
     def test_02_skill_ip_packager(self) -> None:
         arch = run_tool("ip_packager", "scan_repo_architecture", repo_path=str(ROOT / "local_ai"))["result"]
@@ -155,7 +155,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         h = client.get("/api/health")
         self.assertEqual(h.status_code, 200)
         body = h.json()
-        self.assertEqual(body["skills_count"], 12)
+        self.assertEqual(body["skills_count"], 13)
         self.assertEqual(body["working_agents_count"], 16)
 
         r = client.post("/api/copilot/run/bandwidth_guardian/check_commitments", json={"args": {}})
@@ -289,6 +289,32 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         res = send_prospect_whatsapp("+230 5816 9420", "Island DMC", "Hello from aiDeven", store=None)
         self.assertTrue(res["ok"])
         self.assertIn("https://wa.me/23058169420", res["wa_link"])
+
+    def test_20_job_application_desk_pdfs_and_tracker(self) -> None:
+        from skills.job_application_desk.tools import generate_application_package, list_applications, update_application_status
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "jobs.db"
+            pkg = generate_application_package(
+                job_title="Head of IT Operations",
+                company_name="Mauritius Group",
+                recipient_email="hr@example.com",
+                job_description="Lead cloud modernization and AI automation",
+                language="en",
+                include_brief=True,
+                db_path=db,
+            )
+            self.assertTrue(pkg["ok"])
+            self.assertTrue(pkg["cv_loaded"])
+            self.assertEqual(len(pkg["attachment_paths"]), 3)  # CV + Cover Letter + 90-Day Brief
+            for p in pkg["attachment_paths"]:
+                self.assertTrue(Path(p).exists())
+                self.assertGreater(Path(p).stat().st_size, 1000)
+
+            lst = list_applications(db_path=db)
+            self.assertEqual(lst["counts"]["total"], 1)
+            update_application_status(pkg["id"], "interview", db_path=db)
+            self.assertEqual(list_applications(db_path=db)["counts"]["interview"], 1)
 
 
 if __name__ == "__main__":

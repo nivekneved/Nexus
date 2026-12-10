@@ -42,6 +42,7 @@ SKILL_NAMES = [
     "content_monetizer",
     "target_intelligence",
     "kreol_morisien",
+    "job_application_desk",
 ]
 
 

@@ -415,6 +415,9 @@
         <button class="step-btn" onclick="showStage(6, this)">
           <span class="step-num">6</span> Content &amp; Synergy
         </button>
+        <button class="step-btn" onclick="showStage(7, this)">
+          <span class="step-num">7</span> Jobs
+        </button>
       </nav>
 
       <div class="controls">
@@ -1098,6 +1101,75 @@ Manual admin invoice fix | 1</textarea>
         </div>
       </div>
     </section>
+
+    <!-- STAGE 7: JOB APPLICATION & TRACKER DESK -->
+    <section id="stage-7" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Stage 7 · Career &amp; Executive Role Applications</div>
+          <h1>Job Application Desk</h1>
+          <p class="hero-sub">Enter the job title and recruiter email — aiDeven reads your CV PDF, generates a tailored Cover Letter PDF + 90-Day Impact Brief PDF, sends the email with all attachments, and tracks every application's status.</p>
+        </div>
+        <div class="controls">
+          <button class="btn-ghost" onclick="showStage(2, document.querySelectorAll('.step-btn')[1])">💬 Open Replies in Deal Desk</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- Left: Application Composer -->
+        <div class="card span-6" style="grid-column: span 6;">
+          <div class="card-head">
+            <span class="card-title">1-Click Application Package</span>
+            <span class="badge">CV PDF Loaded</span>
+          </div>
+          <div class="field-grid">
+            <input class="field-input" id="jobTitle" placeholder="Job Title (e.g. Head of IT / Technical Director)" />
+            <input class="field-input" id="jobCompany" placeholder="Company Name" />
+            <input class="field-input" id="jobEmail" placeholder="Recruiter / HR Email" />
+            <select class="field-select" id="jobLang">
+              <option value="en">English Application</option>
+              <option value="fr">Candidature Français</option>
+            </select>
+          </div>
+          <textarea class="field-input" id="jobDesc" rows="3" placeholder="Optional: paste key requirements or job description so your Cover Letter & 90-Day Brief are tailored specifically..."></textarea>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:var(--muted);margin:8px 0 12px;cursor:pointer;">
+            <input type="checkbox" id="jobIncludeBrief" checked /> Attach 90-Day Executive Impact Brief PDF (in addition to CV + Cover Letter PDF)
+          </label>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn-primary" onclick="generateJobPkg()">✨ Generate Tailored Docs</button>
+            <button class="btn-primary" id="jobSendBtn" style="background:var(--emerald);color:#fff;display:none;" onclick="sendJobPkg(false)">✉️ Send Application (with PDFs)</button>
+          </div>
+
+          <div class="receipt-card" id="jobReceiptCard"></div>
+
+          <div id="jobPreviewBox" style="display:none;margin-top:12px;">
+            <div class="pane-lbl"><span id="jobAttachList">Attachments</span></div>
+            <input class="field-input" id="jobSubjPreview" placeholder="Email Subject" />
+            <textarea class="field-input" id="jobBodyPreview" rows="6"></textarea>
+          </div>
+        </div>
+
+        <!-- Right: Job Applications Tracker -->
+        <div class="card span-6" style="grid-column: span 6;">
+          <div class="card-head">
+            <span class="card-title">Applications Tracker</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="badge" id="jobCountsBadge">0 total</span>
+              <button class="chip" onclick="loadJobsList()">Refresh</button>
+            </div>
+          </div>
+          <div class="chip-row">
+            <button class="chip" onclick="loadJobsList('')">All</button>
+            <button class="chip" onclick="loadJobsList('applied')">Applied</button>
+            <button class="chip" onclick="loadJobsList('replied')">Replied</button>
+            <button class="chip" onclick="loadJobsList('interview')">Interview</button>
+            <button class="chip" onclick="loadJobsList('offer')">Offer</button>
+          </div>
+          <div class="prospect-list" id="jobsTrackerList" style="max-height:460px;"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="killed-overlay" id="killedOverlay">
@@ -1161,10 +1233,112 @@ Manual admin invoice fix | 1</textarea>
       document.getElementById('stage-4').style.display = num === 4 ? 'block' : 'none';
       document.getElementById('stage-5').style.display = num === 5 ? 'block' : 'none';
       document.getElementById('stage-6').style.display = num === 6 ? 'block' : 'none';
+      document.getElementById('stage-7').style.display = num === 7 ? 'block' : 'none';
       if (num === 2 && !prospectsLoaded) searchProspects();
       if (num === 2) loadAutopilotStatus();
       if (num === 4) renderAssetPortfolio();
       if (num === 6) loadSynergyLogs();
+      if (num === 7) loadJobsList();
+    }
+
+    // ---- STAGE 7: JOB APPLICATION & TRACKER LOGIC ----
+    let currentJobAppId = null;
+
+    async function generateJobPkg() {
+      const job_title = document.getElementById('jobTitle').value.trim();
+      const company_name = document.getElementById('jobCompany').value.trim();
+      const recipient_email = document.getElementById('jobEmail').value.trim();
+      const job_description = document.getElementById('jobDesc').value.trim();
+      const language = document.getElementById('jobLang').value;
+      const include_brief = document.getElementById('jobIncludeBrief').checked;
+      const card = document.getElementById('jobReceiptCard');
+      if (!job_title || !company_name || !recipient_email) {
+        card.className = 'receipt-card open warn';
+        card.innerHTML = '<strong>⚠ Enter Job Title, Company Name, and Recruiter Email first.</strong>';
+        return;
+      }
+      card.className = 'receipt-card open';
+      card.innerHTML = 'Reading your CV PDF &amp; generating tailored Cover Letter + 90-Day Brief PDFs...';
+      const r = await fetch('/api/jobs/generate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ job_title, company_name, recipient_email, job_description, language, include_brief })
+      });
+      const d = await r.json();
+      if (!d.ok) {
+        card.className = 'receipt-card open err';
+        card.textContent = d.detail || 'Could not generate package.';
+        return;
+      }
+      currentJobAppId = d.id;
+      document.getElementById('jobPreviewBox').style.display = 'block';
+      document.getElementById('jobSendBtn').style.display = 'inline-block';
+      document.getElementById('jobSubjPreview').value = d.subject;
+      document.getElementById('jobBodyPreview').value = d.email_body;
+      document.getElementById('jobAttachList').textContent = `📎 PDFs Ready (${d.attachments.length}): ${d.attachments.join(' · ')}`;
+      card.className = 'receipt-card open';
+      card.innerHTML = `<strong>✓ Package Ready (#${d.id})</strong> — Review email below and click <strong>✉️ Send Application (with PDFs)</strong>.`;
+      loadJobsList();
+    }
+
+    async function sendJobPkg(forceApprove) {
+      if (!currentJobAppId) return;
+      const card = document.getElementById('jobReceiptCard');
+      card.className = 'receipt-card open';
+      card.innerHTML = 'Sending application with PDF attachments via SMTP...';
+      const r = await fetch(`/api/jobs/send/${currentJobAppId}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          force_approve: !!forceApprove,
+          custom_subject: document.getElementById('jobSubjPreview').value.trim(),
+          custom_body: document.getElementById('jobBodyPreview').value.trim()
+        })
+      });
+      const d = await r.json();
+      if (d.queued_for_approval) {
+        card.className = 'receipt-card open warn';
+        card.innerHTML = `<strong>⏳ Guardrail Pause</strong> — Ready to send application #${currentJobAppId}.<div style="margin-top:8px;"><button class="btn-primary" style="background:var(--emerald);color:#fff;" onclick="sendJobPkg(true)">✓ Approve &amp; Send Now</button></div>`;
+      } else if (d.ok) {
+        card.className = 'receipt-card open';
+        card.innerHTML = `<strong>✓ APPLICATION SENT (${escHtml(d.sent_at)})</strong><br>To: ${escHtml(d.sent_to)}<br>Attachments: ${escHtml((d.attachments || []).join(', '))}`;
+      } else {
+        card.className = 'receipt-card open err';
+        card.innerHTML = `<strong>✗ SEND FAILED:</strong> ${escHtml(d.error || d.detail || 'Unknown error')}`;
+      }
+      loadJobsList();
+    }
+
+    async function loadJobsList(statusFilter) {
+      const url = '/api/jobs/list' + (statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : '');
+      const r = await fetch(url);
+      const d = await r.json();
+      const c = d.counts || {};
+      document.getElementById('jobCountsBadge').textContent = `${c.total || 0} total · ${c.applied || 0} applied · ${c.interview || 0} interview`;
+      const list = document.getElementById('jobsTrackerList');
+      list.innerHTML = '';
+      const apps = d.applications || [];
+      if (!apps.length) {
+        list.innerHTML = '<div class="prospect-row"><div class="prospect-name">No job applications yet</div><div class="prospect-meta">Enter a job title & recruiter email on the left to generate & send your first application.</div></div>';
+        return;
+      }
+      for (const a of apps) {
+        const row = document.createElement('div');
+        row.className = 'prospect-row';
+        const opts = ['draft','applied','replied','interview','offer','rejected'].map(s => `<option value="${s}"${a.status===s?' selected':''}>${s.toUpperCase()}</option>`).join('');
+        row.innerHTML =
+          `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">` +
+          `<div class="prospect-name">${escHtml(a.job_title)} — ${escHtml(a.company)}</div>` +
+          `<select class="chip" style="padding:3px 8px;" onchange="updateJobStatus(${a.id}, this.value)">${opts}</select></div>` +
+          `<div class="prospect-meta">✉ ${escHtml(a.recipient_email)} · ${escHtml(a.updated_at)} · ${a.delivery_status === 'sent' ? '✓ Sent' : (a.delivery_status === 'failed' ? '✗ Failed' : 'Draft')}</div>` +
+          `<div class="prospect-meta">📎 ${escHtml((a.attachments || []).join(' · '))}</div>`;
+        list.appendChild(row);
+      }
+    }
+
+    async function updateJobStatus(appId, status) {
+      await fetch(`/api/jobs/${appId}/status`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status })
+      });
+      loadJobsList();
     }
 
     // ---- STAGE 6: CONTENT STUDIO, SYNERGY & SELF-HEAL LOGIC ----
