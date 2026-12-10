@@ -361,7 +361,27 @@ def search_mauritius_prospects(q: str = "", limit: int = 18, mode: str = "direct
                 "ORDER BY (CASE WHEN domains IS NOT NULL AND length(domains)>3 THEN 0 WHEN phones IS NOT NULL AND length(phones)>2 THEN 1 ELSE 2 END), id ASC LIMIT ?;",
                 (lim,),
             ).fetchall()
-    return {"ok": True, "count": len(rows), "prospects": [dict(r) for r in rows]}
+    threads = conversations_store.list_threads()
+    by_company = {t["company"].strip().lower(): t for t in threads if t.get("company")}
+    by_domain = {}
+    for t in threads:
+        em = t.get("client_email", "")
+        if "@" in em:
+            by_domain[em.split("@", 1)[-1].lower()] = t
+
+    enriched: list[dict[str, Any]] = []
+    for r in rows:
+        item = dict(r)
+        comp_key = str(item.get("legal_name") or "").strip().lower()
+        dom_raw = str(item.get("domains") or "").split(",")[0].strip().lower()
+        dom_key = dom_raw.replace("https://", "").replace("http://", "").split("/")[0]
+        match = by_company.get(comp_key) or (by_domain.get(dom_key) if dom_key else None)
+        item["contacted_status"] = match["status"] if match else ""
+        item["contacted_at"] = match.get("last_time", "") if match else ""
+        item["contacted_email"] = match["client_email"] if match else ""
+        enriched.append(item)
+
+    return {"ok": True, "count": len(enriched), "prospects": enriched}
 
 
 class WhatsAppNotifyReq(BaseModel):

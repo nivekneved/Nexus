@@ -1560,7 +1560,11 @@ Manual admin invoice fix | 1</textarea>
         const sub = p.contact_email
           ? `✉ ${p.contact_email} · ${p.contact_name || 'Director'} · ${p.sector || 'SME'}`
           : `${p.district || 'Mauritius'}${p.phones ? ' · ☎ ' + p.phones.split(',')[0] : ''}${p.domains ? ' · 🌐 ' + p.domains.split(',')[0] : ''}`;
-        row.innerHTML = `<div class="prospect-name">${p.legal_name}</div><div class="prospect-meta">${sub}</div>`;
+        const st = (p.contacted_status || '').toLowerCase();
+        const badgeHtml = st
+          ? `<span class="badge${st === 'failed' ? ' warn' : ''}" style="font-size:0.68rem;padding:2px 8px;">${st === 'replied' ? '🔥 REPLIED' : (st === 'won' ? '✓ WON' : (st === 'sent' ? '✓ SENT' : st.toUpperCase()))}</span>`
+          : '';
+        row.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="prospect-name">${escHtml(p.legal_name)}</div>${badgeHtml}</div><div class="prospect-meta">${escHtml(sub)}${p.contacted_at ? ' · Sent ' + escHtml(p.contacted_at) : ''}</div>`;
         row.onclick = () => {
           document.querySelectorAll('.prospect-row').forEach(x => x.classList.remove('selected'));
           row.classList.add('selected');
@@ -1764,7 +1768,11 @@ Manual admin invoice fix | 1</textarea>
           `<strong>From:</strong> ${escHtml(d.from)} (${escHtml(d.sent_by)}) → <strong>To:</strong> ${escHtml(d.sent_to)}<br>` +
           `<strong>Subject:</strong> ${escHtml(d.subject)}<br>` +
           `<div style="margin-top:8px;"><button class="chip" onclick="openConversationThread('${escHtml(d.sent_to)}')">💬 Open Conversation Thread →</button></div>`;
-        loadConversationsList();
+        if (prospectMode === 'conversations') loadConversationsList();
+        else searchProspects();
+        fetch('/api/deals/conversations').then(x => x.json()).then(c => {
+          document.getElementById('convChip').textContent = `💬 Conversations (${c.count || 0})`;
+        }).catch(() => {});
       } else {
         card.className = 'receipt-card open err';
         card.innerHTML = `<strong>✗ SEND FAILED</strong><br>${escHtml(d.error || 'Unknown SMTP error')}<br><span style="font-size:0.78rem;">Logged in Conversations &amp; Self-Heal Error Journal.</span>`;
