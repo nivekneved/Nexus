@@ -1,5 +1,5 @@
 """
-Nexus™ Continuous Lead Deduplication & Cross-Referencing Engine
+aiDeven Continuous Lead Deduplication & Cross-Referencing Engine
 ================================================================
 Prevents autonomous agents from discovering and pitching the same leads repeatedly
 by maintaining a persistent cryptographic suppression list and historical dispatch ledger.

@@ -1,5 +1,5 @@
 """
-Nexus™ Sovereign Crypto Verifier & Spending Guardrails
+aiDeven Sovereign Crypto Verifier & Spending Guardrails
 =====================================================
 Directly inspired by nxs-agents/nexus-protocol's on-chain verifier & policy runtime.
 Protects Nexus's wallet from runaway spending, unauthorized drains, or malicious calls.

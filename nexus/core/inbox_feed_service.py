@@ -267,7 +267,7 @@ class InboxFeedService:
             try:
                 from google.genai import types
                 prompt = f"""
-You are the executive AI communications assistant for Kingsley Vance Maurya (Founder of Nexus AI & Software Solutions, Mauritius).
+You are the executive AI communications assistant for Karuna Deven Pawaray (Founder of aiDeven & Software Solutions, Mauritius).
 Draft a concise, highly effective, professional email response to the incoming email below.
 
 Parameters:
@@ -289,8 +289,8 @@ Guidelines:
 3. Address all key questions directly and suggest clear next steps (e.g., call link or payment/invoice details if applicable).
 4. Sign off with:
    Best regards,
-   Kingsley Vance Maurya
-   Nexus AI Solutions | WhatsApp: +230 58169420
+   Karuna Deven Pawaray
+   aiDeven Solutions | WhatsApp: +230 58169420
 
 Respond ONLY with valid JSON matching:
 {{
@@ -326,7 +326,7 @@ Respond ONLY with valid JSON matching:
             f"I have reviewed your message and would be glad to help move this forward. "
             f"{user_notes if user_notes else 'I will prepare the necessary details and follow up with you shortly.'}\n\n"
             f"If you'd like to discuss directly or have an urgent query, feel free to WhatsApp me on +230 58169420.\n\n"
-            f"Best regards,\nKingsley Vance Maurya\nNexus AI Solutions"
+            f"Best regards,\nKaruna Deven Pawaray\naiDeven Solutions"
         )
         return {
             "success": True,
@@ -342,7 +342,7 @@ Respond ONLY with valid JSON matching:
         subject: str,
         body: str,
         account_id: Optional[str] = None,
-        from_name: str = "Kingsley Vance Maurya",
+        from_name: str = "Karuna Deven Pawaray",
         reply_to: Optional[str] = None,
         html_body: Optional[str] = None,
         bypass_guardrails: bool = False,
@@ -498,7 +498,7 @@ Respond ONLY with valid JSON matching:
                     subj, compliant_body, hdrs = legal_guardrails.prepare_outbound_email(to_email, raw_subject, raw_body)
                     msg = MIMEMultipart("alternative")
                     msg["Subject"] = Header(subj, "utf-8")
-                    msg["From"] = formataddr((str(Header("Kingsley Vance Maurya", "utf-8")), sender_email))
+                    msg["From"] = formataddr((str(Header("Karuna Deven Pawaray", "utf-8")), sender_email))
                     msg["To"] = to_email
                     msg["Date"] = formatdate(localtime=True)
                     msg["Message-ID"] = make_msgid(domain=domain)

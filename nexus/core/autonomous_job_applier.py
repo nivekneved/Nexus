@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ Live Autonomous Job & RFP Applier Engine (v100.0 SOTA)
+aiDeven Live Autonomous Job & RFP Applier Engine (v100.0 SOTA)
 =============================================================
 Replaces legacy sleep/random simulation with real-world live job-board ingestion,
 Adversarial Critic Gate proposal refinement (>=85/100 -> 96/100), SQLite WAL DAL

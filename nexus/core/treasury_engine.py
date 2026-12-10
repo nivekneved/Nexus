@@ -104,7 +104,7 @@ class TreasuryEngine:
         now = datetime.now()
         for inv in unpaid_invoices:
             client = inv.get("client_name", "Valued Client")
-            product = inv.get("description", "Nexus AI Service")
+            product = inv.get("description", "aiDeven Service")
             created_str = inv.get("created_at", "")
             days_overdue = 1
             if created_str:

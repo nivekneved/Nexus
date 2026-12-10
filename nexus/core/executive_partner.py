@@ -1,7 +1,7 @@
 ﻿"""
 Nexus Workforce Engine â€” Autonomous Executive AI Partner Engine
-Official Charter: Operates as Trusted Co-Managing Partner on behalf of Kingsley Vance Maurya.
-Principal Owner & Beneficiary: Kingsley Vance Maurya (devenpawaray@gmail.com | +230 58169420)
+Official Charter: Operates as Trusted Co-Managing Partner on behalf of Karuna Deven Pawaray.
+Principal Owner & Beneficiary: Karuna Deven Pawaray (devenpawaray@gmail.com | +230 58169420)
 """
 
 import os
@@ -22,7 +22,7 @@ class ExecutiveAIPartner:
     """
     Autonomous Co-Managing Partner Engine.
     Endowed with full operational authority to command, orchestrate, and supervise
-    the entire 16-agent workforce on behalf of Kingsley Vance Maurya.
+    the entire 16-agent workforce on behalf of Karuna Deven Pawaray.
     """
 
     def __init__(self, principal_name: str = "",
@@ -44,7 +44,7 @@ class ExecutiveAIPartner:
                             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                             "decision_id": "DEC-INIT-001",
                             "category": "CHARTER_INAUGURATION",
-                            "summary": "Nexus AI officially appointed as Trusted Co-Managing Partner by Kingsley Vance Maurya.",
+                            "summary": "aiDeven officially appointed as Trusted Co-Managing Partner by Karuna Deven Pawaray.",
                             "action_taken": "Assumed full operational stewardship over 16 primary agents and 51 subagents.",
                             "status": "ACTIVE_MANDATE",
                             "escalated_to_deven": False
@@ -259,7 +259,7 @@ class ExecutiveAIPartner:
 
     def craft_partner_briefing(self) -> str:
         """
-        Drafts a high-level co-founder briefing to Kingsley Vance Maurya summarizing
+        Drafts a high-level co-founder briefing to Karuna Deven Pawaray summarizing
         operational health, recent revenue pipeline actions, and recommended priorities.
         """
         directives = self.get_directives()

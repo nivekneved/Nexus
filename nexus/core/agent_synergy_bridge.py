@@ -1,5 +1,5 @@
 """
-Nexus™ Universal Inter-Agent Synergy & Mutual Assistance Bridge
+aiDeven Universal Inter-Agent Synergy & Mutual Assistance Bridge
 ===============================================================
 A decentralized Service Mesh enabling ANY agent to register functional capabilities
 (services) and invoke the capabilities of other agents dynamically.

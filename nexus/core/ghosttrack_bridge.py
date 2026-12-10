@@ -1,5 +1,5 @@
 """
-Nexus™ GhostTrack Pro OSINT & Reconnaissance Bridge
+aiDeven GhostTrack Pro OSINT & Reconnaissance Bridge
 ===================================================
 Binds GhostTrack Pro intelligence capabilities into the central ToolRegistry
 so all agents can leverage asynchronous username recon, email MX validation,

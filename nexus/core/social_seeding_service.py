@@ -1,5 +1,5 @@
 """
-Nexus™ Programmatic Social Seeding & Reddit Infiltration Engine
+aiDeven Programmatic Social Seeding & Reddit Infiltration Engine
 ==============================================================
 Autonomously monitors Reddit (r/Python, r/SaaS, r/Entrepreneur, r/webscraping)
 and IndieHackers for high-intent questions. Generates authentic, value-first answers

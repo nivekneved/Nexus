@@ -1,5 +1,5 @@
 """
-Nexus™ Autonomous Freelance RFP Sniper Bot
+aiDeven Autonomous Freelance RFP Sniper Bot
 ==========================================
 Engineered for zero-delay bidding on freelance gigs (Upwork, Contra, Freelancer).
 Instead of traditional multi-week delivery pitches, it matches open job postings to

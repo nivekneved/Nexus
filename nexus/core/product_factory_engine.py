@@ -116,7 +116,7 @@ class ProductFactoryEngine:
                 chk = digital_store_service.create_checkout_order(
                     product_id=product_id,
                     buyer_email="devenpawaray@gmail.com",
-                    buyer_name="Kingsley Vance Maurya",
+                    buyer_name="Karuna Deven Pawaray",
                     currency="USD"
                 )
                 checkout_info = {

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ Universal Agent Internet & Unsandboxed Execution Bridge (v70.0)
+aiDeven Universal Agent Internet & Unsandboxed Execution Bridge (v70.0)
 ======================================================================
 Provides each and every agent across the entire Nexus fleet with:
 1. Free, unrestricted outbound HTTP/HTTPS access to the public internet (APIs, webhooks, portals).
@@ -472,7 +472,7 @@ class AgentInternetBridge:
         recommended_pitch_angle = (
             "Missing 24/7 WhatsApp AI Booking Concierge — high nocturnal lead leakage"
             if not has_whatsapp else
-            (f"Replace expensive {', '.join(expensive_saas)} subscription with Sovereign Nexus AI"
+            (f"Replace expensive {', '.join(expensive_saas)} subscription with Sovereign aiDeven"
              if expensive_saas else "Upgrade static contact form to autonomous bilingual AI closing funnel")
         )
 

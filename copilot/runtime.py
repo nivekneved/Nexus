@@ -1,10 +1,11 @@
 """
 aiDeven Executive Co-Pilot Runtime
 ----------------------------------
-Unified registry & dual-LLM runner supporting:
-  1. Direct deterministic tool execution (zero LLM cost, instant)
-  2. Google Gemini Pro (`google-genai` SDK) with automatic Python function calling
-  3. Local Ollama (`OLLAMA_BASE_URL`) with tool schemas (zero cloud dependency)
+Unified registry & multi-tier inference runner for aiDeven —
+the First 100% Mauritian-First Sovereign AI, created by Karuna Deven Pawaray:
+  1. Direct deterministic tool execution (zero cost, instant)
+  2. High-capacity cloud reasoning fallback with automatic Python function calling
+  3. Local sovereign inference with tool schemas (zero cloud dependency)
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ except ImportError:
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env")
 
-SYSTEM_PROMPT_PATH = ROOT_DIR / "GEMINI_SYSTEM_PROMPT.md"
+SYSTEM_PROMPT_PATH = ROOT_DIR / "SYSTEM_PROMPT.md"
 SKILLS_DIR = ROOT_DIR / "skills"
 
 SKILL_NAMES = [

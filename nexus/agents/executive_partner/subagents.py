@@ -1,7 +1,7 @@
 ﻿"""
 Nexus Workforce Engine â€” Executive AI Partner SubAgents
 Specialized subagents for autonomous fleet orchestration, strategic goal alignment,
-and high-level executive briefing creation on behalf of Kingsley Vance Maurya.
+and high-level executive briefing creation on behalf of Karuna Deven Pawaray.
 """
 
 from typing import Dict, Any

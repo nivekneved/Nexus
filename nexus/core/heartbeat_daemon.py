@@ -1,5 +1,5 @@
 """
-Nexus™ Durable Heartbeat Daemon & Tick Context Engine
+aiDeven Durable Heartbeat Daemon & Tick Context Engine
 =====================================================
 Inspired by Conway Automaton's DurableScheduler and Heartbeat Daemon:
 "Between turns, a heartbeat daemon runs scheduled tasks — health checks, credit

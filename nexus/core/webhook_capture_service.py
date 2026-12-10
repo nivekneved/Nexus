@@ -1,5 +1,5 @@
 """
-Nexus™ Live Webhook Verification & Payment Capture Service
+aiDeven Live Webhook Verification & Payment Capture Service
 ==========================================================
 Validates incoming payment webhooks (PayPal / Stripe / Base L2 USDC)
 and instantly provisions download tokens and license keys for digital store purchases.

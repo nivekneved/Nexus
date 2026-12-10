@@ -135,7 +135,7 @@ class LeadFinderAgent(BaseAgent):
                         "Nous savons qu'en haute saison, gérer les demandes WhatsApp à minuit (check-in tardifs, transferts aéroport, réservations d'excursions) monopolise vos équipes. "
                         "Nous avons déployé un Concierge WhatsApp IA autonome qui répond instantanément 24/7 en français et anglais et synchronise les réservations.\n\n"
                         "Pouvons-nous vous faire une démonstration de 5 minutes cette semaine ?\n\n"
-                        "Cordialement,\nKingsley Vance Maurya (+230 58169420)\nNexus AI Solutions"
+                        "Cordialement,\nKaruna Deven Pawaray (+230 58169420)\naiDeven Solutions"
                     )
                 },
                 {
@@ -159,7 +159,7 @@ class LeadFinderAgent(BaseAgent):
                         "we built Nexus — a 14-agent local AI workforce that auto-triages inboxes, flags high-value invoices, and drafts replies with Gemini 2.5 Flash.\n\n"
                         "You can test drive the founder license directly ($249 one-time):\n"
                         "https://www.paypal.com/checkoutnow?token=NEXUS_FOUNDER_249\n\n"
-                        "Best,\nKingsley Vance Maurya"
+                        "Best,\nKaruna Deven Pawaray"
                     )
                 }
             ]
@@ -487,7 +487,7 @@ class LeadFinderAgent(BaseAgent):
                 f"• Suite complète Full-Stack sous votre marque : Rs 90,000 (payable via MCB Juice).\n"
                 f"📱 Démo directe sur WhatsApp: +230 58169420\n\n"
                 f"Seriez-vous ouvert à une présentation rapide de 10 minutes ce jeudi ?\n\n"
-                f"Bien à vous,\nKingsley Vance Maurya\nDirecteur des Opérations, Nexus AI Solutions (Maurice)"
+                f"Bien à vous,\nKaruna Deven Pawaray\nDirecteur des Opérations, aiDeven Solutions (Maurice)"
             )
         elif niche == "medical360_portal":
             pitch = (
@@ -508,7 +508,7 @@ class LeadFinderAgent(BaseAgent):
                 f"• Suite complète Full-Stack déployée sous votre enseigne : Rs 90,000 (payable via Juice).\n"
                 f"📱 Démo directe sur WhatsApp: +230 58169420\n\n"
                 f"Pouvons-nous en discuter 5 minutes cette semaine ?\n\n"
-                f"Bien cordialement,\nKingsley Vance Maurya\nNexus AI Solutions (+230 58169420)"
+                f"Bien cordialement,\nKaruna Deven Pawaray\naiDeven Solutions (+230 58169420)"
             )
         elif niche == "itravellix_saas":
             pitch = (
@@ -532,7 +532,7 @@ class LeadFinderAgent(BaseAgent):
                 f"  *(Écosystème Complet Web + Mobile : Rs 250,000 MUR)*\n"
                 f"📱 Contact direct WhatsApp: +230 58169420\n\n"
                 f"Pouvons-nous organiser une courte démonstration de 10 minutes cette semaine ?\n\n"
-                f"Bien à vous,\nKingsley Vance Maurya\nNexus Software (Maurice)"
+                f"Bien à vous,\nKaruna Deven Pawaray\nNexus Software (Maurice)"
             )
         elif niche == "whatsapp_ai_concierge":
             pitch = (
@@ -553,7 +553,7 @@ class LeadFinderAgent(BaseAgent):
                 f"• Rachat de licence complète code source propriétaire : Rs 45,000 MUR (payable via Juice).\n"
                 f"📱 Démo directe sur WhatsApp : +230 58169420\n\n"
                 f"Seriez-vous disponible pour une démonstration de 5 minutes sur votre téléphone cette semaine ?\n\n"
-                f"Bien à vous,\nKingsley Vance Maurya\nDirecteur des Opérations, Nexus AI Solutions (Maurice)"
+                f"Bien à vous,\nKaruna Deven Pawaray\nDirecteur des Opérations, aiDeven Solutions (Maurice)"
             )
         elif niche == "whatsapp_restaurant_sme":
             pitch = (
@@ -573,7 +573,7 @@ class LeadFinderAgent(BaseAgent):
                 f"• Maintenance & support : Rs 3,000 / mois (ou forfait unique à vie de Rs 25,000 MUR payable via Juice).\n"
                 f"📱 Démo directe sur WhatsApp : +230 58169420\n\n"
                 f"Seriez-vous ouvert à une démonstration en direct de 2 minutes sur WhatsApp ce jeudi ?\n\n"
-                f"Bien à vous,\nKingsley Vance Maurya\nDirecteur des Opérations, Nexus AI Solutions (Maurice)"
+                f"Bien à vous,\nKaruna Deven Pawaray\nDirecteur des Opérations, aiDeven Solutions (Maurice)"
             )
         elif "hospitality" in niche or "tourism" in niche:
             pitch = (
@@ -588,7 +588,7 @@ class LeadFinderAgent(BaseAgent):
                 f"💰 *Offre Clé-en-main*: Rs 25,000 d'installation (règlement facile par Juice / Virement MCB).\n"
                 f"📱 Démo directe sur WhatsApp: +230 58169420\n\n"
                 f"Seriez-vous disponible pour un court échange de 10 minutes ce jeudi ?\n\n"
-                f"Bien à vous,\nKingsley Vance Maurya\nDirecteur des Opérations, Nexus AI Solutions (Mauritius)"
+                f"Bien à vous,\nKaruna Deven Pawaray\nDirecteur des Opérations, aiDeven Solutions (Mauritius)"
             )
         else:
             pitch = (
@@ -601,7 +601,7 @@ class LeadFinderAgent(BaseAgent):
                 f"⚡ *Founder Commercial License*: $249 USD (One-time, lifetime commercial rights)\n"
                 f"💳 Local Mauritius MCB Juice / WhatsApp Direct: +230 58169420\n\n"
                 f"Would love to show you a quick live teardown if you have 5 minutes.\n\n"
-                f"Best,\nKingsley Vance Maurya\nWhatsApp: +230 58169420"
+                f"Best,\nKaruna Deven Pawaray\nWhatsApp: +230 58169420"
             )
 
         # Pass through Adversarial Self-Critique Gate (>=85/100 score required)
@@ -669,7 +669,7 @@ class LeadFinderAgent(BaseAgent):
                 subject=email_subject,
                 body=pitch_text,
                 account_id=account_id,
-                from_name="Kingsley Vance Maurya",
+                from_name="Karuna Deven Pawaray",
                 company=lead.get("company", ""),
                 contact_name=lead.get("contact_name", ""),
                 lead_id=lead_id

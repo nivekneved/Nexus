@@ -11,15 +11,16 @@ BRAND_BRIEF_PATH = Path(__file__).resolve().parent.parent.parent / "copilot" / "
 
 DEFAULT_BRAND_BRIEF = {
     "owner": "Karuna Deven Pawaray",
-    "positioning": "Fractional CTO, IP Owner & Productized Automation Architect (20+ yrs IT Leadership, Mauritius)",
+    "positioning": "Creator of aiDeven — the First 100% Mauritian-First Sovereign AI (EN · FR · Kreol Morisien) | Fractional CTO, IP Owner & Automation Architect (20+ yrs IT Leadership, Mauritius)",
     "audience": "CEOs, Directors & Founders of SMEs, DMCs, Travel Agencies, Hospitality & Medical Clinics in Mauritius and the Indian Ocean",
-    "voice": "Direct, calm, executive, commercially sharp, bilingual EN/FR, zero fluff",
+    "voice": "Direct, calm, executive, commercially sharp, trilingual EN / FR / Kreol Morisien, zero fluff",
     "core_offers": [
+        "aiDeven — First 100% Mauritian-First Sovereign AI Deployment (EN / FR / Kreol Morisien)",
         "48-Hour IT Architecture & Vendor Risk Audit (Rs 35,000 flat fee)",
         "14-Day White-Label Deployments (TravelTech, WhatsApp Automation, Medical 360)",
         "Fractional CTO Advisory Retainer (Max 3 active clients)",
     ],
-    "default_cta": "Reply 'AUDIT' or book a 15-min slot in my 09:30–12:30 MUT executive window.",
+    "default_cta": "Reply 'AUDIT' or WhatsApp +230 5816 9420 to book a 15-min slot in my 09:30–12:30 MUT executive window.",
 }
 
 

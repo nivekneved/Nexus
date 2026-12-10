@@ -207,7 +207,7 @@ def generate_invoice_receipt_html(invoice: Dict[str, Any], logo_path: str = "sta
     <div class="details-grid">
       <div class="meta-box">
         <h4>Issued By (Vendor):</h4>
-        <p><strong>Kingsley Vance Maurya</strong><br>
+        <p><strong>Karuna Deven Pawaray</strong><br>
         Nexus Autonomous Engineering<br>
         Port Louis / Cybercity, Mauritius<br>
         WhatsApp / Juice: +230 58169420<br>
@@ -268,7 +268,7 @@ def generate_invoice_receipt_html(invoice: Dict[str, Any], logo_path: str = "sta
       â€¢ <strong>HMAC-SHA256 Signature:</strong> {sig}<br>
       â€¢ <strong>Audit Block Hash:</strong> {bhash or "NEXUS-GENESIS-CHAIN"}<br>
       {f'â€¢ <strong>MCB Juice Reconciliation Token:</strong> {juice_token}<br>' if juice_token else ''}
-      â€¢ <strong>Vendor Verification:</strong> Registered to Kingsley Vance Maurya (+230 58169420). Tamper-evident ledger record.
+      â€¢ <strong>Vendor Verification:</strong> Registered to Karuna Deven Pawaray (+230 58169420). Tamper-evident ledger record.
     </div>
 
     <div class="legal-footer">

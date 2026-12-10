@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-aiDeven — Unified Sovereign Executive Co-Pilot & Platform Server
-----------------------------------------------------------------
+aiDeven — First 100% Mauritian-First Sovereign AI & Executive Platform Server
+-----------------------------------------------------------------------------
+Created in Mauritius by Karuna Deven Pawaray (English · Français · Kreol Morisien).
 Mounts:
-  - /                       Executive Command Center UI (zero mock numbers)
+  - /                       7-Stage Executive Command Center UI (zero mock numbers)
   - /api/health             Live system health across all subsystems
-  - /api/copilot/*          8-Skill Executive Co-Pilot (Gemini Pro + Ollama)
-  - /api/guard/*            Artex-Guard Python defensive core (HITL, LLMPool, Notify)
-  - /api/memory/*           Ruflo Memory MCP client (with SQLite fallback)
-  - /api/local-ai/*         Mau-AI (36,524 Mauritian companies, FTS5, Ollama, Voice)
-  - /api/platform/agents    16 verified working Nexus agents
+  - /api/copilot/*          13-Skill Executive Co-Pilot (trilingual EN / FR / Kreol)
+  - /api/guard/*            aiDeven Guard defensive core (HITL, Pool, Notify)
+  - /api/memory/*           aiDeven local sovereign SQLite memory
+  - /local-ai/*             aiDeven Voice (36,524 Mauritian companies, FTS5, Kreol, Voice)
+  - /api/platform/agents    Verified working autonomous operations agents
 """
 
 from __future__ import annotations
@@ -54,7 +55,7 @@ from services.memory_mcp.client import MemoryClient
 
 app = FastAPI(title="aiDeven — Unified Sovereign AI Executive Platform", version="1.0.0")
 
-# Initialize Artex-Guard Python defensive subsystems
+# Initialize aiDeven Guard Python defensive subsystems
 tool_guard = ToolGuard(audit_log_path=ROOT_DIR / "data" / "tool_guard_audit.jsonl")
 llm_recorder = LLMRecorder(log_path=ROOT_DIR / "data" / "llm_calls.jsonl")
 notifier = MaskedNotifier()
@@ -71,7 +72,7 @@ memory_client = MemoryClient()
 conversations_store = ConversationsStore()
 outreach_autopilot = OutreachAutopilot(conversations_store)
 
-# Mount Mau-AI local sovereign engine if available
+# Mount aiDeven Voice local sovereign engine if available
 try:
     from local_ai.app import app as mau_ai_app
     app.mount("/local-ai", mau_ai_app)

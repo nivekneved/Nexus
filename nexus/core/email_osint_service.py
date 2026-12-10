@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ Live Corporate Email Intelligence & Re-Enrichment Service (v2.0)
+aiDeven Live Corporate Email Intelligence & Re-Enrichment Service (v2.0)
 =======================================================================
 Performs live multi-vector B2B email verification and corporate domain enrichment:
   1. Official emailosint.org API lookup (with pooled HTTP connection).

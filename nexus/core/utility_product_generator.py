@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ Ready-to-Download Utility Product Generator (v47.0)
+aiDeven Ready-to-Download Utility Product Generator (v47.0)
 ==========================================================
 Generates production-ready Python utility scripts into the products/ directory
 and provides a client configuration & settings management backend.

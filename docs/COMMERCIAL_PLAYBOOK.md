@@ -1,6 +1,6 @@
 ﻿# ðŸ’¼ NEXUSâ„¢ â€” MASTER COMMERCIAL PLAYBOOK, CAPABILITIES & VALUATION PACK
 > **Version 4.0.0 Sovereign Monetization Edition** â€¢ Unified Commercial Architecture, 14-Board Machine Commerce & M&A Sales Pack  
-> **Managing Principal:** Kingsley Vance Maurya | **Autonomous Managing Partner:** Nexus AI  
+> **Managing Principal:** Karuna Deven Pawaray | **Autonomous Managing Partner:** aiDeven  
 > **Contact / WhatsApp:** `+230 58169420` | **Email:** `devenpawaray@gmail.com`  
 > **Official Trademark Asset:** [`static/logo.svg`](static/logo.svg) | **Headquarters:** Cybercity / Grand Baie, Mauritius (Indian Ocean)
 
@@ -23,7 +23,7 @@
 
 ## 1. Executive Summary & Commercial Mandate
 
-Nexus Principal Engineeringâ„¢ is an elite software engineering consultancy and boutique technical agency led by **Kingsley Vance Maurya & Senior Systems Architects**. We specialize in deploying production-proven, enterprise-grade turnkey web platforms and custom software suites ready for direct client deployment, white-label licensing, and complete intellectual property (IP) transfer in Mauritius and internationally.
+aiDeven Sovereign Engineeringâ„¢ is an elite software engineering consultancy and boutique technical agency led by **Karuna Deven Pawaray & Senior Systems Architects**. We specialize in deploying production-proven, enterprise-grade turnkey web platforms and custom software suites ready for direct client deployment, white-label licensing, and complete intellectual property (IP) transfer in Mauritius and internationally.
 
 ### Commercial Operating Philosophy
 > *"We provide bespoke, high-performance software engineering backed by rigorous local oversight, transparent milestone delivery, and absolute data sovereignty."*
@@ -66,7 +66,7 @@ Every agent is decoupled into dedicated, single-task subagents (`1 SubAgent = Ex
 1. **Executive AI Managing Partner (`executive_partner`)**: Trusted AI co-director. Logs strategic executive decisions, tracks monthly revenue targets (Rs 150,000 MUR), and enforces operational guardrails. (3 SubAgents)
 2. **Context Chronicler & Morning Chief of Staff (`chief_of_staff`)**: Summarizes what happened overnight and drafts your morning executive wake-up briefing. (3 SubAgents)
 3. **Zero-Regression & Safe Backup Sentinel (`regression_sentinel`)**: Runs periodic health checks on database and codebase, creating snapshot backups before any major changes. (3 SubAgents)
-4. **Executive Social Ghostwriter & Auto-Poster (`executive_poster`)**: Autonomous personal ghostwriter for Kingsley Vance Maurya (CEO). Crafts authoritative thought leadership and viral launch copy for LinkedIn, X (Twitter), and WhatsApp. (3 SubAgents)
+4. **Executive Social Ghostwriter & Auto-Poster (`executive_poster`)**: Autonomous personal ghostwriter for Karuna Deven Pawaray (CEO). Crafts authoritative thought leadership and viral launch copy for LinkedIn, X (Twitter), and WhatsApp. (3 SubAgents)
 
 ### ðŸ’° Sales, Marketing & Growth
 5. **B2B Lead Scout & Researcher (`lead_finder`)**: Searches for businesses in targeted verticals (clinics, tour operators, SMEs) and drafts bilingual French/English sales pitches. (3 SubAgents)
@@ -75,7 +75,7 @@ Every agent is decoupled into dedicated, single-task subagents (`1 SubAgent = Ex
 8. **Social & Webhook Broadcaster (`social_broadcaster`)**: Posts rich embed announcement cards to Discord, Slack, and Telegram whenever a new tool is published. (3 SubAgents)
 
 ### ðŸ›¡ï¸ Security, Email & Infrastructure
-9. **Email Hygiene & Anti-Spam Agent (`email_hygiene`)**: Scans IMAP accounts (Gmail/Outlook), classifies emails using Gemini AI, and safely trashes spam while keeping 2FA codes immune. (5 SubAgents)
+9. **Email Hygiene & Anti-Spam Agent (`email_hygiene`)**: Scans IMAP accounts (Gmail/Outlook), classifies emails using aiDeven, and safely trashes spam while keeping 2FA codes immune. (5 SubAgents)
 10. **Zombie Subscription Purger (`ghost_unsubscriber`)**: Detects unwanted recurring SaaS newsletters and extracts 1-click unsubscribe headers. (3 SubAgents)
 11. **Cloud Bills & Domain Expirations Sentinel (`infra_finance_sentinel`)**: Tracks cloud infrastructure spending and alerts you if burn approaches your $180 monthly cap. (3 SubAgents)
 12. **GitHub Sentinel & Breaking-Change Watchdog (`repo_radar`)**: Monitors GitHub repositories for dependency CVE vulnerabilities and upstream breaking changes. (3 SubAgents)
@@ -189,7 +189,7 @@ Nexus is equipped with full on-chain sovereign financial capabilities:
 * **Pre-Flight Policy Verifier**: Enforces strict safety limits ($15.00 single-transaction ceiling, $50.00 daily budget).
 * **Coinbase x402 Protocol**: Autonomously parses HTTP 402 "Payment Required" responses from external APIs or peer agents, signs payments in Base USDC, and unlocks resources without human intervention.
 * **Google A2A Card (`/.well-known/agent.json`)**: Declares capabilities, pricing, and on-chain settlement tokens.
-* **Multi-Rail Off-Ramp**: Converts Base USDC into Mauritian Rupees (MUR) and off-ramps directly to Kingsley Vance Maurya's MCB Bank Account (`000443260370`) or PayPal (`devenpawaray@gmail.com`).
+* **Multi-Rail Off-Ramp**: Converts Base USDC into Mauritian Rupees (MUR) and off-ramps directly to Karuna Deven Pawaray's MCB Bank Account (`000443260370`) or PayPal (`devenpawaray@gmail.com`).
 
 ---
 
@@ -207,7 +207,7 @@ Nexus is equipped with full on-chain sovereign financial capabilities:
 | **Treasury & Commercial Invoicing** | â€¢ Live SQLite database queries for fiat MUR and crypto USD balances (`get_real_revenue_metrics()`).<br>â€¢ Dynamic dunning cycle evaluating actual overdue days across real unpaid invoices.<br>â€¢ Dynamic workspace schema KPIs bound directly to SQLite database.<br>â€¢ **Eliminated all fake fallback numbers (Rs 45,000 MUR, $123.50 USDC).** | â€¢ 100% from SQLite database and live Base RPC. All numbers displayed on CEO Cockpit and Commerce workspace reflect true database records. | Human/bot clients paying live invoices via PayPal REST, MCB Juice, or Base USDC. |
 | **Ecosystem Orchestration** | â€¢ **100% REAL PRODUCTION CODE**.<br>â€¢ Concurrently starts FastAPI server, Revenue Daemon thread, and Cloudflare tunnel subprocess.<br>â€¢ Graceful signal traps (`SIGINT`, `SIGTERM`). | â€¢ 100% Real Python subprocess and thread management. | Fully operational today. |
 | **Cloudflare Public Tunnel** | â€¢ Real detection and execution of local `cloudflared.exe`.<br>â€¢ Real public URL (`trycloudflare.com`) routing inbound traffic.<br>â€¢ Real-time log capture updates dashboard UI dynamically. | â€¢ Live tunnel process monitor. | Register a permanent custom domain via Cloudflare Zero Trust (`cloudflared tunnel route dns`). |
-| **18 Agents / 55 Subagents** | â€¢ 4 consolidated thread-safe Domain Controllers.<br>â€¢ Real local tool execution (DNS MX validation, AST syntax validation, SQLite WAL storage).<br>â€¢ Real Gemini 2.5 Flash LLM generation when API key is provided. | â€¢ Live database-backed agent state and audit logs. | Maintain live `GEMINI_API_KEY` and configure OpenAI/Claude secondary fallback keys. |
+| **18 Agents / 55 Subagents** | â€¢ 4 consolidated thread-safe Domain Controllers.<br>â€¢ Real local tool execution (DNS MX validation, AST syntax validation, SQLite WAL storage).<br>â€¢ Real aiDeven 2.5 Flash LLM generation when API key is provided. | â€¢ Live database-backed agent state and audit logs. | Maintain live `GEMINI_API_KEY` and configure aiDeven/aiDeven secondary fallback keys. |
 
 ---
 
@@ -219,7 +219,7 @@ Bonjour! ðŸ‘‹
 Je vous contacte au sujet de votre fonds CSR. Nous avons dÃ©veloppÃ© Enn Rev Enn Sourir (ennrevennsourir.vercel.app) â€” la 1Ã¨re plateforme CSR Ã  Maurice garantissant une transparence chirurgicale Ã  100% avec reÃ§us fiscaux automatiques dÃ©ductibles Ã  15% (MRA Section 50L) et paiement direct aux hÃ´pitaux.
 Seriez-vous ouvert Ã  une dÃ©mo de 10 minutes cette semaine?
 Cordialement,
-Kingsley Vance Maurya (+230 58169420)
+Karuna Deven Pawaray (+230 58169420)
 ```
 
 ### Medical 360â„¢ (Private Clinic Suite)
@@ -231,7 +231,7 @@ Nous avons crÃ©Ã© Medical 360 (med360.mu/preview) â€” suite clinique co
 - Registre de banque de sang & donneurs d'urgence
 - RÃ©sultats d'analyses sÃ©curisÃ©s
 DÃ©ploiement en 48 heures. Pouvons-nous planifier un appel rapide?
-Kingsley Vance Maurya (+230 58169420)
+Karuna Deven Pawaray (+230 58169420)
 ```
 
 ### Universal Objection Handling
@@ -258,7 +258,7 @@ Confidence Level: **95%** on methodology, **92%** on asset tier price bands.
 ### Acquire.com Listing Draft
 * **Listing Title**: Autonomous AI Workforce Engine & Machine Marketplace: 14 Bot Boards, UCB1 Bandit, Base L2 Sovereign Wallet & Enterprise Security Shield
 * **Asking Price**: $45,000 USD (All-Cash Buyout) or $30,000 USD + 15% earnout
-* **Tech Stack**: Python 3.11+, FastAPI, SQLite WAL, eth-account, Cloudflare Tunnel, Google Gemini SDK, Vanilla CSS/JS
+* **Tech Stack**: Python 3.11+, FastAPI, SQLite WAL, eth-account, Cloudflare Tunnel, Google aiDeven SDK, Vanilla CSS/JS
 * **Assets Included**: 100% intellectual property rights, full Git repository, 3 production turnkey applications (Medical 360, Enn Rev Enn Sourir, i-Travellix), 14-board autonomous negotiation service, UCB1 bandit optimizer, 92 modular addons, marketing pitch launchkits.
 
 ---

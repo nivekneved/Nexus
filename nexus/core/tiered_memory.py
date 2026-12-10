@@ -41,8 +41,8 @@ class TieredMemoryEngine:
                 self._save_json(RECALL_FILE, [])
             if not os.path.exists(ARCHIVAL_FILE):
                 self._save_json(ARCHIVAL_FILE, {
-                    "owner": "Kingsley Vance Maurya",
-                    "brand": "Nexus AI Workforce",
+                    "owner": "Karuna Deven Pawaray",
+                    "brand": "aiDeven Workforce",
                     "default_currency": "USD",
                     "mcb_juice": "+230 58169420",
                     "verified_product_blueprints": [],

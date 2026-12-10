@@ -1,5 +1,5 @@
 """
-Nexus™ WhatsApp Bot Starter (Micro-Edition)
+aiDeven WhatsApp Bot Starter (Micro-Edition)
 ===========================================
 A self-hosted, lightweight conversational WhatsApp bot template in Python/FastAPI.
 Runs locally or on any $5 VPS with zero vendor lock-in.

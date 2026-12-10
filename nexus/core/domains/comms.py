@@ -299,7 +299,7 @@ class CommsDomainController(BaseAgent):
                 f"Hello {ticket.get('customer_name', 'there').split('<')[0].strip()},\n\n"
                 f"Thank you for reaching out regarding '{ticket.get('subject')}'. "
                 f"We have prioritized your request and prepared the requested details.\n\n"
-                f"Best regards,\nKingsley Vance Maurya\nNexus AI Solutions | +230 58169420"
+                f"Best regards,\nKaruna Deven Pawaray\naiDeven Solutions | +230 58169420"
             )
             ticket["draft_preview"] = draft_text
             ticket["ai_draft"] = draft_text

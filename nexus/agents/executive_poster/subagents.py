@@ -2,7 +2,7 @@
 Executive Social Ghostwriter & Auto-Poster SubAgents
 ===================================================
 Operates as the personal AI Ghostwriter and Social Media Publisher
-for Kingsley Vance Maurya (Founder & CEO, Nexus Autonomous Workforce).
+for Karuna Deven Pawaray (Founder & CEO, Nexus Autonomous Workforce).
 
 SubAgent 1: ExecutiveGhostwriterSubAgent
     -> Mines company milestones, telemetry, and executive prompts
@@ -107,7 +107,7 @@ def _seed_initial_posts() -> List[Dict[str, Any]]:
             "title": "The Death of Bloated SaaS: Why We Built a $1 Autonomous Store",
             "category": "Product Drop",
             "topic": "Autonomous Micro-Tools vs Monthly Subscriptions",
-            "author": "Kingsley Vance Maurya",
+            "author": "Karuna Deven Pawaray",
             "author_title": "Founder & CEO, Nexus Autonomous Workforce",
             "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
             "status": "PUBLISHED",
@@ -153,7 +153,7 @@ def _seed_initial_posts() -> List[Dict[str, Any]]:
             "title": "What 18 Autonomous Agents Did While I Slept Last Night",
             "category": "Behind The Scenes",
             "topic": "Autonomous Night Shift Operations",
-            "author": "Kingsley Vance Maurya",
+            "author": "Karuna Deven Pawaray",
             "author_title": "Founder & CEO, Nexus Autonomous Workforce",
             "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
             "status": "APPROVED",
@@ -208,7 +208,7 @@ class ExecutiveGhostwriterSubAgent(BaseSubAgent):
     """
     SubAgent 1: Executive Ghostwriter
     Mines CEO objectives and uses Gemini AI (with deterministic fallbacks)
-    to draft authoritative, compelling posts in Kingsley Vance Maurya's voice.
+    to draft authoritative, compelling posts in Karuna Deven Pawaray's voice.
     """
     def __init__(self):
         super().__init__(
@@ -242,7 +242,7 @@ class ExecutiveGhostwriterSubAgent(BaseSubAgent):
             "title": ai_result.get("title", topic[:60]),
             "category": category,
             "topic": topic,
-            "author": "Kingsley Vance Maurya",
+            "author": "Karuna Deven Pawaray",
             "author_title": "Founder & CEO, Nexus Autonomous Workforce",
             "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
             "status": "DRAFT",
@@ -280,7 +280,7 @@ class ExecutiveGhostwriterSubAgent(BaseSubAgent):
         if not api_key:
             return None
 
-        prompt = f"""You are the personal executive ghostwriter for Kingsley Vance Maurya, Founder & CEO of Nexus Autonomous Workforce in Mauritius.
+        prompt = f"""You are the personal executive ghostwriter for Karuna Deven Pawaray, Founder & CEO of Nexus Autonomous Workforce in Mauritius.
 Write an authentic, highly engaging executive social media post package based on this topic:
 Topic: {topic}
 Category: {category}
@@ -385,7 +385,7 @@ class SocialPublishingSubAgent(BaseSubAgent):
             return {
                 "success": True,
                 "post": target_post,
-                "message": f"Successfully published '{target_post['title']}' on behalf of Kingsley Vance Maurya!",
+                "message": f"Successfully published '{target_post['title']}' on behalf of Karuna Deven Pawaray!",
                 "webhook_result": dispatch_result
             }
 
@@ -407,7 +407,7 @@ class SocialPublishingSubAgent(BaseSubAgent):
             return "READY_LOCAL (Add DISCORD_WEBHOOK_URL to .env for automatic live channel blast)"
 
         payload = {
-            "username": "Kingsley Vance Maurya (CEO Broadcast)",
+            "username": "Karuna Deven Pawaray (CEO Broadcast)",
             "avatar_url": "https://img.shields.io/badge/CEO-Broadcast-purple",
             "embeds": [{
                 "title": f"ðŸ“¢ {post.get('title', 'New Executive Post')}",
@@ -415,7 +415,7 @@ class SocialPublishingSubAgent(BaseSubAgent):
                 "color": 754939,  # Deep Purple
                 "fields": [
                     {"name": "Twitter / X Post", "value": post.get("twitter_content", "")[:280]},
-                    {"name": "Status", "value": "âœ… Live on behalf of Kingsley Vance Maurya", "inline": True}
+                    {"name": "Status", "value": "âœ… Live on behalf of Karuna Deven Pawaray", "inline": True}
                 ],
                 "footer": {"text": "Nexus Autonomous Workforce â€¢ Executive Ghostwriter"}
             }]

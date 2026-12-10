@@ -179,7 +179,7 @@ class MauritiusSalesEngine:
                 "value_prop": "Production-proven healthcare operations suite deployed at med360.mu. Practitioner directory by specialty, 24/7 online consultation booking, blood bank donor registry, and diagnostic lab booking.",
                 "sample_pitch_fr": (
                     "Bonjour Dr! ðŸ‘‹\n\n"
-                    "C'est Deven de Nexus AI Solutions Ã  Maurice (+230 58169420).\n\n"
+                    "C'est Deven de aiDeven Solutions Ã  Maurice (+230 58169420).\n\n"
                     "Pour un cabinet ou une clinique mÃ©dicale Ã  Maurice, offrir une prise en charge numÃ©rique fluide est essentiel pour dÃ©sengorger le secrÃ©tariat et attirer de nouveaux patients.\n\n"
                     "Notre plateforme mÃ©dicale 360Â° a dÃ©jÃ  fait ses preuves en production (rÃ©fÃ©rence vendue : med360.mu) :\n"
                     "ðŸ‘‰ DÃ©mo en direct : https://www.med360.mu/preview\n\n"
@@ -209,7 +209,7 @@ class MauritiusSalesEngine:
                 "value_prop": "Captures midnight tourist bookings, sends digital check-in codes, and books airport transfers automatically 24/7.",
                 "sample_pitch_fr": (
                     "Bonjour! ðŸ‘‹\n\n"
-                    "Je suis Deven de Nexus AI Solutions Ã  Maurice (+230 58169420).\n\n"
+                    "Je suis Deven de aiDeven Solutions Ã  Maurice (+230 58169420).\n\n"
                     "Nous avons remarquÃ© que beaucoup de touristes internationaux vous Ã©crivent sur WhatsApp Ã  toute heure pour des devis de villas et check-in tardifs.\n\n"
                     "Nous avons conÃ§u un *Concierge WhatsApp IA autonome* qui rÃ©pond en 5 secondes en franÃ§ais et anglais, qualifie les dates et sÃ©curise les rÃ©servations directes sans payer les 18% de commission Booking/Airbnb.\n\n"
                     "Le setup est de Rs 25,000 (payable facilement par MCB Juice). Souhaitez-vous que je vous fasse une dÃ©mo directe sur ce numÃ©ro WhatsApp en 2 minutes?"
@@ -245,7 +245,7 @@ class MauritiusSalesEngine:
                 "value_prop": "Collects tourist flight numbers, checks car availability, and quotes prices in MUR / EUR / USD.",
                 "sample_pitch_fr": (
                     "Bonjour! ðŸš—\n\n"
-                    "C'est Deven de Nexus AI Solutions (+230 58169420).\n\n"
+                    "C'est Deven de aiDeven Solutions (+230 58169420).\n\n"
                     "GÃ©rer les demandes de location de voitures sur WhatsApp Ã  l'arrivÃ©e des vols tardifs Ã  Plaisance est souvent chronophage.\n\n"
                     "Notre *IA WhatsApp pour loueurs de voitures* collecte automatiquement les numÃ©ros de vol, permis, dates et calcule le devis instantanÃ©ment pour le client.\n\n"
                     "ClÃ©-en-main pour Rs 15,000 (rÃ¨glement Juice). ÃŠtes-vous ouvert Ã  une dÃ©mo de 2 minutes sur votre smartphone?"
@@ -293,7 +293,7 @@ class MauritiusSalesEngine:
                 "value_prop": "Filters patient inquiries, schedules appointments, and sends reminder notices, eliminating missed calls.",
                 "sample_pitch_fr": (
                     "Bonjour Dr! ðŸ‘‹\n\n"
-                    "Je suis Deven de Nexus AI Solutions (Maurice).\n\n"
+                    "Je suis Deven de aiDeven Solutions (Maurice).\n\n"
                     "Votre secrÃ©tariat mÃ©dical est souvent dÃ©bordÃ© d'appels et messages WhatsApp pour de simples confirmations de rendez-vous ou tarifs.\n\n"
                     "Nous dÃ©ployons une assistante mÃ©dicale WhatsApp IA qui trie les urgences et planifie les consultations automatiquement 24/7.\n\n"
                     "Installation complÃ¨te: Rs 20,000 via Juice. Je serais ravi de vous faire tester l'outil en direct si cela vous intÃ©resse."
@@ -670,7 +670,7 @@ class MauritiusSalesEngine:
         prompt = f"""
 You are the Mauritius WhatsApp AI Concierge for a premier business in Mauritius.
 Sector: {sector_id}
-Company Owner / Contact: Kingsley Vance Maurya (+230 58169420)
+Company Owner / Contact: Karuna Deven Pawaray (+230 58169420)
 Currency: MUR (Rs) and EUR (â‚¬)
 Languages: Fluent in French, English, and Mauritian Creole.
 

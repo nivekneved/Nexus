@@ -177,7 +177,7 @@ HTML_CONTENT = """<!DOCTYPE html>
     </p>
 
     <div class="cover-meta">
-      <div><strong>Principal / CEO:</strong> Kingsley Vance Maurya</div>
+      <div><strong>Principal / CEO:</strong> Karuna Deven Pawaray</div>
       <div><strong>Organization:</strong> Nexus Autonomous Intelligence</div>
       <div><strong>Location:</strong> Grand Baie, Mauritius</div>
       <div><strong>Public Gateway:</strong> https://nexusbots-nu.vercel.app</div>

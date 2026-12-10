@@ -10,7 +10,7 @@ Equips Nexus with:
   2. Autonomous on-chain spending capability (send_crypto_payment) with Base RPC broadcast.
   3. Pre-flight safety guardrails via CryptoVerifier (rate limits & per-tx ceilings).
   4. Autonomous Coinbase x402 client (pay-as-you-go HTTP 402 API and peer agent consumption).
-  5. Off-ramp settlement to Kingsley Vance Maurya's Mauritius Commercial Bank (MCB) Account & PayPal.
+  5. Off-ramp settlement to Karuna Deven Pawaray's Mauritius Commercial Bank (MCB) Account & PayPal.
   6. Google A2A (Agent-to-Agent) capability card.
 """
 
@@ -638,7 +638,7 @@ class CryptoTreasury:
                 "name": "Nexus Sovereign Autonomous Agent",
                 "id": f"nexus-agent-{self.address.lower()[:10]}",
                 "description": "High-leverage enterprise automation, strategic research, and autonomous commerce partner.",
-                "owner": "Kingsley Vance Maurya",
+                "owner": "Karuna Deven Pawaray",
                 "identity": {
                     "standard": "ERC-8004",
                     "chain": "Base L2 (8453)",
@@ -671,7 +671,7 @@ class CryptoTreasury:
 
     def settle_crypto_to_bank(self, amount_usdc: float, notes: str = "") -> Dict[str, Any]:
         """
-        Off-ramps Base USDC treasury funds directly to Kingsley Vance Maurya's MCB Bank Account (000443260370).
+        Off-ramps Base USDC treasury funds directly to Karuna Deven Pawaray's MCB Bank Account (000443260370).
         Calculates exact MUR conversion at active settlement rate, records ledger transaction,
         and debits treasury USDC balance.
         """
@@ -735,7 +735,7 @@ class CryptoTreasury:
             agent_name="Crypto Treasury",
             step="SETTLED_TO_BANK",
             file_used="core/crypto_treasury.py",
-            message=f"Dispatched {amount_usdc} USDC (Rs {amount_mur:,.2f} MUR) to MCB Account {bank_cfg['account_number']} (Kingsley Vance Maurya)",
+            message=f"Dispatched {amount_usdc} USDC (Rs {amount_mur:,.2f} MUR) to MCB Account {bank_cfg['account_number']} (Karuna Deven Pawaray)",
             level="SUCCESS"
         )
 

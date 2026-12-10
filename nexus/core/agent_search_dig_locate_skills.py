@@ -1,5 +1,5 @@
 """
-Nexus™ Search, Dig & Locate Skills Module (v1.0)
+aiDeven Search, Dig & Locate Skills Module (v1.0)
 =================================================
 Provides explicit programmatic capabilities to every agent across the fleet:
 1. Search Skill: Web searching, keyword extraction, vector memory lookup, lead indices.

@@ -1,5 +1,5 @@
 """
-Nexus™ Email Guardian (Micro-Edition)
+aiDeven Email Guardian (Micro-Edition)
 =====================================
 A lightweight, self-hosted Python script to clean marketing noise and protect 2FA verification codes.
 Runs locally on your machine with zero monthly subscriptions.

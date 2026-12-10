@@ -177,7 +177,7 @@ class LegalGuardrailsService:
             "You received this commercial proposal because your organization was identified as an established entity in Mauritius.\n"
             "If you do not wish to receive further communications regarding autonomous enterprise software, simply reply 'Unsubscribe' "
             "to be permanently excluded.\n\n"
-            "Nexus AI Solutions â€¢ Grand Baie / Cybercity, Mauritius â€¢ Kingsley Vance Maurya (+230 58169420)\n"
+            "aiDeven Solutions â€¢ Grand Baie / Cybercity, Mauritius â€¢ Karuna Deven Pawaray (+230 58169420)\n"
             "Terms of Sale: https://nexus-workforce.vercel.app/terms"
         )
         return body_text + footer

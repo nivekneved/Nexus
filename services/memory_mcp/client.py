@@ -1,4 +1,4 @@
-"""Lightweight Python client for the aiDeven Ruflo Memory MCP sidecar (HTTP JSON-RPC) with local SQLite fallback."""
+"""Lightweight Python client for the aiDeven aiDeven Memory sidecar (HTTP JSON-RPC) with local SQLite fallback."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ class MemoryClient:
                 timeout=3.0,
             )
             if r.status_code == 200:
-                return {"ok": True, "backend": "ruflo_mcp", "response": r.json()}
+                return {"ok": True, "backend": "aideven_memory_mcp", "response": r.json()}
         except Exception:
             pass
         with closing(sqlite3.connect(str(self.fallback_db))) as conn:
@@ -65,7 +65,7 @@ class MemoryClient:
                 timeout=3.0,
             )
             if r.status_code == 200:
-                return {"ok": True, "backend": "ruflo_mcp", "response": r.json()}
+                return {"ok": True, "backend": "aideven_memory_mcp", "response": r.json()}
         except Exception:
             pass
         with closing(sqlite3.connect(str(self.fallback_db))) as conn:

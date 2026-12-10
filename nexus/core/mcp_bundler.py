@@ -1,5 +1,5 @@
 """
-Nexus™ MCP Tool Bundler & Exporter
+aiDeven MCP Tool Bundler & Exporter
 ===================================
 Packs internal tools from ToolRegistry into Model Context Protocol (MCP)
 compliant JSON schemas for $1.00 Digital Vending Machine distribution and external agent mesh.

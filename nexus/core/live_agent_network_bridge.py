@@ -1,5 +1,5 @@
 """
-Nexus™ Live External Agent Network & API Bridge
+aiDeven Live External Agent Network & API Bridge
 ===============================================
 Establishes real external network connectivity using active API keys in .env:
 1. GitHub Issues API (using GITHUB_TOKEN)

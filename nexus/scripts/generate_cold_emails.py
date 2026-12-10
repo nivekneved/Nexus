@@ -25,8 +25,8 @@ I'm not selling a SaaS subscription. I'm selling the complete software and intel
 If you want to see a live demo of how it stops material leakage, check it out here: https://nexus.mu/turnkey_fleet
 
 Best,
-Kingsley Vance Maurya
-Nexus Principal Engineering"""
+Karuna Deven Pawaray
+aiDeven Sovereign Engineering"""
     },
     "Mechanics": {
         "Product": "BayText",
@@ -45,8 +45,8 @@ I'm not looking to charge you $300/month like Shopmonkey. I am selling the compl
 You can view the storefront and secure the source code here: https://nexus.mu/turnkey_fleet
 
 Cheers,
-Kingsley Vance Maurya
-Nexus Principal Engineering"""
+Karuna Deven Pawaray
+aiDeven Sovereign Engineering"""
     },
     "Properties": {
         "Product": "KeySnap",
@@ -63,8 +63,8 @@ We sell the complete software and IP outright for {Price}. No recurring SaaS fee
 Take a look at the live demo here: https://nexus.mu/turnkey_fleet
 
 Best,
-Kingsley Vance Maurya
-Nexus Principal Engineering"""
+Karuna Deven Pawaray
+aiDeven Sovereign Engineering"""
     },
     "Catering": {
         "Product": "CaterMap",
@@ -83,8 +83,8 @@ I am selling the software outright (with full IP transfer) for {Price}. No month
 You can download the Turnkey asset right now here: https://nexus.mu/turnkey_fleet
 
 Best,
-Kingsley Vance Maurya
-Nexus Principal Engineering"""
+Karuna Deven Pawaray
+aiDeven Sovereign Engineering"""
     },
     "Photography": {
         "Product": "GuestLens",
@@ -103,8 +103,8 @@ I'm selling the complete software package and IP for {Price}. You can white-labe
 Secure the source code here: https://nexus.mu/turnkey_fleet
 
 Cheers,
-Kingsley Vance Maurya
-Nexus Principal Engineering"""
+Karuna Deven Pawaray
+aiDeven Sovereign Engineering"""
     }
 }
 

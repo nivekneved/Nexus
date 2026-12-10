@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ Live Reverse Phone Lookup & Corporate Lead Enrichment Engine (v100.0)
+aiDeven Live Reverse Phone Lookup & Corporate Lead Enrichment Engine (v100.0)
 ============================================================================
 Replaces static mocks with live phone number normalization, ITU/Mauritius carrier
 prefix resolution, cross-pipeline CRM matching ('leads_pipeline.json' & 'whatsapp_bookings'),

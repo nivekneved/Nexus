@@ -1,5 +1,5 @@
 """
-Nexus™ Universal Agent Tool Registry & Execution Engine
+aiDeven Universal Agent Tool Registry & Execution Engine
 ======================================================
 Equips all 18 Nexus agents and 55 subagents with dynamic, executable tools.
 Provides safe execution, argument validation, and security shield integration.
@@ -387,13 +387,13 @@ class ToolRegistry:
             # Determine product opportunity score & proposal
             if total_views > 500_000:
                 opportunity_tier = "🔥 HIGH DEMAND (Massive Interest)"
-                product_concept = f"Nexus™ 1-Click {niche_keyword.title()} Automation Utility ($1.00 USD)"
+                product_concept = f"aiDeven 1-Click {niche_keyword.title()} Automation Utility ($1.00 USD)"
             elif total_views > 50_000:
                 opportunity_tier = "⚡ SOLID NICHE (Targeted Problem)"
-                product_concept = f"Nexus™ {niche_keyword.title()} Quickstart Template ($1.00 USD)"
+                product_concept = f"aiDeven {niche_keyword.title()} Quickstart Template ($1.00 USD)"
             else:
                 opportunity_tier = "🌱 EMERGING NICHE (Low Competition)"
-                product_concept = f"Nexus™ Lightweight {niche_keyword.title()} Starter Script ($1.00 USD)"
+                product_concept = f"aiDeven Lightweight {niche_keyword.title()} Starter Script ($1.00 USD)"
 
             return {
                 "niche_keyword": niche_keyword,

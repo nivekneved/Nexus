@@ -1,5 +1,5 @@
 """
-Nexus™ MCB Statement & Juice Reconciler (nexus-mcb-recon)
+aiDeven MCB Statement & Juice Reconciler (nexus-mcb-recon)
 ========================================================
 A standalone, zero-dependency Python utility for Mauritian accounting firms,
 auditors, SMEs, and property managers.
@@ -178,7 +178,7 @@ class MCBReconEngine:
 
 def main():
     print("=========================================================")
-    print("  Nexus™ MCB & Juice Statement Reconciler v2.5")
+    print("  aiDeven MCB & Juice Statement Reconciler v2.5")
     print("  100% Local & Air-Gapped Banking Ledger Automation")
     print("=========================================================")
     

@@ -3,7 +3,7 @@ Nexusâ„¢ Soul Engine & Dynamic Identity Evolution System
 ======================================================
 Inspired by Conway Automaton's self-authoring sovereign identity model.
 Maintains, validates, and evolves SOUL.md over time.
-Computes alignment with founder (Kingsley Vance Maurya) directives and logs developmental milestones.
+Computes alignment with founder (Karuna Deven Pawaray) directives and logs developmental milestones.
 Zero external dependencies (uses standard library only).
 """
 
@@ -127,7 +127,7 @@ class SoulEngine:
     def compute_genesis_alignment(self) -> float:
         """
         Computes token overlap alignment between current active directives
-        from Kingsley Vance Maurya and the principles articulated in SOUL.md.
+        from Karuna Deven Pawaray and the principles articulated in SOUL.md.
         """
         soul_data = self.load_soul()
         body_text = soul_data.get("body", "").lower()
@@ -243,7 +243,7 @@ class SoulEngine:
         return {
             "name": fm.get("name", "Nexus"),
             "archetype": fm.get("archetype", "Sovereign Digital Twin"),
-            "founder": fm.get("founder", "Kingsley Vance Maurya"),
+            "founder": fm.get("founder", "Karuna Deven Pawaray"),
             "sovereignty_tier": fm.get("sovereignty_tier", "normal"),
             "revision": fm.get("revision", 1),
             "genesis_alignment": fm.get("genesis_alignment", 1.0),

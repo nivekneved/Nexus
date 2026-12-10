@@ -703,8 +703,8 @@ def create_full_enterprise_backup() -> Dict[str, Any]:
     # Save branch and environment metadata
     branch_meta = {
         "backup_date": now.strftime("%Y-%m-%d %H:%M:%S"),
-        "principal": "Kingsley Vance Maurya (devenpawaray@gmail.com | +230 58169420)",
-        "managing_partner": "Nexus AI (Executive Managing Partner)",
+        "principal": "Karuna Deven Pawaray (devenpawaray@gmail.com | +230 58169420)",
+        "managing_partner": "aiDeven (Executive Managing Partner)",
         "current_branch": current_branch,
         "active_branches": git_branches_list if git_branches_list else ["main"],
         "tags": git_tags_list,
@@ -737,8 +737,8 @@ def create_full_enterprise_backup() -> Dict[str, Any]:
     manifest = {
         "backup_id": backup_name,
         "created_at": now.strftime("%Y-%m-%d %H:%M:%S"),
-        "creator": "Nexus AI (Executive Managing Partner on behalf of Kingsley Vance Maurya)",
-        "principal": "Kingsley Vance Maurya",
+        "creator": "aiDeven (Executive Managing Partner on behalf of Karuna Deven Pawaray)",
+        "principal": "Karuna Deven Pawaray",
         "total_files": total_files,
         "total_bytes": total_bytes,
         "json_files_count": len(copied_json_files),

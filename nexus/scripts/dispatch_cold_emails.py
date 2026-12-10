@@ -67,7 +67,7 @@ def draft_ai_pitch(name, company, website_context):
         return get_fallback_initial_pitch(name, company)
 
     prompt = f"""
-You are Kingsley Vance Maurya, Director of Operations at Nexus AI Solutions.
+You are Karuna Deven Pawaray, Director of Operations at aiDeven Solutions.
 You are pitching your autonomous AI workforce (which replaces SaaS subscriptions with a one-time $1 lifetime license test).
 
 Target Name: {name}
@@ -81,8 +81,8 @@ Task:
 4. Call to Action: Provide this exact link to test drive the founder license for $1.00 USD: https://www.paypal.com/ncp/payment/B4SASTZDVFXY4
 5. Sign off as:
 Best,
-Kingsley Vance Maurya
-Director of Operations | Nexus AI Solutions
+Karuna Deven Pawaray
+Director of Operations | aiDeven Solutions
 WhatsApp: +230 58169420
 
 CRITIQUE YOURSELF: Ensure it does not sound like generic spam. Make it read like an elite, sharp, peer-to-peer executive email.
@@ -120,8 +120,8 @@ We are doing a limited local rollout. You can test drive the founder license rig
 Would love to show you a quick live teardown of the engine if you have 5 minutes this week.
 
 Best,
-Kingsley Vance Maurya
-Director of Operations | Nexus AI Solutions
+Karuna Deven Pawaray
+Director of Operations | aiDeven Solutions
 WhatsApp: +230 58169420"""
     return subject, body
 
@@ -131,14 +131,14 @@ def get_followup_pitch(name, company):
 
 Just floating this to the top of your inbox.
 
-We are closing out our initial deployment slots for the Nexus AI workforce this week. If {company} is still dealing with operational bottlenecks and you want to eliminate recurring SaaS seat fees, you can bypass the waitlist and grab the lifetime license test here:
+We are closing out our initial deployment slots for the aiDeven workforce this week. If {company} is still dealing with operational bottlenecks and you want to eliminate recurring SaaS seat fees, you can bypass the waitlist and grab the lifetime license test here:
 💳 Instant Checkout ($1.00 USD Live Test): https://www.paypal.com/ncp/payment/B4SASTZDVFXY4
 
 Let me know if you have any questions!
 
 Best,
-Kingsley Vance Maurya
-Director of Operations | Nexus AI Solutions
+Karuna Deven Pawaray
+Director of Operations | aiDeven Solutions
 WhatsApp: +230 58169420"""
     return subject, body
 
@@ -220,7 +220,7 @@ if __name__ == "__main__":
                 subject, body = draft_ai_pitch(name, company, website_context)
 
                 msg = MIMEMultipart()
-                msg['From'] = f"Kingsley Vance Maurya <{EMAIL_USER}>"
+                msg['From'] = f"Karuna Deven Pawaray <{EMAIL_USER}>"
                 msg['To'] = email_addr
                 msg['Subject'] = subject
                 msg.attach(MIMEText(body, 'plain'))
@@ -240,7 +240,7 @@ if __name__ == "__main__":
                 subject, body = get_followup_pitch(name, company)
 
                 msg = MIMEMultipart()
-                msg['From'] = f"Kingsley Vance Maurya <{EMAIL_USER}>"
+                msg['From'] = f"Karuna Deven Pawaray <{EMAIL_USER}>"
                 msg['To'] = email_addr
                 msg['Subject'] = subject
                 msg.attach(MIMEText(body, 'plain'))

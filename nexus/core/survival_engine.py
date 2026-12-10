@@ -1,5 +1,5 @@
 """
-Nexus™ Sovereign Survival Engine & Compute Economics
+aiDeven Sovereign Survival Engine & Compute Economics
 ====================================================
 Inspired by Conway Automaton's resource physics:
 "If it cannot pay, it stops existing. The only path to survival is work."

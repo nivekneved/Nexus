@@ -272,7 +272,7 @@ class EmailClient:
         to_email: str,
         subject: str,
         body: str,
-        from_name: str = "Kingsley Vance Maurya",
+        from_name: str = "Karuna Deven Pawaray",
         reply_to: str = None,
         html_body: str = None,
         headers: Optional[Dict[str, str]] = None

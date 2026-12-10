@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ Mass Email List Maintenance & Hygiene Service (v37.0)
+aiDeven Mass Email List Maintenance & Hygiene Service (v37.0)
 ============================================================
 Sends the Email Hygiene Agent to audit the contact list:
 1. Removes duplicate emails (case-insensitive)

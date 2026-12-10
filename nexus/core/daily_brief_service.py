@@ -1,7 +1,7 @@
 ﻿"""
 Nexus Daily 4 PM Executive WhatsApp Briefing Service
 ====================================================
-Synthesizes the complete executive daily briefing for Kingsley Vance Maurya (+230 58169420):
+Synthesizes the complete executive daily briefing for Karuna Deven Pawaray (+230 58169420):
 1. Today's verified sales & cash collection (PayPal + MCB Juice)
 2. Day's operational activities across all 19 autonomous agents
 3. Number of outbound contacts & pitches made
@@ -183,7 +183,7 @@ class DailyBriefService:
             f"ðŸ—“ï¸ *4. TOMORROW'S SCHEDULE ({tomorrow_str})*\n"
             f"{tomorrow_schedule_str}\n\n"
             f"â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\n"
-            f"ðŸš€ _Report dispatched to Kingsley Vance Maurya (+230 58169420) by Employee #16 (Mobile Executive Dispatcher)_"
+            f"ðŸš€ _Report dispatched to Karuna Deven Pawaray (+230 58169420) by Employee #16 (Mobile Executive Dispatcher)_"
         )
 
         clean_phone = "".join(filter(str.isdigit, PHONE_TARGET))

@@ -292,7 +292,7 @@ class DigitalStoreService:
                     "Perpetual Commercial Rights:\n"
                     "You own these scripts permanently. Zero telemetry, zero recurring subscriptions.\n"
                     "Run them locally on your machine, server, or VPS.\n\n"
-                    f"Created with pride by {os.getenv('FOUNDER_NAME', 'Kingsley Vance Maurya')} & Nexus AI.\n"
+                    f"Created with pride by {os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} & aiDeven.\n"
                     f"Support & Inquiries: {os.getenv('FOUNDER_EMAIL', 'devenpawaray@gmail.com')} | WhatsApp: {os.getenv('FOUNDER_WHATSAPP', '+23058169420')}\n"
                 )
                 zf.writestr("README.txt", readme_content)
@@ -614,7 +614,7 @@ class DigitalStoreService:
             f"2. Run it directly with Python 3.\n"
             f"3. No monthly subscription, no vendor lock-in. You own the script forever.\n\n"
             f"Warm regards,\n"
-            f"{os.getenv('FOUNDER_NAME', 'Kingsley Vance Maurya')} & Nexus AI Team\n"
+            f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} & aiDeven Team\n"
             f"WhatsApp Support: {os.getenv('FOUNDER_WHATSAPP', '+23058169420')}\n"
         )
 
@@ -646,7 +646,7 @@ class DigitalStoreService:
 
             <hr style="border: none; border-top: 1px solid #1e2c4f; margin: 25px 0;">
             <p style="font-size: 12px; color: #64748b;">
-              Created with pride by {os.getenv('FOUNDER_NAME', 'Kingsley Vance Maurya')} | Grand Baie, Mauritius<br>
+              Created with pride by {os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} | Grand Baie, Mauritius<br>
               WhatsApp Support: {os.getenv('FOUNDER_WHATSAPP', '+23058169420')} | Email: {os.getenv('FOUNDER_EMAIL', 'devenpawaray@gmail.com')}
             </p>
           </div>
@@ -659,7 +659,7 @@ class DigitalStoreService:
                 to_email=buyer_email,
                 subject=subject,
                 body=body_text,
-                from_name=f"Nexus Micro-Store ({os.getenv('FOUNDER_NAME', 'Kingsley Vance Maurya')})",
+                from_name=f"Nexus Micro-Store ({os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')})",
                 html_body=html_body
             )
         except Exception as e:

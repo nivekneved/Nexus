@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ Mass Emailing & Campaign Dispatch Service (v36.0)
+aiDeven Mass Emailing & Campaign Dispatch Service (v36.0)
 ======================================================
 Manages recipient lists imported from CSV/XLS, provides advanced filtering, sorting,
 pagination, and dispatches high-deliverability cold/promotional email campaigns via SMTP.

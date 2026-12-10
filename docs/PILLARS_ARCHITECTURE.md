@@ -1,4 +1,4 @@
-# Nexus™ Sovereign AI Workforce & Commerce Engine — Consolidated Architecture & Separation of Concerns
+# aiDeven Sovereign AI Workforce & Commerce Engine — Consolidated Architecture & Separation of Concerns
 
 This document defines the strict architectural separation of concerns across the core operational pillars of the Nexus Engine (v13.0 Ultimate Sovereign Edition).
 

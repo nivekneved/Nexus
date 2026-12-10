@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Self-Cleaning 25-Point Production Proof Suite for Minimalist Mau-AI (4-File Stack)
+Self-Cleaning 25-Point Production Proof Suite for Minimalist aiDeven Voice (4-File Stack)
 ----------------------------------------------------------------------------------
 Verifies all 5 rubric categories live against `app.py` (http://127.0.0.1:5000) & `mau.db`:
   1. Agentic Tools: Pydantic strict schema, autonomous SSE tool stream, multi-step chain, error guard

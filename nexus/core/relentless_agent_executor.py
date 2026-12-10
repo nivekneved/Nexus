@@ -1,5 +1,5 @@
 """
-Nexus™ Relentless Autonomous Agent Executor & Self-Improvement Protocol
+aiDeven Relentless Autonomous Agent Executor & Self-Improvement Protocol
 =====================================================================
 Eliminates agent "laziness" by enforcing perpetual, self-correcting iteration loops.
 Agents never stop after a single cycle; they evaluate results, reflect on bottlenecks,

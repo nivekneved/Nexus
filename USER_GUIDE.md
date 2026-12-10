@@ -1,5 +1,6 @@
-# aiDeven — Quick Interface & Module Guide
+# 🇲🇺 aiDeven — Quick Interface & Module Guide
 
+**aiDeven** is the **First 100% Mauritian-First Sovereign AI** (English · Français · Kreol Morisien), created in Mauritius by **Karuna Deven Pawaray**.  
 A plain-English map of every screen and control in **aiDeven** (`http://127.0.0.1:8000`).
 
 ---
@@ -14,14 +15,15 @@ A plain-English map of every screen and control in **aiDeven** (`http://127.0.0.
 
 ---
 
-## The 6 Sequential Executive Interfaces
+## The 7 Sequential Executive Interfaces
 
 ### 1. `Morning Brief` (08:00–09:30 · Daily Home)
 - **Bandwidth Shield**: Live ring showing your active clients vs. the **3-client / 15h-per-week hard cap** and current MRR.
 - **Sacred Daily Rhythm**: Live Mauritius time-block shield protecting morning/afternoon meditation and family time with Anoucha & child.
 - **Today's 3 High-Leverage Moves**: One-click executive actions that open a copy-ready dossier (audit offers, warm outreach, Deal Room).
 - **Approvals Waiting**: 1-click **Approve / Deny** queue for external sends when Guardrails are ON.
-- **Engine Pulse**: Live counts of your 36,524 Mauritius companies, 16 agents, pipeline leads, and 12 skills.
+- **All Interactions & Bulk Archive**: Live status table of every contacted prospect (Sent / Replied / Won / Failed / Archived) with checkboxes to archive one or multiple threads cleanly — while keeping permanent anti-duplicate protection active.
+- **Engine Pulse**: Live counts of your 36,524 Mauritius companies, 16 agents, pipeline leads, and 13 skills.
 
 ### 2. `Deal Desk` (09:30–10:45 · B2B Revenue & Conversations CRM)
 - **Autonomous 4-Hour Outreach Engine**: Sends up to **5 personalized emails to 5 different uncontacted Mauritius companies every 4 hours** (`▶ Start`, `⏹ Stop`, `⚡ Send 5 Now`), with a **live step-by-step tracker feed**, zero duplicates, and automatic DNS MX Bounce Shield.
@@ -52,6 +54,10 @@ A plain-English map of every screen and control in **aiDeven** (`http://127.0.0.
 - **Content Studio**: EN/FR Post Writer & **0–100 Grader**, **9:16 Phone-Size Video Storyboard Preview** (with Speak Voiceover), Viral Hooks & 5-Day Repurposer, and Shared Brand Brief.
 - **Beacons & Monetizer**: Zero-budget local factory for *The Hypercubes* video scripts (`/video-script`), local FFmpeg 9:16 MP4 video renderer (`/render-video`), dark-mode Hypercubes PDF ebooks (`/write-ebook`), downloadable White-Label Skill Pack ZIPs (`/whitelabel-skills`), and keyword DM funnels (`/dm-funnel`).
 - **Autonomous Synergy & Self-Heal**: **`Run All Skills Together`** (chains all skills automatically with zero prompts) + **`Self-Heal & Improve Now`** (syntax-checks every module, auto-repairs configs, logs lessons learned) + live JSONL log viewer.
+
+### 7. `Jobs` (Executive Job Application Desk)
+- **Instant Tailored Package**: Enter any job title, company, and recipient email — aiDeven reads your real CV PDF and generates a tailored **Cover Letter PDF** + **90-Day Executive Impact Brief PDF** (EN or FR) positioning you as the creator of **aiDeven, the first 100% Mauritian-first sovereign AI**.
+- **Real SMTP Dispatch & Tracker**: Sends your CV + Cover Letter + 90-Day Brief as real PDF attachments (with the aiDeven legal & contact footer) and tracks every application's status (`Draft → Applied → Replied → Interview → Offer → Rejected`).
 
 ---
 

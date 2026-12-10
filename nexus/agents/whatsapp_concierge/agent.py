@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ WhatsApp AI Concierge Agent
+aiDeven WhatsApp AI Concierge Agent
 =============================================================================
 Autonomous sovereign WhatsApp agent. Handles inbound client inquiries,
 books appointments (real estate, medical), and dispatches executive alerts natively.
@@ -51,7 +51,7 @@ class WhatsAppConciergeAgent(BaseAgent):
             return {"should_reply": False}
 
         prompt = f"""
-You are Kingsley Vance Maurya, Director of Operations at Nexus AI Solutions in Mauritius.
+You are Karuna Deven Pawaray, Director of Operations at aiDeven Solutions in Mauritius.
 You are negotiating via WhatsApp with a potential client. You previously pitched the Nexus WhatsApp AI Concierge.
 
 Prospect Phone: {sender_phone}
@@ -61,7 +61,7 @@ Task:
 1. If they say "no", "stop", or are uninterested -> do not reply.
 2. If they have a question, are positive, or want to move forward -> draft a sharp, authoritative, and concise WhatsApp reply (max 3-4 sentences).
 3. Push them to secure the lifetime license via this exact $1.00 USD test link: https://www.paypal.com/ncp/payment/B4SASTZDVFXY4
-4. Keep the tone elite and direct. Sign off as "- Kingsley Vance Maurya".
+4. Keep the tone elite and direct. Sign off as "- Karuna Deven Pawaray".
 
 Return ONLY a valid JSON object:
 {{

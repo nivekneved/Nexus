@@ -1,5 +1,5 @@
 """
-Nexus™ Autonomous Perseverance & Self-Learning Error Correction Engine
+aiDeven Autonomous Perseverance & Self-Learning Error Correction Engine
 =====================================================================
 Ensures that no agent ever gives up until its task is successfully completed.
 1. Persistent Mistake & Learning Memory (stores errors and successful corrections).

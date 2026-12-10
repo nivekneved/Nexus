@@ -347,14 +347,17 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         from copilot.conversations_store import append_executive_footer
 
         en = append_executive_footer("Hello Boss", lang="en")
-        self.assertIn("aiDeven", en)
+        self.assertIn("First 100% Mauritian-First Sovereign AI", en)
+        self.assertIn("Karuna Deven Pawaray", en)
+        self.assertNotIn("Kingsley", en)
         self.assertIn("WhatsApp", en)
         self.assertIn("Mauritius Data Protection Act 2017", en)
         # Idempotent — calling twice does not duplicate footer
         self.assertEqual(en, append_executive_footer(en, lang="en"))
 
         fr = append_executive_footer("Bonjour", lang="fr")
-        self.assertIn("IA Locale Souveraine", fr)
+        self.assertIn("Première IA Souveraine 100 % Mauricienne", fr)
+        self.assertIn("Karuna Deven Pawaray", fr)
         self.assertIn("Data Protection Act 2017 (Maurice)", fr)
 
 

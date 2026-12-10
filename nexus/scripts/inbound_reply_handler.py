@@ -50,7 +50,7 @@ def analyze_and_draft_reply(sender_email, subject, body):
         return None
 
     prompt = f"""
-You are Kingsley Vance Maurya, Director of Operations at Nexus AI Solutions in Mauritius.
+You are Karuna Deven Pawaray, Director of Operations at aiDeven Solutions in Mauritius.
 You recently sent a cold email to this prospect offering a lifetime license for an autonomous AI workforce (14 agents) instead of a SaaS subscription, including a $1.00 USD PayPal test link.
 
 The prospect replied.
@@ -65,8 +65,8 @@ Analyze their reply.
 3. Keep the tone elite, direct, and slightly British-corporate.
 4. Sign off as:
 Best,
-Kingsley Vance Maurya
-Director of Operations | Nexus AI Solutions
+Karuna Deven Pawaray
+Director of Operations | aiDeven Solutions
 WhatsApp: +230 58169420
 
 Respond ONLY with a valid JSON object in this exact format, nothing else:
@@ -93,7 +93,7 @@ Respond ONLY with a valid JSON object in this exact format, nothing else:
 
 def send_reply(to_email, subject, body):
     msg = MIMEMultipart()
-    msg['From'] = f"Kingsley Vance Maurya <{EMAIL_USER}>"
+    msg['From'] = f"Karuna Deven Pawaray <{EMAIL_USER}>"
     msg['To'] = to_email
     msg['Subject'] = subject
     msg.attach(MIMEText(body, 'plain'))
@@ -181,7 +181,7 @@ def check_inbox():
 
 if __name__ == "__main__":
     print("="*70)
-    print("🛡️ NEXUS AUTONOMOUS INBOUND REPLY HANDLER (Kingsley Persona)")
+    print("🛡️ NEXUS AUTONOMOUS INBOUND REPLY HANDLER (Deven Persona)")
     print("="*70)
 
     if not EMAIL_USER or not EMAIL_PASSWORD:

@@ -217,9 +217,9 @@ class FinancialSecurityShield:
             pass
 
     def get_legal_disclaimer(self) -> Dict[str, str]:
-        """Returns standard commercial legal terms protecting Kingsley Vance Maurya and Nexus."""
+        """Returns standard commercial legal terms protecting Karuna Deven Pawaray and Nexus."""
         return {
-            "vendor_name": "Kingsley Vance Maurya (Nexus Autonomous Engineering)",
+            "vendor_name": "Karuna Deven Pawaray (Nexus Autonomous Engineering)",
             "jurisdiction": "Republic of Mauritius",
             "terms_summary": (
                 "1. Non-Refundable Digital Delivery: Software and turnkey licenses are non-refundable once deployed or transferred. "

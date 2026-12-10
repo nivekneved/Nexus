@@ -1,5 +1,5 @@
 """
-Nexus™ Agent Memory Service
+aiDeven Agent Memory Service
 ===========================
 Provides robust persistent long-term memory for autonomous agents (with JSON storage fallback).
 """

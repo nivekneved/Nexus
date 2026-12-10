@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ Recursive Revenue Profiler & Outbound Optimization Swarm (v40.0)
+aiDeven Recursive Revenue Profiler & Outbound Optimization Swarm (v40.0)
 =====================================================================
 Profiles outbound network requests, enforces connection pooling, batching, and caching,
 and runs an autonomous recursive goal-seeking loop with adversarial self-critique to maximize revenue.

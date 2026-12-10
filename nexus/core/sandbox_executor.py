@@ -1,5 +1,5 @@
 """
-Nexus™ Self-Testing Python Sandbox & Code Validator
+aiDeven Self-Testing Python Sandbox & Code Validator
 ==================================================
 Inspired by E2B and Open Interpreter.
 Executes and validates generated digital scripts in an isolated subprocess,

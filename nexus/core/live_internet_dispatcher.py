@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ True Live Public Internet Request Dispatcher (v15.0)
+aiDeven True Live Public Internet Request Dispatcher (v15.0)
 ============================================================
 Enables real, live outbound HTTP/HTTPS requests over the public internet to public
 APIs, webhooks, and enterprise registries, removing all local simulation fallbacks.

@@ -1,5 +1,5 @@
 """
-Nexus™ Social Broadcaster & Wallet Announcer (Inspired by Eliza / ai16z)
+aiDeven Social Broadcaster & Wallet Announcer (Inspired by Eliza / ai16z)
 =====================================================================
 Broadcasts revenue milestones, micro-tool releases, and on-chain Base L2 treasury receipts
 to Twitter/X, Discord, and Telegram communities.

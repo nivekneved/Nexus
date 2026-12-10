@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Nexus™ Live Recursive Corporate Entity Resolution & Lead Capture Engine (v100.0)
+aiDeven Live Recursive Corporate Entity Resolution & Lead Capture Engine (v100.0)
 ===============================================================================
 Replaces legacy static mocks with a 4-Hop Live Corporate Intelligence Cascade:
   Hop 1: Email / Domain parsing + Live DNS MX, SPF, DMARC & RDAP verification.

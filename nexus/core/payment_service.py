@@ -85,7 +85,7 @@ class PaymentService:
         self,
         amount: float,
         currency: str = "USD",
-        description: str = "Nexus AI Workforce Service",
+        description: str = "aiDeven Workforce Service",
         client_name: str = "",
         client_email: str = ""
     ) -> Dict[str, Any]:
@@ -260,7 +260,7 @@ class PaymentService:
     def get_mcb_wire_details(self, amount: float, currency: str, ref_id: str) -> Dict[str, Any]:
         """Generates bank transfer instructions for MCB wire or Juice."""
         load_dotenv(override=True)
-        acc_name = os.getenv("MCB_ACCOUNT_NAME", "Kingsley Vance Maurya")
+        acc_name = os.getenv("MCB_ACCOUNT_NAME", "Karuna Deven Pawaray")
         acc_num = os.getenv("MCB_ACCOUNT_NUMBER", "000443260370")
         iban = os.getenv("MCB_IBAN", "MU57MCBL0944000443260370000MUR")
         swift = os.getenv("MCB_SWIFT", "MCBLMUMU")
@@ -333,7 +333,7 @@ class PaymentService:
         client_email: str,
         amount: float,
         currency: str = "USD",
-        description: str = "Nexus AI Workforce License",
+        description: str = "aiDeven Workforce License",
         method: str = "paypal"  # 'paypal' or 'mcb_wire'
     ) -> Dict[str, Any]:
         """Creates a recorded invoice and generates the payment mechanism."""
@@ -620,7 +620,7 @@ class PaymentService:
                 f"Hope you are having a productive week. Just a quick friendly follow-up regarding invoice *{ref}* "
                 f"for *{desc}*.\n\n"
                 f"ðŸ’µ *Amount Due*: {curr} {amt:,.2f}\n"
-                f"ðŸ“± *MCB Juice Transfer*: +230 58169420 (Kingsley Vance Maurya)\n"
+                f"ðŸ“± *MCB Juice Transfer*: +230 58169420 (Karuna Deven Pawaray)\n"
                 f"ðŸ¦ *MCB Account*: 000443260370\n"
                 f"ðŸ“ *Payment Ref*: {ref}\n\n"
                 f"Kindly let me know once transferred so I can reconcile the receipt. Thank you! - Deven"
@@ -632,7 +632,7 @@ class PaymentService:
                 f"Following up on invoice *{ref}* for *{desc}*.\n\n"
                 f"ðŸ’µ *Amount Due*: {curr} {amt:,.2f}\n"
                 f"ðŸ’³ *1-Click Card / PayPal Checkout*: {pay_url}\n\n"
-                f"Thank you for your business! - Kingsley Vance Maurya"
+                f"Thank you for your business! - Karuna Deven Pawaray"
             )
 
         return {

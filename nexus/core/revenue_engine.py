@@ -173,7 +173,7 @@ class RevenueEngine:
 
         curr_symbol = "$" if currency == "USD" else "Rs "
         whatsapp_phone = os.getenv("FOUNDER_WHATSAPP", "+23058169420")
-        founder_name = os.getenv("FOUNDER_NAME", "Kingsley Vance Maurya")
+        founder_name = os.getenv("FOUNDER_NAME", "Karuna Deven Pawaray")
 
         # 1. Prepare copy for WhatsApp
         wa_message = (

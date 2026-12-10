@@ -34,7 +34,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "body": (
                 "Dear Partner,\n\n"
                 "Thank you for contacting the Nexus Executive Desk. We have received your high-priority inquiry.\n\n"
-                "Our autonomous monitoring agents and Principal Architect (Kingsley Vance Maurya) have already reviewed the telemetry. "
+                "Our autonomous monitoring agents and Principal Architect (Karuna Deven Pawaray) have already reviewed the telemetry. "
                 "Remediation is actively underway, and our engineering team will provide a formal resolution memo within 45 minutes.\n\n"
                 "For urgent direct phone escalation: +230 58169420.\n\n"
                 "Sincerely,\nNexus Executive Communications Desk"
@@ -60,7 +60,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Rather than pitching software, I put together a 3-point workflow audit of how hospitality and clinic operators in Mauritius "
                 "are reclaiming 15+ hours weekly by replacing manual WhatsApp booking replies with self-hosted AI.\n\n"
                 "Would it be helpful if I sent over the 2-minute Loom teardown? No strings attached.\n\n"
-                "Best regards,\nKingsley Vance Maurya\nFounder, Nexus AI (+230 58169420)"
+                "Best regards,\nKaruna Deven Pawaray\nFounder, aiDeven (+230 58169420)"
             ),
             "callouts": ["Zero Sales Fluff", "Personalized Teardown Hook", "Mauritius DPA Compliant"],
             "cta_label": "Send Touch 2 Follow-Up"
@@ -84,7 +84,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "What to expect:\n"
                 "â€¢ All client web portals and WhatsApp booking bots will remain fully operational via failover hot-standby.\n"
                 "â€¢ Security patches and database WAL checkpoints will be applied automatically.\n\n"
-                "No action is required on your part. Thank you for partnering with Nexus AI."
+                "No action is required on your part. Thank you for partnering with aiDeven."
             ),
             "callouts": ["Failover Standby Active", "Zero Downtime Window", "2:00 AM MUT Schedule"],
             "cta_label": "Broadcast Maintenance Notice"
@@ -132,7 +132,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Your Quick Start Essentials:\n"
                 "1. Private Executive Portal: [Portal URL]\n"
                 "2. Direct WhatsApp Dispatch Line: +230 58169420\n"
-                "3. Dedicated Account Lead: Kingsley Vance Maurya\n\n"
+                "3. Dedicated Account Lead: Karuna Deven Pawaray\n\n"
                 "We have scheduled your 15-minute calibration check-in for tomorrow at 10:00 AM. We look forward to scaling your business."
             ),
             "callouts": ["Turnkey Portal Credentials", "1-on-1 Calibration Call", "Dedicated Fleet Online"],
@@ -155,7 +155,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "J'espÃ¨re que vous passez une excellente journÃ©e !\n\n"
                 "Ceci est un petit rappel concernant la facture *[Invoice ID]* d'un montant de *Rs [Amount] MUR* arrivÃ©e Ã  Ã©chÃ©ance.\n\n"
                 "Pour rÃ©gler instantanÃ©ment via MCB Juice :\n"
-                "ðŸ“± NumÃ©ro : *58169420* (Kingsley Vance Maurya)\n"
+                "ðŸ“± NumÃ©ro : *58169420* (Karuna Deven Pawaray)\n"
                 "ðŸ“ RÃ©fÃ©rence : *[Invoice ID]*\n\n"
                 "DÃ¨s rÃ©ception, votre reÃ§u officiel avec signature cryptographique sera gÃ©nÃ©rÃ© automatiquement. Merci pour votre collaboration !"
             ),
@@ -205,7 +205,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "1. Tomorrow (Tuesday) at 10:30 AM MUT\n"
                 "2. Tomorrow (Tuesday) at 02:00 PM MUT\n"
                 "3. Wednesday at 11:00 AM MUT\n\n"
-                "Let me know which suits you best, or reply with your preferred time.\n\nWarm regards,\nKingsley Vance Maurya"
+                "Let me know which suits you best, or reply with your preferred time.\n\nWarm regards,\nKaruna Deven Pawaray"
             ),
             "callouts": ["3 Frictionless Options", "Courteous Tone", "Zero Back-and-Forth"],
             "cta_label": "Send Reschedule Request"
@@ -276,7 +276,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "On Thursday at 14:00 MUT, I am hosting a private 30-minute live demonstration for 12 selected business founders in Mauritius:\n\n"
                 "Topic: 'Replacing $50/mo SaaS Subscriptions with Sovereign Local AI Employees.'\n\n"
                 "We will show live screen shares of autonomous WhatsApp booking bots, instant MCB Juice reconciliation, and local LLM document triage.\n\n"
-                "Reserve your seat (free for verified founders): [Link]\n\nHope to see you there!\nKingsley Vance Maurya"
+                "Reserve your seat (free for verified founders): [Link]\n\nHope to see you there!\nKaruna Deven Pawaray"
             ),
             "callouts": ["Capped at 12 Founders", "Live Screen Demonstrations", "Free Value Proposition"],
             "cta_label": "Send Masterclass Invite"
@@ -297,7 +297,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Dear [Journalist Name],\n\n"
                 "While global tech firms pour billions into cloud subscriptions, a Mauritian startup based in Cybercity Ebene has developed "
                 "an autonomous local AI workforce capable of running entirely on sovereign hardware under Mauritius Data Protection Act 2017 standards.\n\n"
-                "The founder, Kingsley Vance Maurya, has deployed 18 autonomous agents that triage emails, manage client accounts, and process instant local currency (MCB Juice) transactions.\n\n"
+                "The founder, Karuna Deven Pawaray, has deployed 18 autonomous agents that triage emails, manage client accounts, and process instant local currency (MCB Juice) transactions.\n\n"
                 "Would you be interested in an exclusive interview on how Mauritius can become a regional hub for sovereign AI?"
             ),
             "callouts": ["Local Cybercity Ebene Angle", "Data Sovereignty Focus", "Exclusive Interview Offer"],
@@ -341,7 +341,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "body": (
                 "Hi [Client Name],\n\n"
                 "It has been one month since we launched your Nexus autonomous system.\n\n"
-                "On a scale of 1 to 10, how likely are you to recommend Nexus AI to another founder or business owner in your network?\n\n"
+                "On a scale of 1 to 10, how likely are you to recommend aiDeven to another founder or business owner in your network?\n\n"
                 "[1 - Poor]  [5 - Average]  [10 - Absolute Game Changer]\n\n"
                 "If you have 30 seconds, reply with your biggest win so far â€” your feedback directly shapes our weekly agent updates.\n\nWarm regards,\nDeven"
             ),
@@ -415,7 +415,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "âœ” 99.9% Portal & API Availability.\n"
                 "âœ” Sub-90-second response latency on priority webhooks.\n"
                 "âœ” 100% Data Residence in Sovereign Local Storage (Zero unauthorized foreign cloud mirroring).\n\n"
-                "Signed cryptographically by Kingsley Vance Maurya, Founder & Principal Architect."
+                "Signed cryptographically by Karuna Deven Pawaray, Founder & Principal Architect."
             ),
             "callouts": ["99.9% Uptime Commitment", "Zero Foreign Mirroring", "Cryptographically Stamped"],
             "cta_label": "Issue SLA Certificate"
@@ -478,10 +478,10 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "description": "Heartfelt personal holiday message from founder with a free automation voucher for the new year.",
             "body": (
                 "Dear [Client Name],\n\n"
-                "As the year draws to a close, I wanted to personally thank you for trusting Nexus AI as your autonomous systems partner.\n\n"
+                "As the year draws to a close, I wanted to personally thank you for trusting aiDeven as your autonomous systems partner.\n\n"
                 "As our token of appreciation, we have credited your account with a complimentary *Custom Python Automation Sprint* "
                 "(valued at Rs 15,000 MUR), valid for any new workflow you want automated in Q1.\n\n"
-                "Wishing you, your family, and your team a restful holiday season and an extraordinary year ahead!\n\nWarmest regards,\nKingsley Vance Maurya"
+                "Wishing you, your family, and your team a restful holiday season and an extraordinary year ahead!\n\nWarmest regards,\nKaruna Deven Pawaray"
             ),
             "callouts": ["Personal Touch from Founder", "Rs 15,000 Free Automation Sprint", "Builds Long-Term Loyalty"],
             "cta_label": "Send Seasonal Greeting"
@@ -503,7 +503,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "I haven't heard back from you, so I assume that automating [Company Name]'s operations is no longer a priority for this quarter.\n\n"
                 "Totally understand â€” priorities shift and timing is everything.\n\n"
                 "I am archiving your file on our end so I don't clutter your inbox. "
-                "If you ever decide to revisit replacing manual admin with autonomous AI down the road, you know where to find me.\n\nBest of luck with scaling!\nKingsley Vance Maurya"
+                "If you ever decide to revisit replacing manual admin with autonomous AI down the road, you know where to find me.\n\nBest of luck with scaling!\nKaruna Deven Pawaray"
             ),
             "callouts": ["30%+ Re-engagement Rate", "Removes Sales Pressure", "Professional & Clean"],
             "cta_label": "Send Breakup Email"
@@ -549,7 +549,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Dear [Managing Director Name],\n\n"
                 "I am reaching out to share how leadership teams across Mauritius are navigating the transition to autonomous AI.\n\n"
                 "Nexus provides turnkey, self-hosted AI workforces that operate within your own sovereign network â€” eliminating expensive SaaS seats while automating high-friction workflows like invoice chasing, patient/guest triage, and compliance auditing.\n\n"
-                "I would welcome the opportunity to arrange an executive briefing at your convenience.\n\nRespectfully,\nKingsley Vance Maurya\nFounder, Nexus AI"
+                "I would welcome the opportunity to arrange an executive briefing at your convenience.\n\nRespectfully,\nKaruna Deven Pawaray\nFounder, aiDeven"
             ),
             "callouts": ["C-Suite Strategic Tone", "Margin Expansion Focus", "Sovereign Infrastructure"],
             "cta_label": "Send Executive Introduction"
@@ -580,7 +580,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
         },
         {
             "id": "comms_25",
-            "title": "ðŸš¨ Emergency WhatsApp Alert to Founder (Kingsley Vance Maurya)",
+            "title": "ðŸš¨ Emergency WhatsApp Alert to Founder (Karuna Deven Pawaray)",
             "category": "Internal Escalation",
             "urgency": "Urgent",
             "platform": "email_whatsapp",
@@ -588,7 +588,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "headline": "URGENT SYSTEM ESCALATION: Immediate Attention Required",
             "badge": "FOUNDER DIRECT ALERT",
             "gradient": "linear-gradient(135deg, #dc2626 0%, #7f1d1d 100%)",
-            "target_audience": "Sir Kingsley Vance Maurya (+230 58169420)",
+            "target_audience": "Sir Karuna Deven Pawaray (+230 58169420)",
             "description": "High-priority direct WhatsApp ping dispatched by autonomous watchdog when human intervention is mandatory.",
             "body": (
                 "ðŸš¨ *NEXUS AUTONOMOUS ESCALATION â€” SIR DEVEN*\n\n"
@@ -1065,7 +1065,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "body": (
                 "Filesystem Security Audit:\n"
                 "â€¢ Evaluated: data/, memory/, backups/, .env\n"
-                "â€¢ ACL Check: Restricted to current user (Kingsley Vance Maurya) and service daemon.\n"
+                "â€¢ ACL Check: Restricted to current user (Karuna Deven Pawaray) and service daemon.\n"
                 "â€¢ World-Writable Paths: 0 found.\n"
                 "â€¢ Sandbox Integrity: Enforced."
             ),
@@ -1126,7 +1126,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "headline": "Daily Operations Intelligence & Error Log Digest",
             "badge": "EXECUTIVE DIGEST",
             "gradient": "linear-gradient(135deg, #475569 0%, #1e293b 100%)",
-            "target_audience": "Sir Kingsley Vance Maurya",
+            "target_audience": "Sir Karuna Deven Pawaray",
             "description": "Parses the overnight error log, deduplicating warnings and presenting a clean 3-bullet morning briefing.",
             "body": (
                 "Morning Operations Standup Digest:\n"
@@ -1205,7 +1205,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "body": (
                 "Processing MCB Juice Reconciliation:\n"
                 "â€¢ Client Transfer Ref: JCE94120418\n"
-                "â€¢ Beneficiary: Kingsley Vance Maurya (+230 58169420)\n"
+                "â€¢ Beneficiary: Karuna Deven Pawaray (+230 58169420)\n"
                 "â€¢ Amount: Rs 45,000 MUR\n"
                 "â€¢ Anti-Replay Verification: PASSED (New unique transaction code)\n"
                 "â€¢ Action: Mark invoice COMPLETED, generate official cryptographic tax receipt."
@@ -1318,7 +1318,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Bonjour ðŸ‘‹,\n\n"
                 "Nous avons remarquÃ© que vous avez initiÃ© l'achat de *Nexusâ„¢ Instant Invoicer* sans finaliser votre commande.\n\n"
                 "Votre outil est prÃªt ! Pour finaliser en 1 clic par Juice :\n"
-                "ðŸ“± Envoyez *Rs 45* au *58169420* (Kingsley Vance Maurya).\n"
+                "ðŸ“± Envoyez *Rs 45* au *58169420* (Karuna Deven Pawaray).\n"
                 "Votre lien de tÃ©lÃ©chargement s'activera immÃ©diatement. Besoin d'aide ? RÃ©pondez Ã  ce message !"
             ),
             "callouts": ["38% Recovery Rate", "Frictionless 1-Click Juice", "Automated Timing"],
@@ -1492,7 +1492,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "headline": "Executive Morning Cash Flow & Liquidity Intelligence",
             "badge": "CASH FLOW REPORT",
             "gradient": "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
-            "target_audience": "Sir Kingsley Vance Maurya",
+            "target_audience": "Sir Karuna Deven Pawaray",
             "description": "Summarizes all inflows, pending receivables, and net profit margins across all payment channels over the last 24h.",
             "body": (
                 "Daily Cash Flow Telemetry:\n"
@@ -1676,7 +1676,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "badge": "HARDWARE INVOICE",
             "gradient": "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
             "target_audience": "Clinic / Law Firm wanting physical hardware box",
-            "description": "Issues official invoice for pre-configured, air-gapped Mini PC loaded with Nexus AI fleet.",
+            "description": "Issues official invoice for pre-configured, air-gapped Mini PC loaded with aiDeven fleet.",
             "body": (
                 "Hardware Invoice Manifest:\n"
                 "â€¢ Item: Nexus Sovereign Appliance (Intel i7, 32GB RAM, 1TB NVMe, Pre-Installed Fleet)\n"
@@ -1719,7 +1719,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "headline": "Revenue Goal Radar: Rs 150,000 MUR Target Tracking",
             "badge": "EARNINGS MILESTONE",
             "gradient": "linear-gradient(135deg, #059669 0%, #10b981 100%)",
-            "target_audience": "Sir Kingsley Vance Maurya",
+            "target_audience": "Sir Karuna Deven Pawaray",
             "description": "Analyzes the remaining gap to hit Rs 150,000 MUR monthly earnings and highlights fastest cash acceleration paths.",
             "body": (
                 "Revenue Acceleration Analysis:\n"
@@ -1932,7 +1932,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Subject Line Performance Analysis:\n"
                 "â€¢ Winner A: 'Quick question regarding [Company] WhatsApp bookings' (64.2% Open Rate)\n"
                 "â€¢ Winner B: '[Company] operations bottleneck audit' (58.9% Open Rate)\n"
-                "â€¢ Loser C: 'Introducing Nexus AI Solutions' (18.4% Open Rate â€” Avoid generic sales pitch!)\n"
+                "â€¢ Loser C: 'Introducing aiDeven Solutions' (18.4% Open Rate â€” Avoid generic sales pitch!)\n"
                 "â€¢ Recommendation: Use Winner A for all hospitality prospects."
             ),
             "callouts": ["64.2% Open Rate", "Eliminates Generic Pitches", "Tested on Local Inboxes"],
@@ -2062,7 +2062,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "description": "Monitors LinkedIn and Twitter for discussions around business automation in Cybercity and Mauritius.",
             "body": (
                 "Social Sentiment Sweep:\n"
-                "â€¢ Monitored Keywords: 'Mauritius AI', 'Cybercity automation', 'Kingsley Vance Maurya'\n"
+                "â€¢ Monitored Keywords: 'Mauritius AI', 'Cybercity automation', 'Karuna Deven Pawaray'\n"
                 "â€¢ Sentiment Breakdown: 92% Positive / Informative, 8% Inquiries\n"
                 "â€¢ Opportunity Identified: 2 founders on LinkedIn complaining about expensive HubSpot license renewals."
             ),
@@ -2235,11 +2235,11 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "description": "Reviews Mauritius Copyright Act and international precedents confirming human author ownership of AI-assisted codebases.",
             "body": (
                 "Intellectual Property Legal Assessment:\n"
-                "â€¢ Author: Kingsley Vance Maurya (Sole human architect and prompt engineer)\n"
+                "â€¢ Author: Karuna Deven Pawaray (Sole human architect and prompt engineer)\n"
                 "â€¢ Codebase Status: 100% copyrighted proprietary asset under Mauritius law\n"
                 "â€¢ Client Licensing: Structured as perpetual commercial licenses without equity transfer."
             ),
-            "callouts": ["100% Kingsley Vance Maurya Owned", "Perpetual License Structure", "Clean Commercial IP"],
+            "callouts": ["100% Karuna Deven Pawaray Owned", "Perpetual License Structure", "Clean Commercial IP"],
             "cta_label": "View IP Protection Memo"
         },
         {
@@ -2274,7 +2274,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "headline": "Quarterly Agency Threat Assessment & Strategic Roadmap",
             "badge": "STRATEGIC THREATS",
             "gradient": "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
-            "target_audience": "Sir Kingsley Vance Maurya",
+            "target_audience": "Sir Karuna Deven Pawaray",
             "description": "Analyzes big-tech moves (OpenAI agent updates, Microsoft Copilot) and solidifies Nexus unbreachable moats.",
             "body": (
                 "Quarterly Strategic Moat Analysis:\n"
@@ -2320,7 +2320,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "â€¢ Annual Maintenance Package: Rs 15,000 MUR / year\n\n"
                 "Instant settlement via MCB Juice (+230 58169420) or Bank Transfer (000443260370).\n"
                 "Pouvons-nous planifier une dÃ©mo cette semaine?\n\n"
-                "Kingsley Vance Maurya (+230 58169420)"
+                "Karuna Deven Pawaray (+230 58169420)"
             ),
             "callouts": ["Rs 105k Upfront IP Transfer", "Rs 15k/yr Maintenance Annuity", "MCB Juice Ready (+230 58169420)"],
             "cta_label": "Dispatch Medical 360 Pitch"
@@ -2347,7 +2347,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "â€¢ Annual Maintenance: Rs 15,000 MUR / year\n\n"
                 "Direct bank transfer to MCB (000443260370) or Juice (+230 58169420).\n"
                 "Shall we schedule a 10-minute demo?\n\n"
-                "Kingsley Vance Maurya (+230 58169420)"
+                "Karuna Deven Pawaray (+230 58169420)"
             ),
             "callouts": ["MRA Section 50L Compliant", "Surgical Audit Transparency", "Rs 15k/yr Maintenance Annuity"],
             "cta_label": "Dispatch CSR Pitch"
@@ -2374,7 +2374,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "â€¢ Annual Maintenance: Rs 15,000 MUR / year\n\n"
                 "Settlement via MCB Bank (000443260370) or Base L2 USDC.\n"
                 "Pouvons-nous organiser une prÃ©sentation?\n\n"
-                "Kingsley Vance Maurya (+230 58169420)"
+                "Karuna Deven Pawaray (+230 58169420)"
             ),
             "callouts": ["Live GDS Flight Integration", "Rs 117k Upfront IP Handover", "Rs 15k/yr Maintenance Annuity"],
             "cta_label": "Dispatch Travel Pitch"
@@ -2400,7 +2400,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "â€¢ Annual Maintenance: Rs 15,000 MUR / year\n\n"
                 "MCB Juice: +230 58169420 | MCB Account: 000443260370.\n"
                 "Let's deploy in 48 hours.\n\n"
-                "Kingsley Vance Maurya (+230 58169420)"
+                "Karuna Deven Pawaray (+230 58169420)"
             ),
             "callouts": ["24/7 WhatsApp Autopilot", "Rs 40k Upfront IP Transfer", "48-Hour Deployment"],
             "cta_label": "Dispatch WhatsApp Addon Pitch"
@@ -2415,7 +2415,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "headline": "Cognitive Audit: Tracking White-Label Sales Toward Rs 150k MUR Target",
             "badge": "REVENUE AUDIT",
             "gradient": "linear-gradient(135deg, #059669 0%, #064e3b 100%)",
-            "target_audience": "Sir Kingsley Vance Maurya",
+            "target_audience": "Sir Karuna Deven Pawaray",
             "description": "J.A.R.V.I.S. financial audit verifying white-label turnkey sales and maintenance annuity inflows against the monthly target.",
             "body": (
                 "J.A.R.V.I.S. Revenue Telemetry:\n"
@@ -2443,10 +2443,10 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "description": "Standardized legal contract confirming full source code delivery, perpetual white-label usage rights, and annual maintenance terms.",
             "body": (
                 "SOFTWARE IP TRANSFER & COMMENCEMENT AGREEMENT\n\n"
-                "1. Transfer of Ownership: Upon full settlement of the upfront white-label fee (Rs 105,000 MUR), Nexus AI irrevocably transfers all intellectual property rights and source code for [Platform Name] to the Client.\n"
+                "1. Transfer of Ownership: Upon full settlement of the upfront white-label fee (Rs 105,000 MUR), aiDeven irrevocably transfers all intellectual property rights and source code for [Platform Name] to the Client.\n"
                 "2. Maintenance & Support: Includes the annual maintenance package at Rs 15,000 MUR/year for updates and security patches.\n"
                 "3. Governing Law: Republic of Mauritius.\n\n"
-                "Signed,\nKingsley Vance Maurya, Managing Principal"
+                "Signed,\nKaruna Deven Pawaray, Managing Principal"
             ),
             "callouts": ["Full Source Code Handover", "Maur Mauritius Jurisdiction", "Annual Maintenance Terms"],
             "cta_label": "Generate IP Agreement"
@@ -2510,7 +2510,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
             "headline": "J.A.R.V.I.S. Morning Executive Audio & Telemetry Briefing",
             "badge": "J.A.R.V.I.S. BRIEFING",
             "gradient": "linear-gradient(135deg, #00f0ff 0%, #0369a1 100%)",
-            "target_audience": "Sir Kingsley Vance Maurya",
+            "target_audience": "Sir Karuna Deven Pawaray",
             "description": "Synthesizes overnight white-label inquiries, maintenance collections, and server telemetry into a crisp audio briefing.",
             "body": (
                 "Good morning, Sir Deven.\n\n"
@@ -2538,7 +2538,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Nous aidons les entreprises mauriciennes Ã  automatiser leurs opÃ©rations avec des solutions logicielles clÃ©s en main avec transfert complet de propriÃ©tÃ© intellectuelle.\n\n"
                 "We help Mauritian businesses deploy complete turnkey software systems with full source code and IP transfer (Medical 360, Enn Rev Enn Sourir, i-Travellix).\n\n"
                 "Pouvons-nous organiser un appel de 10 minutes?\n\n"
-                "Kingsley Vance Maurya (+230 58169420)"
+                "Karuna Deven Pawaray (+230 58169420)"
             ),
             "callouts": ["100% Bilingual Parity", "Maur Mauritius DPA Compliant", "MCB Juice Ready (+230 58169420)"],
             "cta_label": "Dispatch Bilingual Campaign"
@@ -2647,7 +2647,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Dear [Client Director],\n\n"
                 "Welcome to your newly deployed white-label platform. Your full source code, IP transfer documentation, and admin credentials are now active.\n\n"
                 "Our team is standing by to ensure smooth adoption. My direct WhatsApp line is +230 58169420.\n\n"
-                "Sincerely,\nKingsley Vance Maurya, Managing Principal"
+                "Sincerely,\nKaruna Deven Pawaray, Managing Principal"
             ),
             "callouts": ["Full Source Code Handover", "Direct WhatsApp Line", "White-Glove Welcome"],
             "cta_label": "Send Onboarding Welcome"
@@ -2799,7 +2799,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Dear [Client Director],\n\n"
                 "Now that your white-label platform is fully operational, would you be open to recording a brief 60-second video sharing your experience with Nexus?\n\n"
                 "Your success story helps us showcaseMauritian technical excellence.\n\n"
-                "Warm regards,\nKingsley Vance Maurya"
+                "Warm regards,\nKaruna Deven Pawaray"
             ),
             "callouts": ["High-Value Social Proof", "Showcases Mauritian Innovation", "Polite Request"],
             "cta_label": "Request Testimonial"
@@ -2843,7 +2843,7 @@ DAILY_SCENARIOS: Dict[str, List[Dict[str, Any]]] = {
                 "Dear [Director Name],\n\n"
                 "You are cordially invited to an exclusive executive dinner in Cybercity next Wednesday to discuss the future of sovereign software automation in Mauritius.\n\n"
                 "RSVP: +230 58169420.\n\n"
-                "Warm regards,\nKingsley Vance Maurya"
+                "Warm regards,\nKaruna Deven Pawaray"
             ),
             "callouts": ["Exclusive Enterprise Invite", "Cybercity Venue", "High-Level Networking"],
             "cta_label": "Send Dinner Invite"

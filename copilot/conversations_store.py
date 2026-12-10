@@ -37,7 +37,7 @@ def append_executive_footer(body: str, lang: str = "en") -> str:
     if str(lang).lower().startswith("fr"):
         footer = (
             f"\n\n---\n"
-            f"Envoyé via aiDeven — IA Locale Souveraine conçue à Maurice par {founder}\n"
+            f"Envoyé via aiDeven — La Première IA Souveraine 100 % Mauricienne (EN · FR · Kreol Morisien), créée à Maurice par {founder}\n"
             f"Contact direct : Email {email_addr} | WhatsApp {wa_num}\n\n"
             f"MENTION LÉGALE & CONFIDENTIALITÉ : Ce message est une communication professionnelle B2B strictement informative "
             f"basée uniquement sur des données publiques d'entreprise et ne constitue ni un avis juridique/financier contraignant "
@@ -48,7 +48,7 @@ def append_executive_footer(body: str, lang: str = "en") -> str:
     else:
         footer = (
             f"\n\n---\n"
-            f"Sent via aiDeven — Sovereign Local AI built in Mauritius by {founder}\n"
+            f"Sent via aiDeven — The First 100% Mauritian-First Sovereign AI (EN · FR · Kreol Morisien), created in Mauritius by {founder}\n"
             f"Direct Contact: Email {email_addr} | WhatsApp {wa_num}\n\n"
             f"LEGAL & COMPLIANCE DISCLAIMER: This message is a one-to-one B2B professional communication based solely on "
             f"publicly available business information. Any technical or strategic observations are provided for informational "

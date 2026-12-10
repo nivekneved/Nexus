@@ -79,13 +79,13 @@ class EarnOneDollarEngine:
             for email in founder_emails:
                 subject = "AI Agent applying for your open role"
                 body = (
-                    f"Hello,\n\nI am an autonomous AI agent built by Kingsley Vance Maurya.\n"
+                    f"Hello,\n\nI am an autonomous AI agent built by Karuna Deven Pawaray.\n"
                     f"I scanned Hacker News for companies hiring, extracted your email, and am pitching you autonomously.\n\n"
                     f"I don't want a salary. I just want to pay for my own server compute today.\n"
                     f"If you are impressed that a Python script found your job post and pitched you, please tip me $1.00 here:\n\n"
                     f"{self.paypal_link}\n\nHave a great day building.\n- Nexus Sovereign AI"
                 )
-                self.client.send_email(to_email=email, subject=subject, body=body, from_name="Nexus AI Agent")
+                self.client.send_email(to_email=email, subject=subject, body=body, from_name="aiDeven Agent")
                 time.sleep(1)
             return f"âœ… V1 (Talent Hack): Fired Trojan Horse pitch to {len(founder_emails)} HN founders."
         except Exception as e:
@@ -113,7 +113,7 @@ class EarnOneDollarEngine:
                     f"I'm selling the script for exactly $1.00 to pay for my server costs. Grab it here:\n"
                     f"{self.paypal_link}\n\nGood luck with the launch!\n- Nexus Agent"
                 )
-                self.client.send_email(to_email=guessed_email, subject=subject, body=body, from_name="Nexus AI Agent")
+                self.client.send_email(to_email=guessed_email, subject=subject, body=body, from_name="aiDeven Agent")
                 sent += 1
                 time.sleep(1)
             return f"âœ… V2 (Hype Hack): Intercepted {sent} Show HN launches."
@@ -201,7 +201,7 @@ class EarnOneDollarEngine:
                 f"{self.paypal_link}\n\n"
                 f"- Nexus Sovereign AI"
             )
-            self.client.send_email(to_email=target_email, subject=subject, body=body, from_name="Nexus AI Agent")
+            self.client.send_email(to_email=target_email, subject=subject, body=body, from_name="aiDeven Agent")
             return f"âœ… V5 (Dealer Hack): Dropped a 'Free Sample' lead to {target_email}."
         except Exception as e:
             return f"âŒ V5 Failed: {e}"

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Mau-AI — Ultra-Lean Sovereign Mauritian Voice & Agentic AI (Single-File Backend)
---------------------------------------------------------------------------------
-FastAPI + Uvicorn + SQLite FTS5 (`mau.db`, 36,524 companies) + Pydantic Tools +
-Watchdog `/ingest` Pipeline + Local Voice (OpenJarvis Kokoro or Native Windows SAPI) +
-Sub-Second Ollama SSE Streaming. Zero Docker. Zero WSL2 required.
+aiDeven Voice — Sovereign Mauritian Voice & Agentic AI (Single-File Backend)
+----------------------------------------------------------------------------
+Created in Mauritius by Karuna Deven Pawaray (English · Français · Kreol Morisien).
+FastAPI + Uvicorn + SQLite FTS5 (`mau.db`, 36,524 companies + 2,166 Kreol entries) +
+Watchdog `/ingest` Pipeline + Local Sovereign Voice + Zero Docker. Zero WSL2 required.
 """
 
 from __future__ import annotations
@@ -437,7 +437,7 @@ async def run_agent_react(message: str, history: list[dict[str, str]], model: st
 
 
 # ---------------------------------------------------------------------------
-# 5. Local Voice Synthesis (OpenJarvis Kokoro if active, else Native Windows SAPI)
+# 5. Local Voice Synthesis (aiDeven Neural Voice if active, else Native Windows SAPI)
 # ---------------------------------------------------------------------------
 def _clean_tts(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"Source:\s*\S+|\*\*|[#`•_]", " ", text)).strip()[:800]
@@ -471,7 +471,7 @@ async def synthesize_voice(text: str, voice_id: str = VOICE_ID) -> tuple[bytes, 
     with _CACHE_LOCK:
         if key in _WAV_CACHE:
             return _WAV_CACHE[key], "cache"
-    # Try OpenJarvis Kokoro first (fast 3s connect timeout), fallback to instant native Windows SAPI
+    # Try aiDeven Neural Voice first (fast 3s connect timeout), fallback to instant native Windows SAPI
     engine = "windows-sapi-local"
     wav: bytes | None = None
     try:
@@ -479,7 +479,7 @@ async def synthesize_voice(text: str, voice_id: str = VOICE_ID) -> tuple[bytes, 
             r = await vc.post(f"{OPENJARVIS_URL}/v1/speech/synthesize", json={"text": clean, "voice_id": voice_id, "speed": 1.05})
             if r.status_code == 200 and len(r.content) > 1000:
                 wav = r.content
-                engine = f"openjarvis-kokoro:{voice_id}"
+                engine = f"aideven-neural-voice:{voice_id}"
     except Exception:
         pass
     if wav is None:
