@@ -343,6 +343,20 @@ class TestAiDevenEndToEnd(unittest.TestCase):
             self.assertTrue(diff["already_contacted"])
             self.assertIn("48h_audit", diff["prior_reasons"])
 
+    def test_23_executive_email_footer_and_disclaimer(self) -> None:
+        from copilot.conversations_store import append_executive_footer
+
+        en = append_executive_footer("Hello Boss", lang="en")
+        self.assertIn("aiDeven", en)
+        self.assertIn("WhatsApp", en)
+        self.assertIn("Mauritius Data Protection Act 2017", en)
+        # Idempotent — calling twice does not duplicate footer
+        self.assertEqual(en, append_executive_footer(en, lang="en"))
+
+        fr = append_executive_footer("Bonjour", lang="fr")
+        self.assertIn("IA Locale Souveraine", fr)
+        self.assertIn("Data Protection Act 2017 (Maurice)", fr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

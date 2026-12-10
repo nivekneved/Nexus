@@ -29,7 +29,7 @@ from typing import Any
 
 import httpx
 
-from copilot.conversations_store import ConversationsStore
+from copilot.conversations_store import ConversationsStore, append_executive_footer
 from copilot.synergy_engine import _append_jsonl, log_error, SYNERGY_LOG
 from skills.target_intelligence.tools import lock_on_target
 
@@ -299,7 +299,8 @@ class OutreachAutopilot:
                     msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
                     msg["To"] = target_email
                     msg["Subject"] = subj
-                    msg.set_content(body)
+                    full_body = append_executive_footer(body, lang=self.lang)
+                    msg.set_content(full_body)
 
                     try:
                         with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:

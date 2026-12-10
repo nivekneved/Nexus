@@ -37,7 +37,7 @@ for p in (str(ROOT_DIR), str(PLATFORM_DIR)):
 
 load_dotenv(ROOT_DIR / ".env")
 
-from copilot.conversations_store import ConversationsStore
+from copilot.conversations_store import ConversationsStore, append_executive_footer
 from copilot.outreach_autopilot import OutreachAutopilot, extract_mu_mobile, send_prospect_whatsapp
 from copilot.runtime import chat_gemini, chat_ollama, discover_skills, run_tool
 from copilot.synergy_engine import log_error, read_recent_logs, run_collaborative_chain, self_heal_and_improve
@@ -527,7 +527,8 @@ def send_prospect_email(req: SendEmailReq) -> dict[str, Any]:
     msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
     msg["To"] = req.to_email.strip()
     msg["Subject"] = req.subject.strip()
-    msg.set_content(req.body.strip())
+    final_body = append_executive_footer(req.body.strip(), lang=req.lang)
+    msg.set_content(final_body)
 
     try:
         with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:
@@ -724,7 +725,7 @@ def api_jobs_send(app_id: int, req: JobSendReq) -> dict[str, Any]:
     msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
     msg["To"] = to_email
     msg["Subject"] = subject
-    msg.set_content(body)
+    msg.set_content(append_executive_footer(body, lang=app_rec.get("language", "en")))
 
     attached_names: list[str] = []
     for fpath in attachments:

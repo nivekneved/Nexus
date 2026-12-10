@@ -24,6 +24,41 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CONV_DB = ROOT_DIR / "nexus" / "data" / "conversations.db"
 
 
+def append_executive_footer(body: str, lang: str = "en") -> str:
+    """Append aiDeven local AI signature (WhatsApp + Email) and Mauritius DPA 2017 / GDPR legal disclaimer to every outbound email (idempotent)."""
+    txt = (body or "").strip()
+    if "Mauritius Data Protection Act 2017" in txt or "Data Protection Act 2017 (Maurice)" in txt:
+        return txt
+
+    founder = (os.getenv("FOUNDER_NAME") or "Karuna Deven Pawaray").strip()
+    email_addr = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "devenpawaray@gmail.com").strip()
+    wa_num = (os.getenv("USER_PHONE_NUMBER") or os.getenv("FOUNDER_WHATSAPP") or "+23058169420").strip()
+
+    if str(lang).lower().startswith("fr"):
+        footer = (
+            f"\n\n---\n"
+            f"Envoyé via aiDeven — IA Locale Souveraine conçue à Maurice par {founder}\n"
+            f"Contact direct : Email {email_addr} | WhatsApp {wa_num}\n\n"
+            f"MENTION LÉGALE & CONFIDENTIALITÉ : Ce message est une communication professionnelle B2B strictement informative "
+            f"basée uniquement sur des données publiques d'entreprise et ne constitue ni un avis juridique/financier contraignant "
+            f"ni un engagement contractuel. Aucune responsabilité ne saurait être engagée quant à son contenu. "
+            f"Conformément au Data Protection Act 2017 (Maurice) et au RGPD, répondez simplement « STOP » pour ne plus recevoir de messages — "
+            f"votre adresse sera immédiatement retirée."
+        )
+    else:
+        footer = (
+            f"\n\n---\n"
+            f"Sent via aiDeven — Sovereign Local AI built in Mauritius by {founder}\n"
+            f"Direct Contact: Email {email_addr} | WhatsApp {wa_num}\n\n"
+            f"LEGAL & COMPLIANCE DISCLAIMER: This message is a one-to-one B2B professional communication based solely on "
+            f"publicly available business information. Any technical or strategic observations are provided for informational "
+            f"purposes only without warranty and do not constitute legal, financial, or binding contractual advice; the sender "
+            f"disclaims all liability arising from reliance thereon. In accordance with the Mauritius Data Protection Act 2017 "
+            f"and GDPR, reply 'STOP' or 'UNSUBSCRIBE' at any time for immediate permanent removal."
+        )
+    return txt + footer
+
+
 class ConversationsStore:
     def __init__(self, db_path: Path = DEFAULT_CONV_DB) -> None:
         self.db_path = db_path
