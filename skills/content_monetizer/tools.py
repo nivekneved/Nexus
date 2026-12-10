@@ -56,10 +56,11 @@ def render_local_video(
     title: str,
     caption_text: str,
     audio_path: str = "",
+    background_image_path: str = "",
     output_mp4: str = "",
-    duration_sec: int = 12,
+    duration_sec: int = 15,
 ) -> dict[str, Any]:
-    """(/render-video) Render a 1080x1920 9:16 vertical MP4 locally using FFmpeg (with waveform visualizer if audio_path is provided)."""
+    """(/render-video) Render a 1080x1920 9:16 vertical MP4 locally via FFmpeg (supports Hypercubes audio waveform, Ken Burns zoom background, dark contrast overlay, and #00FFCC CTA)."""
     out_dir = OUTPUT_DIR / "videos"
     out_dir.mkdir(parents=True, exist_ok=True)
     target = Path(output_mp4) if output_mp4 else (out_dir / f"{_slug(title)}_{int(time.time())}.mp4")
@@ -70,27 +71,35 @@ def render_local_video(
     safe_cap = caption_text.replace(":", " ").replace("'", "")[:70]
 
     has_audio = bool(audio_path and Path(audio_path).exists())
+    has_bg = bool(background_image_path and Path(background_image_path).exists())
+    bg_inputs = (["-loop", "1", "-t", str(dur), "-i", str(background_image_path)] if has_bg else ["-f", "lavfi", "-i", f"color=c=#0B0D12:s=1080x1920:d={dur}"])
+    bg_filter = (
+        f"[0:v]scale=1200:-1,zoompan=z='min(zoom+0.0008,1.10)':d={dur * 30}:s=1080x1920:fps=30,eq=brightness=-0.12[base]"
+        if has_bg else "[0:v]copy[base]"
+    )
+
     if has_audio:
+        fade_start = max(0.5, dur - 1.5)
         cmd = [
-            ffmpeg or "ffmpeg", "-y",
-            "-f", "lavfi", "-i", f"color=c=#080b12:s=1080x1920:d={dur}",
-            "-i", str(audio_path),
+            ffmpeg or "ffmpeg", "-y", *bg_inputs, "-i", str(audio_path),
             "-filter_complex",
-            f"[1:a]showwaves=s=960x220:mode=cline:colors=#d4af37[waves];"
-            f"[0:v][waves]overlay=60:1320[v1];"
-            f"[v1]drawtext=text='{safe_title}':fontcolor=#f5f7fb:fontsize=62:x=(w-text_w)/2:y=560,"
-            f"drawtext=text='{safe_cap}':fontcolor=#d4af37:fontsize=44:x=(w-text_w)/2:y=720[v]",
-            "-map", "[v]", "-map", "1:a", "-t", str(dur),
+            f"{bg_filter};"
+            f"[1:a]afade=t=out:st={fade_start}:d=1.5[aud];"
+            f"[1:a]showwaves=s=960x220:mode=cline:colors=#00F5D4[waves];"
+            f"[base][waves]overlay=60:1420[v1];"
+            f"[v1]drawtext=text='{safe_title}':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=460,"
+            f"drawtext=text='{safe_cap}':fontcolor=#00FFCC:fontsize=46:x=(w-text_w)/2:y=1240[v]",
+            "-map", "[v]", "-map", "[aud]", "-t", str(dur),
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(target),
         ]
     else:
         cmd = [
-            ffmpeg or "ffmpeg", "-y",
-            "-f", "lavfi", "-i", f"color=c=#080b12:s=1080x1920:d={dur}",
-            "-vf",
-            f"drawtext=text='{safe_title}':fontcolor=#f5f7fb:fontsize=62:x=(w-text_w)/2:y=680,"
-            f"drawtext=text='{safe_cap}':fontcolor=#d4af37:fontsize=44:x=(w-text_w)/2:y=840",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(target),
+            ffmpeg or "ffmpeg", "-y", *bg_inputs,
+            "-filter_complex",
+            f"{bg_filter};"
+            f"[base]drawtext=text='{safe_title}':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=520,"
+            f"drawtext=text='{safe_cap}':fontcolor=#00FFCC:fontsize=46:x=(w-text_w)/2:y=1240[v]",
+            "-map", "[v]", "-t", str(dur), "-c:v", "libx264", "-pix_fmt", "yuv420p", str(target),
         ]
 
     if not ffmpeg:
@@ -119,9 +128,11 @@ def generate_ebook_pdf(
     title: str,
     subtitle: str = "Executive Field Guide — Mauritius & Global Operators",
     chapters_csv: str = "Executive Thesis,Zero-Coding Architecture,14-Day Deployment Playbook,Monetization & Licensing Checklist",
+    beacons_url: str = "https://beacons.ai/yourhandle",
+    theme: str = "hypercubes_dark",
     output_pdf: str = "",
 ) -> dict[str, Any]:
-    """(/write-ebook) Generate a minimalist, high-contrast PDF ebook via PyMuPDF ready for Beacons/Gumroad."""
+    """(/write-ebook) Generate a high-contrast dark-mode 'Hypercubes' (or light executive) PDF ebook via PyMuPDF ready for Beacons/Gumroad."""
     import pymupdf
 
     out_dir = OUTPUT_DIR / "ebooks"
@@ -129,15 +140,25 @@ def generate_ebook_pdf(
     target = Path(output_pdf) if output_pdf else (out_dir / f"{_slug(title)}_{int(time.time())}.pdf")
     chapters = [c.strip() for c in chapters_csv.split(",") if c.strip()]
 
+    dark = theme != "executive_paper"
+    bg_hex = "#0B0D12" if dark else "#FFFFFF"
+    fg_hex = "#EAECEF" if dark else "#0F172A"
+    sub_hex = "#94A3B8" if dark else "#475569"
+    accent = "#00F5D4" if dark else "#9A6B16"
+    quote_bg = "#141824" if dark else "#F8FAFC"
+    quote_bdr = "#FF007F" if dark else "#9A6B16"
+
     chapters_html = "".join(
         f"<div style='page-break-before:always;'>"
-        f"<p style='font-size:10pt;letter-spacing:2px;color:#9a6b16;text-transform:uppercase;'>Chapter {i}</p>"
-        f"<h2 style='font-size:20pt;margin:4px 0 14px;color:#0f172a;'>{html.escape(ch)}</h2>"
-        f"<p style='font-size:11pt;line-height:1.65;color:#1e293b;'>"
+        f"<p style='font-size:10pt;letter-spacing:2px;color:{accent};text-transform:uppercase;'>Chapter {i}</p>"
+        f"<h2 style='font-size:19pt;margin:4px 0 14px;color:{fg_hex};border-left:4px solid {accent};padding-left:10px;'>{html.escape(ch)}</h2>"
+        f"<p style='font-size:11pt;line-height:1.65;color:{fg_hex};'>"
         f"Built from 20+ years of IT operations and productized architecture leadership. "
         f"This chapter breaks down the exact governance rules, cost-control checkpoints, and delegation templates "
         f"required to execute <strong>{html.escape(ch)}</strong> without writing routine boilerplate code or surrendering IP sovereignty.</p>"
-        f"<ul style='font-size:10.5pt;line-height:1.6;color:#334155;'>"
+        f"<div style='background:{quote_bg};border-left:4px solid {quote_bdr};padding:12px 14px;margin:16px 0;color:{sub_hex};font-style:italic;'>"
+        f"Executive Rule: Package once, white-label via tenant.config.json, and price on measurable business outcomes — never by the hour.</div>"
+        f"<ul style='font-size:10.5pt;line-height:1.6;color:{fg_hex};'>"
         f"<li>Audit current baseline cost and lock-in exposure in under 48 hours.</li>"
         f"<li>Standardize multi-tenant configuration via <code>tenant.config.json</code>.</li>"
         f"<li>Price deliverables strictly on measurable business outcomes (MUR / EUR / USD).</li>"
@@ -146,34 +167,39 @@ def generate_ebook_pdf(
     )
 
     doc_html = f"""
-    <html><body style="font-family:Helvetica,Arial,sans-serif;color:#0f172a;">
-      <div style="padding-top:120px;">
-        <p style="font-size:10pt;letter-spacing:3px;color:#9a6b16;text-transform:uppercase;">aiDeven Executive Editions</p>
-        <h1 style="font-size:28pt;margin:10px 0 12px;color:#080b12;">{html.escape(title)}</h1>
-        <p style="font-size:13pt;color:#475569;margin-bottom:40px;">{html.escape(subtitle)}</p>
-        <hr style="border:0;border-top:2px solid #9a6b16;width:80px;margin:24px 0;">
-        <p style="font-size:10.5pt;color:#334155;"><strong>Author:</strong> Karuna Deven Pawaray</p>
-        <p style="font-size:9.5pt;color:#64748b;">Prepared for immediate digital storefront listing (Beacons / Gumroad).</p>
+    <html><body style="font-family:Helvetica,Arial,sans-serif;color:{fg_hex};">
+      <div style="padding-top:110px;">
+        <p style="font-size:10pt;letter-spacing:3px;color:{accent};text-transform:uppercase;">aiDeven Executive Editions</p>
+        <h1 style="font-size:27pt;margin:10px 0 12px;color:{accent};border-bottom:2px solid {accent};padding-bottom:10px;">{html.escape(title)}</h1>
+        <p style="font-size:13pt;color:{sub_hex};margin-bottom:36px;">{html.escape(subtitle)}</p>
+        <p style="font-size:11pt;color:{fg_hex};"><strong>Author:</strong> Karuna Deven Pawaray</p>
+        <div style="margin-top:42px;padding:16px;background:{quote_bg};border:1px solid {accent};text-align:center;">
+          <p style="margin:0;font-size:10.5pt;color:{fg_hex};"><strong>Get the full AI Agent Skill Pack &amp; Soundtrack by The Hypercubes:</strong></p>
+          <p style="margin:6px 0 0;font-size:11pt;color:{accent};">{html.escape(beacons_url)}</p>
+        </div>
       </div>
       {chapters_html}
     </body></html>
     """
 
     story = pymupdf.Story(html=doc_html)
-    writer = pymupdf.DocumentWriter(str(target))
     mediabox = pymupdf.paper_rect("a4")
     where = mediabox + (54, 54, -54, -54)
+    doc = pymupdf.open()
     more = 1
     while more:
-        dev = writer.begin_page(mediabox)
+        page = doc.new_page(width=mediabox.width, height=mediabox.height)
+        if dark:
+            page.draw_rect(mediabox, color=(11 / 255, 13 / 255, 18 / 255), fill=(11 / 255, 13 / 255, 18 / 255))
         more, _ = story.place(where)
-        story.draw(dev)
-        writer.end_page()
-    writer.close()
+        story.draw(page)
+    doc.save(str(target))
+    doc.close()
 
     return {
         "ok": True,
         "title": title,
+        "theme": theme,
         "chapters_count": len(chapters),
         "output_pdf": str(target),
         "size_bytes": target.stat().st_size,
