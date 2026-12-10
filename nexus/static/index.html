@@ -317,8 +317,24 @@
     .dossier.open { display: block; }
     .dossier-body {
       white-space: pre-wrap; font-family: var(--font); font-size: 0.92rem; line-height: 1.65;
-      color: var(--text); max-height: 420px; overflow: auto;
+      color: var(--text); max-height: 460px; overflow: auto;
     }
+    .news-group { margin-bottom: 18px; }
+    .news-source {
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); font-weight: 700; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .news-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 13px; margin-bottom: 6px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(128,128,128,0.04);
+      color: var(--text); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+      transition: transform 90ms ease-out, border-color 140ms ease, background 140ms ease;
+    }
+    .news-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .news-item:active { transform: scale(0.985); }
+    .news-arrow { color: var(--accent); font-weight: 700; flex-shrink: 0; }
 
     /* Placeholder for Upcoming Sequential Stages */
     .stage-preview {
@@ -503,7 +519,9 @@
       <div class="dossier" id="dossierBox">
         <div class="card-head">
           <span class="card-title" id="dossierTitle" style="color:var(--accent);">Chief of Staff Dossier</span>
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-ghost" id="dossierSpeakBtn" style="display:none;" onclick="speakDossier()">🔊 Read Aloud</button>
+            <button class="btn-ghost" id="dossierRefreshBtn" style="display:none;" onclick="openMorningPaper(true)">🔄 Refresh</button>
             <button class="btn-ghost" onclick="copyDossier()">Copy</button>
             <button class="btn-ghost" onclick="closeDossier()">Close</button>
           </div>
@@ -1629,20 +1647,49 @@ Manual admin invoice fix | 1</textarea>
       document.getElementById('themeBtn').textContent = next === 'midnight' ? '☀️' : '🌙';
     }
 
-    async function openMorningPaper() {
+    function escHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function speakDossier() {
+      if (!lastDossierText) return;
+      const snippet = lastDossierText.slice(0, 750);
+      try {
+        const r = await fetch('/local-ai/api/voice/speak', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: snippet })
+        });
+        if (r.ok) { new Audio(URL.createObjectURL(await r.blob())).play(); return; }
+      } catch (_) {}
+      if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(snippet));
+    }
+
+    async function openMorningPaper(forceRefresh) {
       showStage(1, document.querySelectorAll('.step-btn')[0]);
       openDossier('📰 Mauritius Morning Paper — Le Mauricien · L\'Express · Défi Média', 'Fetching today\'s live Mauritius headlines...');
       try {
-        const r = await fetch('/api/news/mauritius');
+        const r = await fetch('/api/news/mauritius' + (forceRefresh ? '?refresh=true' : ''));
         const d = await r.json();
-        const sections = (d.sources || []).map(s => {
-          const lines = (s.headlines || []).length
-            ? s.headlines.map((h, i) => `  ${i + 1}. ${h.title}\n     ${h.url}`).join('\n')
-            : '  (Feed unreachable right now — check internet connection)';
-          return `━━ ${s.source.toUpperCase()} (${s.count} headlines) ━━\n${lines}`;
-        });
-        const summary = `MAURITIUS EXECUTIVE PRESS RÉSUMÉ · ${d.fetched_at} (${d.total_headlines} headlines)\n\n${sections.join('\n\n')}`;
-        openDossier('📰 Mauritius Morning Paper — Le Mauricien · L\'Express · Défi Média', summary);
+        const plainParts = [];
+        const htmlParts = [`<div style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">Mauritius Executive Press Résumé · ${escHtml(d.fetched_at)} · ${d.total_headlines} headlines — click any headline to read full article</div>`];
+        for (const s of (d.sources || [])) {
+          const items = s.headlines || [];
+          plainParts.push(`${s.source}: ` + items.slice(0, 3).map(h => h.title).join('. '));
+          const rowsHtml = items.length
+            ? items.map((h, i) => `<a class="news-item" href="${escHtml(h.url)}" target="_blank" rel="noopener noreferrer"><span>${i + 1}. ${escHtml(h.title)}</span><span class="news-arrow">↗</span></a>`).join('')
+            : '<div style="font-size:0.84rem;color:var(--muted);padding:8px 0;">Feed unreachable right now.</div>';
+          htmlParts.push(`<div class="news-group"><div class="news-source"><span>${escHtml(s.source)} (${s.count})</span><a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--muted);text-decoration:none;font-size:0.74rem;">Open site ↗</a></div>${rowsHtml}</div>`);
+        }
+        lastDossierText = plainParts.join('\n\n');
+        document.getElementById('dossierTitle').textContent = '📰 Mauritius Morning Paper — Le Mauricien · L\'Express · Défi Média';
+        const body = document.getElementById('dossierBody');
+        body.style.whiteSpace = 'normal';
+        body.innerHTML = htmlParts.join('');
+        document.getElementById('dossierSpeakBtn').style.display = 'inline-block';
+        document.getElementById('dossierRefreshBtn').style.display = 'inline-block';
+        const box = document.getElementById('dossierBox');
+        box.classList.add('open');
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (e) {
         openDossier('📰 Mauritius Morning Paper', 'Could not load headlines: ' + e.message);
       }
@@ -1663,7 +1710,11 @@ Manual admin invoice fix | 1</textarea>
     function openDossier(title, content) {
       lastDossierText = content;
       document.getElementById('dossierTitle').textContent = title;
-      document.getElementById('dossierBody').textContent = content;
+      const body = document.getElementById('dossierBody');
+      body.style.whiteSpace = 'pre-wrap';
+      body.textContent = content;
+      document.getElementById('dossierSpeakBtn').style.display = 'none';
+      document.getElementById('dossierRefreshBtn').style.display = 'none';
       const box = document.getElementById('dossierBox');
       box.classList.add('open');
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
