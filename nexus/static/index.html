@@ -1611,9 +1611,12 @@ Manual admin invoice fix | 1</textarea>
       const dmChips = (res.direct_emails || []).map(e =>
         `<button class="chip" style="border-color:var(--emerald);color:var(--emerald);" onclick="document.getElementById('dealEmail').value='${escHtml(e)}'">✓ ${escHtml(e)}</button>`
       ).join(' ');
+      const genChips = (res.generic_emails || []).map(e =>
+        `<button class="chip" style="border-color:var(--amber);color:var(--amber);" onclick="document.getElementById('dealEmail').value='${escHtml(e)}'">⚠ ${escHtml(e)}</button>`
+      ).join(' ');
       const warnGeneric = res.is_generic_inbox || !(res.direct_emails || []).length
-        ? `<div style="margin-top:6px;color:var(--amber);font-weight:600;">⚠ No direct decision-maker email found yet (skipped generic info@/contact@). Type a Director's name or call ${(res.phones || ['—'])[0]} to ask for the IT/Managing Director's direct email.</div>`
-        : `<div style="margin-top:6px;"><strong>Direct Decision-Maker Emails:</strong> ${dmChips}</div>`;
+        ? `<div style="margin-top:6px;color:var(--amber);font-weight:600;">⚠ No named @${escHtml(res.domain || 'domain')} email found publicly. Call ${escHtml((res.phones || ['—'])[0])} for the Director's email${genChips ? ' or pick fallback: ' + genChips : ''}.</div>`
+        : `<div style="margin-top:6px;"><strong>Direct @${escHtml(res.domain)} Emails:</strong> ${dmChips}</div>`;
       box.innerHTML =
         `<strong>🎯 TARGET LOCKED: ${escHtml(res.company)}</strong> (${escHtml(res.district)})<br>` +
         `✉ <strong>MX:</strong> ${escHtml(res.mx_note || '')} · ☎ <strong>Phone:</strong> ${escHtml((res.phones || []).join(', ') || '—')} · ` +

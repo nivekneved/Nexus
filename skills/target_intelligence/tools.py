@@ -53,6 +53,26 @@ def _query_hunter_domain(domain: str) -> list[dict[str, str]]:
         return []
 
 
+def _search_public_domain_emails(domain: str) -> list[str]:
+    """Polite public search for non-generic @domain emails (e.g. from public press releases, PDFs, directories) when website/Hunter return none."""
+    if not domain:
+        return []
+    found: list[str] = []
+    try:
+        with httpx.Client(timeout=6.0, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) aiDeven-Research/1.0"}) as client:
+            r = client.get("https://html.duckduckgo.com/html/", params={"q": f'"@{domain}"'})
+            if r.status_code == 200:
+                for em in EMAIL_RE.findall(r.text):
+                    em_l = em.lower()
+                    if em_l.endswith(f"@{domain}") and not _is_generic_email(em_l) and em_l not in found:
+                        found.append(em_l)
+                    if len(found) >= 6:
+                        break
+    except Exception:
+        pass
+    return found
+
+
 def _generate_exec_patterns(full_name: str, domain: str) -> list[str]:
     parts = [re.sub(r"[^a-z]", "", p.lower()) for p in full_name.split() if len(p) >= 2]
     if len(parts) < 2 or not domain:
@@ -292,6 +312,12 @@ def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
 
     # Strictly prefer named / non-generic executive emails over info@ / contact@
     direct_emails = [e for e in emails if not _is_generic_email(e)]
+    # 4c. If still no direct person email on that domain, run polite public web search for "@domain"
+    if not direct_emails and clean_domain:
+        for pub_em in _search_public_domain_emails(clean_domain):
+            if pub_em not in direct_emails:
+                direct_emails.append(pub_em)
+                emails.insert(0, pub_em)
     generic_emails = [e for e in emails if _is_generic_email(e)]
     dm_pattern_emails = [d["email"] for d in decision_makers if d.get("email") and not _is_generic_email(d["email"])]
     candidate_direct = direct_emails + [e for e in dm_pattern_emails if e not in direct_emails]
