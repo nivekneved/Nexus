@@ -1600,18 +1600,26 @@ Manual admin invoice fix | 1</textarea>
         body: JSON.stringify({ args: { company_name: company, domain: domainHint || '' } })
       });
       const res = (await r.json()).result || {};
-      if (res.primary_email && !document.getElementById('dealEmail').value.trim()) {
+      if (res.primary_email && !res.is_generic_inbox) {
         document.getElementById('dealEmail').value = res.primary_email;
+      } else if (!document.getElementById('dealEmail').value.trim()) {
+        document.getElementById('dealEmail').value = '';
       }
       if (res.contact_name && res.contact_name !== 'Director') {
         document.getElementById('dealContact').value = res.contact_name;
       }
+      const dmChips = (res.direct_emails || []).map(e =>
+        `<button class="chip" style="border-color:var(--emerald);color:var(--emerald);" onclick="document.getElementById('dealEmail').value='${escHtml(e)}'">✓ ${escHtml(e)}</button>`
+      ).join(' ');
+      const warnGeneric = res.is_generic_inbox || !(res.direct_emails || []).length
+        ? `<div style="margin-top:6px;color:var(--amber);font-weight:600;">⚠ No direct decision-maker email found yet (skipped generic info@/contact@). Type a Director's name or call ${(res.phones || ['—'])[0]} to ask for the IT/Managing Director's direct email.</div>`
+        : `<div style="margin-top:6px;"><strong>Direct Decision-Maker Emails:</strong> ${dmChips}</div>`;
       box.innerHTML =
-        `<strong>🎯 TARGET LOCKED: ${res.company}</strong> (${res.district})<br>` +
-        `✉ <strong>Email:</strong> ${res.primary_email || 'Not found yet — type manually'} (${res.mx_note || ''}) · ` +
-        `☎ <strong>Phone:</strong> ${(res.phones || []).join(', ') || '—'} · ` +
+        `<strong>🎯 TARGET LOCKED: ${escHtml(res.company)}</strong> (${escHtml(res.district)})<br>` +
+        `✉ <strong>MX:</strong> ${escHtml(res.mx_note || '')} · ☎ <strong>Phone:</strong> ${escHtml((res.phones || []).join(', ') || '—')} · ` +
         `<strong>Prior contacts:</strong> ${res.prior_contacts_found || 0}<br>` +
-        `<strong>Sales Angle:</strong> ${res.recommended_sales_angle || ''}`;
+        `<strong>Sales Angle:</strong> ${escHtml(res.recommended_sales_angle || '')}` +
+        warnGeneric;
     }
 
     let pendingEmailPayload = null;

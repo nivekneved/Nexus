@@ -17,6 +17,48 @@ NEXUS_DATA = ROOT_DIR / "nexus" / "data"
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 MU_PHONE_RE = re.compile(r"(?:\+230[\s\-]?)?[245678]\d{2}[\s\-]?\d{4}")
+GENERIC_PREFIXES = {"info", "contact", "admin", "hello", "sales", "support", "enquiries", "enquiry", "office", "mail", "noreply", "no-reply", "reception", "booking", "bookings", "reservations", "marketing", "hr"}
+EXEC_NAME_RE = re.compile(
+    r"([A-Z][a-z]{2,18}(?:[\s\-][A-Z][a-z]{2,18}){1,2})\s*[,|\-–—·\n]{1,3}\s*(?:Chief Executive|CEO|Managing Director|General Manager|Founder|Co-Founder|Director|CTO|CIO|IT Manager|Head of IT|Directeur Général)",
+    re.MULTILINE,
+)
+
+
+def _is_generic_email(addr: str) -> bool:
+    local = addr.strip().lower().split("@", 1)[0]
+    return local in GENERIC_PREFIXES
+
+
+def _query_hunter_domain(domain: str) -> list[dict[str, str]]:
+    """Query Hunter.io Domain Search if EMAIL_OSINT_API_KEY is configured in .env."""
+    import os
+    api_key = (os.getenv("EMAIL_OSINT_API_KEY") or "").strip()
+    if not api_key or not domain:
+        return []
+    try:
+        with httpx.Client(timeout=6.0) as client:
+            r = client.get(f"https://api.hunter.io/v2/domain-search?domain={domain}&limit=10&api_key={api_key}")
+            if r.status_code != 200:
+                return []
+            emails = r.json().get("data", {}).get("emails") or []
+            out = []
+            for e in emails:
+                val = str(e.get("value") or "").strip().lower()
+                if not val or _is_generic_email(val):
+                    continue
+                name = f"{e.get('first_name') or ''} {e.get('last_name') or ''}".strip()
+                out.append({"email": val, "name": name or "Executive", "role": str(e.get("position") or "Decision Maker"), "source": "verified_directory"})
+            return out
+    except Exception:
+        return []
+
+
+def _generate_exec_patterns(full_name: str, domain: str) -> list[str]:
+    parts = [re.sub(r"[^a-z]", "", p.lower()) for p in full_name.split() if len(p) >= 2]
+    if len(parts) < 2 or not domain:
+        return []
+    first, last = parts[0], parts[-1]
+    return [f"{first}.{last}@{domain}", f"{first}@{domain}", f"{first[0]}{last}@{domain}"]
 
 
 def _load_json_safe(path: Path) -> Any:
@@ -188,33 +230,56 @@ def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
     if not clean_domain and emails:
         clean_domain = emails[0].split("@", 1)[-1].lower()
 
+    decision_makers: list[dict[str, str]] = []
     if clean_domain:
+        # 4a. Check Hunter / OSINT API for named executives first
+        for dm in _query_hunter_domain(clean_domain):
+            decision_makers.append(dm)
+            if dm["email"] not in emails:
+                emails.insert(0, dm["email"])
+
+        # 4b. Polite multi-page scan (homepage + /about + /team + /contact) for named executives & non-generic emails
         try:
-            with httpx.Client(timeout=6.0, follow_redirects=True, headers={"User-Agent": "aiDeven-Executive-Research/1.0"}) as client:
-                resp = client.get(f"https://{clean_domain}")
-                if resp.status_code == 200:
-                    body = resp.text[:60000]
-                    tm = re.search(r"<title[^>]*>(.*?)</title>", body, re.I | re.S)
-                    if tm:
-                        website_title = re.sub(r"\s+", " ", tm.group(1)).strip()[:120]
-                    for em in EMAIL_RE.findall(body):
-                        if not any(bad in em.lower() for bad in ("example.", ".png", ".jpg", "sentry", "wixpress")):
-                            if em not in emails:
-                                emails.append(em)
-                    for ph in MU_PHONE_RE.findall(body):
-                        if ph not in phones and len(phones) < 5:
-                            phones.append(ph)
-                    low_body = body.lower()
-                    if "wp-content" in low_body:
-                        tech_signals.append("WordPress site (prime candidate for speed/security & automation audit)")
-                    if "whatsapp" not in low_body and "wa.me" not in low_body:
-                        tech_signals.append("No visible WhatsApp automation widget (strong 14-day WhatsApp Add-On angle)")
-                    if "cookie" not in low_body and "privacy" not in low_body:
-                        tech_signals.append("No visible Mauritius DPA 2017 / privacy notice (strong 48h Compliance Audit angle)")
-                    if not resp.headers.get("strict-transport-security"):
-                        tech_signals.append("Missing HSTS security header")
-                    if resp.headers.get("x-powered-by"):
-                        tech_signals.append(f"Exposes server stack header ({resp.headers.get('x-powered-by')})")
+            with httpx.Client(timeout=5.5, follow_redirects=True, headers={"User-Agent": "aiDeven-Executive-Research/1.0"}) as client:
+                for path in ("", "/about", "/about-us", "/team", "/leadership", "/contact"):
+                    try:
+                        resp = client.get(f"https://{clean_domain}{path}")
+                        if resp.status_code != 200:
+                            continue
+                        body = resp.text[:60000]
+                        if not path:
+                            tm = re.search(r"<title[^>]*>(.*?)</title>", body, re.I | re.S)
+                            if tm:
+                                website_title = re.sub(r"\s+", " ", tm.group(1)).strip()[:120]
+                            low_body = body.lower()
+                            if "wp-content" in low_body:
+                                tech_signals.append("WordPress site (prime candidate for speed/security & automation audit)")
+                            if "whatsapp" not in low_body and "wa.me" not in low_body:
+                                tech_signals.append("No visible WhatsApp automation widget (strong 14-day WhatsApp Add-On angle)")
+                            if "cookie" not in low_body and "privacy" not in low_body:
+                                tech_signals.append("No visible Mauritius DPA 2017 / privacy notice (strong 48h Compliance Audit angle)")
+                            if not resp.headers.get("strict-transport-security"):
+                                tech_signals.append("Missing HSTS security header")
+                            if resp.headers.get("x-powered-by"):
+                                tech_signals.append(f"Exposes server stack header ({resp.headers.get('x-powered-by')})")
+                        for em in EMAIL_RE.findall(body):
+                            em_l = em.lower()
+                            if any(bad in em_l for bad in ("example.", ".png", ".jpg", "sentry", "wixpress")):
+                                continue
+                            if em_l not in emails:
+                                emails.append(em_l)
+                        for ph in MU_PHONE_RE.findall(body):
+                            if ph not in phones and len(phones) < 5:
+                                phones.append(ph)
+                        # Extract named executives from stripped text
+                        plain = re.sub(r"<[^>]+>", " ", body)
+                        for m in EXEC_NAME_RE.finditer(plain):
+                            nm = m.group(1).strip()
+                            if nm and not any(d["name"].lower() == nm.lower() for d in decision_makers):
+                                pats = _generate_exec_patterns(nm, clean_domain)
+                                decision_makers.append({"name": nm, "role": "Executive / Director", "email": pats[0] if pats else "", "patterns": pats, "source": f"website{path or '/'}"})
+                    except Exception:
+                        continue
         except Exception:
             pass
 
@@ -225,8 +290,23 @@ def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
         if gap not in tech_signals:
             tech_signals.append(gap)
 
-    # Suggest fallback executive email pattern if domain has valid MX but no scraped email
-    suggested_email = emails[0] if emails else (f"info@{clean_domain}" if clean_domain and mx_ok else "")
+    # Strictly prefer named / non-generic executive emails over info@ / contact@
+    direct_emails = [e for e in emails if not _is_generic_email(e)]
+    generic_emails = [e for e in emails if _is_generic_email(e)]
+    dm_pattern_emails = [d["email"] for d in decision_makers if d.get("email") and not _is_generic_email(d["email"])]
+    candidate_direct = direct_emails + [e for e in dm_pattern_emails if e not in direct_emails]
+
+    if candidate_direct:
+        suggested_email = candidate_direct[0]
+        is_generic = False
+        if decision_makers and contact_name == "Director":
+            contact_name = decision_makers[0]["name"]
+    elif generic_emails:
+        suggested_email = generic_emails[0]
+        is_generic = True
+    else:
+        suggested_email = ""
+        is_generic = False
 
     sales_angle = (
         "; ".join(tech_signals)
@@ -241,7 +321,11 @@ def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
         "district": district,
         "brn": brn or "—",
         "primary_email": suggested_email,
-        "all_emails": emails[:8],
+        "is_generic_inbox": is_generic,
+        "direct_emails": candidate_direct[:8],
+        "generic_emails": generic_emails[:5],
+        "decision_makers": decision_makers[:6],
+        "all_emails": (candidate_direct + generic_emails)[:10],
         "phones": phones[:5],
         "domain": clean_domain,
         "website_title": website_title,
