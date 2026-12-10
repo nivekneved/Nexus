@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🇲🇺 Mau-AI • Voice & Agentic Mauritius AI</title>
+<style>
+:root{--bg:#0b1120;--card:#111827;--surf:#1e293b;--bdr:#334155;--txt:#f8fafc;--mut:#94a3b8;--blu:#2563eb;--red:#dc2626;--grn:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);display:flex;height:100vh;justify-content:center;align-items:center;padding:10px}
+.shell{width:100%;max-width:920px;height:95vh;background:var(--card);border:1px solid var(--bdr);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.flag{height:4px;display:flex}.flag div{flex:1}.r{background:#dc2626}.b{background:#2563eb}.y{background:#eab308}.g{background:#16a34a}
+.hdr{padding:12px 16px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:.74rem;padding:4px 10px;border-radius:999px;background:rgba(22,163,74,.16);color:#4ade80;border:1px solid rgba(22,163,74,.4);font-weight:600}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+select,.btn{background:var(--surf);color:var(--txt);border:1px solid var(--bdr);border-radius:8px;padding:6px 10px;font-size:.8rem;cursor:pointer}
+.btn.on{border-color:#4ade80;color:#4ade80}
+.msgs{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.m{max-width:85%;padding:12px 15px;border-radius:14px;line-height:1.5;font-size:.94rem;white-space:pre-wrap;word-break:break-word}
+.u{align-self:flex-end;background:var(--blu);color:#fff;border-bottom-right-radius:3px}
+.a{align-self:flex-start;background:var(--surf);border:1px solid var(--bdr);border-bottom-left-radius:3px}
+.meta{margin-top:8px;padding-top:6px;border-top:1px solid rgba(148,163,184,.2);font-size:.74rem;color:var(--mut)}
+.bar{padding:12px 16px;background:#0f172a;border-top:1px solid var(--bdr);display:flex;gap:8px}
+.bar input{flex:1;background:var(--surf);border:1px solid var(--bdr);color:var(--txt);padding:11px 14px;border-radius:10px;font-size:.94rem;outline:none}
+.bar button{background:var(--blu);color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:600;cursor:pointer}
+.mic{background:var(--surf)!important;border:1px solid var(--bdr)!important;padding:11px 14px!important}
+.mic.rec{background:var(--red)!important;animation:p 1s infinite}
+@keyframes p{50%{opacity:.5}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="flag"><div class="r"></div><div class="b"></div><div class="y"></div><div class="g"></div></div>
+  <div class="hdr">
+    <div style="display:flex;align-items:center;gap:10px"><strong style="font-size:1.1rem">🇲🇺 Mau-AI</strong><span id="badge" class="pill">🎙️ Voice Ready</span></div>
+    <div class="ctl">
+      <select id="mode"><option value="fast">⚡ Fast Stream (0.5b)</option><option value="agent">🔧 Agent + Tools (1.5b)</option><option value="deep">🧠 Deep (9b)</option></select>
+      <button id="hf" class="btn" onclick="toggleHF()">🔄 Hands-Free: OFF</button>
+      <button id="vt" class="btn on" onclick="toggleV()">🔊 Voice: ON</button>
+      <select id="vlang"><option value="bm_george">🗣️ EN (Jarvis)</option><option value="ff_siwis">🗣️ FR / KM</option></select>
+      <button class="btn" onclick="document.getElementById('up').click()">📎 Upload</button>
+      <input id="up" type="file" accept=".pdf,.md,.txt,.csv,.json,.jsonl" hidden onchange="upload(this)">
+      <button class="btn" onclick="chatHistory=[];msgs.innerHTML='<div class=&quot;m a&quot;>Hello Boss! Ready for your next question.</div>'">New</button>
+    </div>
+  </div>
+  <div id="msgs" class="msgs">
+    <div class="m a">Hello Boss! Bonzour — mo se Mau-AI, ou asistan morisien 100% lokal (Kreol Morisien, English, Français). Click 🎙️ to talk or type below.</div>
+  </div>
+  <div class="bar">
+    <button id="mic" class="mic" onclick="toggleMic()" title="Talk to Mau-AI">🎙️</button>
+    <input id="inp" placeholder="Talk (🎙️) or type in English, Français, Kreol Morisien..." onkeydown="if(event.key==='Enter')send()">
+    <button id="snd" onclick="send()">Send</button>
+  </div>
+</div>
+<script>
+const msgs=document.getElementById('msgs'),inp=document.getElementById('inp'),snd=document.getElementById('snd'),
+      badge=document.getElementById('badge'),modeSel=document.getElementById('mode'),micBtn=document.getElementById('mic'),
+      vlang=document.getElementById('vlang'),vt=document.getElementById('vt'),hfBtn=document.getElementById('hf');
+let chatHistory=[],voiceOn=true,handsFree=false,rec=null,listening=false,audio=null;
+
+function stopVoice(){if(audio){audio.pause();audio=null;}if('speechSynthesis'in window)speechSynthesis.cancel();}
+function toggleV(){voiceOn=!voiceOn;vt.textContent=voiceOn?'🔊 Voice: ON':'🔇 Voice: OFF';vt.classList.toggle('on',voiceOn);if(!voiceOn)stopVoice();}
+function toggleHF(){handsFree=!handsFree;hfBtn.textContent=handsFree?'🔄 Hands-Free: ON':'🔄 Hands-Free: OFF';hfBtn.classList.toggle('on',handsFree);if(handsFree&&!listening)toggleMic();}
+function add(txt,u){const d=document.createElement('div');d.className='m '+(u?'u':'a');d.textContent=txt;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+
+async function speak(text){
+  if(!voiceOn||!text)return;
+  stopVoice();badge.textContent='🔊 Speaking...';
+  try{
+    const r=await fetch('/api/voice/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,800),voice_id:vlang.value})});
+    if(r.ok){
+      const url=URL.createObjectURL(await r.blob());
+      audio=new Audio(url);
+      audio.onended=()=>{URL.revokeObjectURL(url);audio=null;badge.textContent='🎙️ Voice Ready';if(handsFree&&!listening)toggleMic();};
+      await audio.play();return;
+    }
+  }catch{}
+  badge.textContent='🎙️ Voice Ready';
+}
+
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return alert('Use Chrome or Edge for microphone input.');
+  if(listening&&rec){rec.stop();return;}
+  stopVoice();rec=new SR();rec.lang=vlang.value.startsWith('f')?'fr-FR':'en-US';rec.interimResults=true;
+  rec.onstart=()=>{listening=true;micBtn.classList.add('rec');micBtn.textContent='⏹️';badge.textContent='🎙️ Listening...';};
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;inp.value=t.trim();};
+  rec.onerror=rec.onend=()=>{listening=false;micBtn.classList.remove('rec');micBtn.textContent='🎙️';badge.textContent='🎙️ Voice Ready';if(inp.value.trim())send();};
+  rec.start();
+}
+
+async function send(){
+  const q=inp.value.trim();if(!q)return;
+  stopVoice();add(q,true);inp.value='';snd.disabled=true;
+  const ai=add('...',false),m=modeSel.value;
+  let full='',started=false;
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      message:q,history:chatHistory.slice(-6),agent:m==='agent',instant:m==='fast',
+      model:m==='deep'?'qwen3.5:9b':(m==='agent'?'qwen2.5:1.5b':'qwen2.5:0.5b')
+    })});
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){
+      const{value,done}=await rd.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const parts=buf.split('\n\n');buf=parts.pop()||'';
+      for(const p of parts){
+        if(!p.startsWith('data: '))continue;
+        const ev=JSON.parse(p.slice(6));
+        if(ev.type==='tool'&&!started)ai.textContent='🔧 Running '+ev.tool_name+'...';
+        else if(ev.type==='token'){if(!started){ai.textContent='';started=true;}full+=ev.text;ai.textContent=full;msgs.scrollTop=msgs.scrollHeight;}
+        else if(ev.type==='done'){
+          const meta=[];
+          meta.push('⚡ '+ev.mode+(ev.ttft_ms!=null?' • TTFT '+ev.ttft_ms+'ms':'')+(ev.cache_hit?' • CACHE':''));
+          if(ev.tool_calls&&ev.tool_calls.length)meta.push('🔧 '+ev.tool_calls.map(t=>t.tool_name+(t.ok?' ✓':' ✗')+' ('+t.latency_ms+'ms)').join(' → '));
+          if(ev.citations&&ev.citations.length)meta.push('Sources: '+ev.citations.map(c=>c.title).join(' • '));
+          const md=document.createElement('div');md.className='meta';md.textContent=meta.join('\n');ai.appendChild(md);
+          badge.textContent='⚡ TTFT '+(ev.ttft_ms||0)+'ms';
+        }
+      }
+    }
+    if(full){chatHistory.push({role:'user',content:q},{role:'assistant',content:full});speak(full);}
+  }catch{ai.textContent='Connection error.';}finally{snd.disabled=false;inp.focus();}
+}
+
+async function upload(el){
+  if(!el.files.length)return;
+  const fd=new FormData();fd.append('file',el.files[0]);
+  const s=add('📎 Indexing '+el.files[0].name+'...',false);
+  const d=await(await fetch('/api/upload',{method:'POST',body:fd})).json();
+  s.textContent=d.ok?'✅ Indexed '+d.filename+' ('+d.chunks+' chunks, '+d.status+')':'❌ '+(d.error||'Failed');
+  el.value='';
+}
+</script>
+</body>
+</html>

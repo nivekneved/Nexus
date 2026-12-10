@@ -1,0 +1,75 @@
+{
+  "owner": "Karuna Deven Pawaray",
+  "timezone": "Indian/Mauritius",
+  "limits": {
+    "max_active_clients": 3,
+    "max_weekly_oversight_hours": 15.0,
+    "executive_window_hours_per_day": 3.0
+  },
+  "sacred_blocks": [
+    {
+      "name": "Morning Meditation & Personal Renewal",
+      "start": "05:30",
+      "end": "08:00",
+      "protected": true
+    },
+    {
+      "name": "Executive Batching Window (Calls, Reviews, Deal Room)",
+      "start": "09:30",
+      "end": "12:30",
+      "protected": false,
+      "purpose": "client_comms_and_advisory"
+    },
+    {
+      "name": "Afternoon Meditation & Recharge",
+      "start": "14:00",
+      "end": "15:30",
+      "protected": true
+    },
+    {
+      "name": "Family Time (Anoucha & Child)",
+      "start": "17:00",
+      "end": "21:30",
+      "protected": true
+    }
+  ],
+  "owned_ip_assets": [
+    {
+      "id": "travellounge",
+      "name": "TravelTech Ecosystem (travellounge.mu + iOS/Android + whatsapp-flight-addon)",
+      "stack": ["React", "React Native", "GOL IBE / Travelport Galileo", "WhatsApp Business API", "Render", "Supabase"],
+      "monetization_stage": "ready_for_white_label_licensing"
+    },
+    {
+      "id": "med360",
+      "name": "Medical 360 (med360.mu)",
+      "stack": ["React", "Encrypted Local Persistence", "Supabase", "Vercel"],
+      "monetization_stage": "ready_for_clinic_licensing"
+    },
+    {
+      "id": "ennrevennsourir",
+      "name": "Enn Revenn Sourir (ennrevennsourir.vercel.app)",
+      "stack": ["React", "Supabase", "Vercel"],
+      "monetization_stage": "reference_portal_blueprint"
+    },
+    {
+      "id": "sostourist",
+      "name": "SOS Tourist (iOS App Store Connect)",
+      "stack": ["React Native / Expo EAS", "App Store Connect"],
+      "monetization_stage": "cloud_ios_asset"
+    }
+  ],
+  "active_engagements": [
+    {
+      "id": "eng_01",
+      "client": "Travel Lounge (IP Maintenance & Licensing Prep)",
+      "role": "IP Owner / Architect",
+      "weekly_hours": 4.0,
+      "mrr_mur": 45000,
+      "mrr_usd": 980,
+      "status": "active",
+      "no_manual_coding": true
+    }
+  ],
+  "weekly_log": []
+}

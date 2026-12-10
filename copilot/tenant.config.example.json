@@ -1,0 +1,45 @@
+{
+  "$schema": "https://aideven.local/schemas/tenant.config.v1.json",
+  "tenant_id": "template_dmc_mu",
+  "vertical": "travel_dmc",
+  "supported_verticals": ["travel_dmc", "medical_clinic", "sme_portal"],
+  "brand": {
+    "legal_name": "YOUR_COMPANY_NAME_LTD",
+    "display_name": "Your Brand",
+    "domain": "portal.yourbrand.mu",
+    "support_email": "support@yourbrand.mu",
+    "whatsapp_number_e164": "+23050000000",
+    "logo_url": "/assets/logo.svg",
+    "primary_color": "#0F4C81",
+    "accent_color": "#10B981",
+    "default_locale": "en",
+    "supported_locales": ["en", "fr"]
+  },
+  "billing": {
+    "currency": "MUR",
+    "supported_currencies": ["MUR", "USD", "EUR"],
+    "vat_registered": true,
+    "vat_rate_pct": 15.0,
+    "brn": "C00000000"
+  },
+  "integrations": {
+    "supabase_url_env": "SUPABASE_URL",
+    "supabase_anon_key_env": "SUPABASE_KEY",
+    "whatsapp_provider": "meta_cloud_api",
+    "whatsapp_verify_token_env": "WHATSAPP_VERIFY_TOKEN",
+    "whatsapp_app_secret_env": "WHATSAPP_APP_SECRET",
+    "booking_engine_type": "gol_ibe_galileo",
+    "booking_iframe_url_env": "BOOKING_IFRAME_URL"
+  },
+  "compliance": {
+    "jurisdiction": "Mauritius",
+    "data_protection_act_2017": true,
+    "gdpr_ready": true,
+    "local_encrypted_cache": true
+  },
+  "licensing": {
+    "tier": "saas_white_label",
+    "allowed_seats": 10,
+    "cloud_ios_eas_project_id": ""
+  }
+}

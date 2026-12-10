@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aiDeven — Sovereign Executive Command Center</title>
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#f3f4f6; --muted:#9ca3af; --accent:#38bdf8; --ok:#10b981; --warn:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:24px; max-width:1200px; margin-inline:auto; }
+    header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:24px; }
+    h1 { margin:0; font-size:1.4rem; letter-spacing:-0.02em; }
+    .pill { font-size:0.8rem; padding:4px 10px; border-radius:999px; background:#064e3b; color:#6ee7b7; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    .card h2 { margin:0 0 10px; font-size:1rem; color:var(--accent); }
+    button { background:#0284c7; color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; font-weight:600; margin:4px 4px 4px 0; }
+    button:hover { background:#0369a1; }
+    textarea, select, input { width:100%; background:#030712; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px; margin:6px 0; font-family:inherit; }
+    pre { background:#030712; border:1px solid var(--border); border-radius:8px; padding:12px; overflow:auto; max-height:360px; font-size:0.82rem; white-space:pre-wrap; }
+    a { color:var(--accent); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>aiDeven — Personal AI Executive Co-Pilot & Sovereign Platform</h1>
+      <div style="color:var(--muted);font-size:0.85rem;">Karuna Deven Pawaray · Mauritius (EN/FR) · Zero Mocks · Local-First</div>
+    </div>
+    <div id="statusPill" class="pill">Checking system...</div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Instant Skill Tests (Deterministic, Zero Cost)</h2>
+      <button onclick="runTool('bandwidth_guardian','check_commitments',{})">Check 3-Client / 15h Cap</button>
+      <button onclick="runTool('bandwidth_guardian','check_time_block',{})">Check Time Block Now</button>
+      <button onclick="runTool('advisory_engine','filter_request',{request:'Fix CSS padding on login page'})">Test Anti-Coding Gate</button>
+      <button onclick="runTool('rapid_cashflow_hunter','package_48h_it_audit',{client_name:'Mauritius SME'})">48h IT Audit Offer</button>
+      <button onclick="runTool('local_quant_lab','calculate_position_size',{account_equity_usd:25000,entry_price:100,stop_loss_price:95,risk_pct:1.5})">Quant Risk Calc (1.5%)</button>
+      <button onclick="runTool('ip_packager','generate_deal_room',{asset_name:'TravelTech Suite'})">EN/FR Deal Room</button>
+      <button onclick="runTool('micro_saas_factory','specify_mvp',{pain_point:'Automated PDF invoice to CSV for Mauritius SMEs'})">1-Day Micro-SaaS Spec</button>
+      <button onclick="runTool('digital_ip_monetizer','build_clarity_session_funnel',{})">90-Min Clarity Funnel</button>
+    </div>
+
+    <div class="card">
+      <h2>2. Executive Co-Pilot Chat (Gemini Pro / Local Ollama)</h2>
+      <select id="provider">
+        <option value="auto">Auto (Gemini Pro -> Ollama Failover)</option>
+        <option value="gemini">Gemini Pro (google-genai)</option>
+        <option value="ollama">Local Ollama (100% Offline)</option>
+      </select>
+      <textarea id="prompt" rows="3" placeholder="Ask your Chief of Staff (e.g., Draft an EN/FR warm outreach for a DMC director)..."></textarea>
+      <button onclick="sendChat()">Run Co-Pilot</button>
+      <div style="margin-top:8px;font-size:0.85rem;color:var(--muted);">
+        Local Voice & 36,524 Mauritius Companies UI: <a href="/local-ai/" target="_blank">Open Mau-AI &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>Live Output</h2>
+    <pre id="out">Click any skill button above to verify real local execution.</pre>
+  </div>
+
+  <script>
+    async function loadHealth() {
+      const r = await fetch('/api/health');
+      const d = await r.json();
+      document.getElementById('statusPill').textContent =
+        `Online · ${d.skills_count} Skills · ${d.working_agents_count} Agents · Mau-AI: ${d.local_ai_mounted ? 'Mounted' : 'Standalone'}`;
+    }
+    async function runTool(skill, tool, args) {
+      document.getElementById('out').textContent = `Running ${skill}.${tool}...`;
+      const r = await fetch(`/api/copilot/run/${skill}/${tool}`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({args})
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function sendChat() {
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!prompt) return;
+      document.getElementById('out').textContent = 'Thinking...';
+      const r = await fetch('/api/copilot/chat', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({prompt, provider: document.getElementById('provider').value})
+      });
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    loadHealth();
+  </script>
+</body>
+</html>
