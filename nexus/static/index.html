@@ -537,12 +537,12 @@
             <button class="btn-primary" onclick="searchProspects()">Find</button>
           </div>
           <div class="chip-row">
-            <button class="chip" onclick="quickSector('')">Top Active</button>
+            <button class="chip" style="border-color:var(--emerald);color:var(--emerald);" onclick="loadWarmLeads()">Warm Leads (Emails)</button>
+            <button class="chip" onclick="quickSector('')">Top Directory</button>
             <button class="chip" onclick="quickSector('Ebene')">Ebene</button>
             <button class="chip" onclick="quickSector('Port Louis')">Port Louis</button>
             <button class="chip" onclick="quickSector('Medical')">Medical</button>
             <button class="chip" onclick="quickSector('Logistics')">Logistics</button>
-            <button class="chip" onclick="quickSector('Group')">Groups</button>
           </div>
           <div class="prospect-list" id="prospectList"></div>
         </div>
@@ -563,6 +563,8 @@
           <div class="field-grid">
             <input class="field-input" id="dealCompany" placeholder="Company Name (click any prospect on left)" value="Mauritius DMC" />
             <input class="field-input" id="dealContact" placeholder="Decision Maker Name" value="Director" />
+            <input class="field-input" id="dealEmail" placeholder="Recipient Email (click Lock On Target or type)" />
+            <input class="field-input" id="dealSubject" placeholder="Email Subject" value="48-Hour Executive IT Architecture & Vendor Risk Audit" />
             <select class="field-select" id="dealIndustry">
               <option value="travel_agency">Travel Agency / DMC</option>
               <option value="medical_clinic">Medical Clinic</option>
@@ -576,9 +578,14 @@
             </select>
           </div>
 
+          <div id="targetIntelBox" style="display:none;margin-bottom:12px;padding:11px 13px;border-radius:10px;border:1px solid var(--accent);background:var(--accent-soft);font-size:0.82rem;line-height:1.5;"></div>
+
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button class="btn-primary" onclick="generateDealDraft()">Generate EN / FR Offer</button>
-            <button class="btn-ghost" onclick="sendDraftToWhatsApp()">Send to My WhatsApp</button>
+            <button class="btn-primary" onclick="lockOnCurrentTarget()">🎯 Lock On Target</button>
+            <button class="btn-ghost" onclick="generateDealDraft()">Generate EN / FR Offer</button>
+            <button class="btn-primary" style="background:var(--emerald);color:#fff;" onclick="sendEmailToProspect('en')">✉️ Send Email (EN)</button>
+            <button class="btn-primary" style="background:var(--emerald);color:#fff;" onclick="sendEmailToProspect('fr')">✉️ Send Email (FR)</button>
+            <button class="btn-ghost" onclick="sendDraftToWhatsApp()">WhatsApp Me</button>
             <span id="dealStatus" style="font-size:0.8rem;color:var(--muted);"></span>
           </div>
 
@@ -1435,6 +1442,7 @@ Manual admin invoice fix | 1</textarea>
 
     // ---- STAGE 2: DEAL & CASHFLOW DESK LOGIC ----
     let prospectsLoaded = false;
+    let prospectMode = 'warm';
     let activeDealTab = 'outreach';
     let dealDraftEn = '';
     let dealDraftFr = '';
@@ -1448,7 +1456,13 @@ Manual admin invoice fix | 1</textarea>
       generateDealDraft();
     }
 
+    function loadWarmLeads() {
+      prospectMode = 'warm';
+      searchProspects();
+    }
+
     function quickSector(q) {
+      prospectMode = 'directory';
       document.getElementById('prospectSearch').value = q;
       searchProspects();
     }
@@ -1456,10 +1470,10 @@ Manual admin invoice fix | 1</textarea>
     async function searchProspects() {
       prospectsLoaded = true;
       const q = document.getElementById('prospectSearch').value.trim();
-      const r = await fetch(`/api/deals/prospects?q=${encodeURIComponent(q)}&limit=18`);
+      const r = await fetch(`/api/deals/prospects?q=${encodeURIComponent(q)}&limit=18&mode=${prospectMode}`);
       const d = await r.json();
       const rows = Array.isArray(d.prospects) ? d.prospects : [];
-      document.getElementById('prospectCount').textContent = r.ok ? `${rows.length} shown` : 'Restart start.bat';
+      document.getElementById('prospectCount').textContent = r.ok ? `${rows.length} ${prospectMode === 'warm' ? 'warm' : 'shown'}` : 'Restart start.bat';
       const list = document.getElementById('prospectList');
       list.innerHTML = '';
       if (!r.ok) {
@@ -1469,11 +1483,16 @@ Manual admin invoice fix | 1</textarea>
       for (const p of rows) {
         const row = document.createElement('div');
         row.className = 'prospect-row';
-        row.innerHTML = `<div class="prospect-name">${p.legal_name}</div><div class="prospect-meta">${p.district || 'Mauritius'} · BRN ${p.brn || '—'}${p.is_vat_active ? ' · VAT Active' : ''}</div>`;
+        const sub = p.contact_email
+          ? `✉ ${p.contact_email} · ${p.contact_name || 'Director'} · ${p.sector || 'SME'}`
+          : `${p.district || 'Mauritius'}${p.phones ? ' · ☎ ' + p.phones.split(',')[0] : ''}${p.domains ? ' · 🌐 ' + p.domains.split(',')[0] : ''}`;
+        row.innerHTML = `<div class="prospect-name">${p.legal_name}</div><div class="prospect-meta">${sub}</div>`;
         row.onclick = () => {
           document.querySelectorAll('.prospect-row').forEach(x => x.classList.remove('selected'));
           row.classList.add('selected');
           document.getElementById('dealCompany').value = p.legal_name;
+          if (p.contact_name) document.getElementById('dealContact').value = p.contact_name;
+          document.getElementById('dealEmail').value = p.contact_email || '';
           const low = (p.legal_name || '').toLowerCase();
           if (low.includes('clinic') || low.includes('med')) {
             document.getElementById('dealIndustry').value = 'medical_clinic';
@@ -1486,8 +1505,63 @@ Manual admin invoice fix | 1</textarea>
             document.getElementById('dealAsset').value = 'whatsapp_addon';
           }
           generateDealDraft();
+          lockOnCurrentTarget(p.domains ? p.domains.split(',')[0].trim() : (p.website || ''));
         };
         list.appendChild(row);
+      }
+    }
+
+    async function lockOnCurrentTarget(domainHint) {
+      const company = document.getElementById('dealCompany').value.trim();
+      if (!company) return;
+      const box = document.getElementById('targetIntelBox');
+      box.style.display = 'block';
+      box.textContent = `🎯 Locking on to ${company} (checking local DB, website & DNS MX)...`;
+      const r = await fetch('/api/copilot/run/target_intelligence/lock_on_target', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args: { company_name: company, domain: domainHint || '' } })
+      });
+      const res = (await r.json()).result || {};
+      if (res.primary_email && !document.getElementById('dealEmail').value.trim()) {
+        document.getElementById('dealEmail').value = res.primary_email;
+      }
+      if (res.contact_name && res.contact_name !== 'Director') {
+        document.getElementById('dealContact').value = res.contact_name;
+      }
+      box.innerHTML =
+        `<strong>🎯 TARGET LOCKED: ${res.company}</strong> (${res.district})<br>` +
+        `✉ <strong>Email:</strong> ${res.primary_email || 'Not found yet — type manually'} (${res.mx_note || ''}) · ` +
+        `☎ <strong>Phone:</strong> ${(res.phones || []).join(', ') || '—'} · ` +
+        `<strong>Prior contacts:</strong> ${res.prior_contacts_found || 0}<br>` +
+        `<strong>Sales Angle:</strong> ${res.recommended_sales_angle || ''}`;
+    }
+
+    async function sendEmailToProspect(lang) {
+      const to_email = document.getElementById('dealEmail').value.trim();
+      const subject = document.getElementById('dealSubject').value.trim() || '48-Hour Executive IT Architecture & Vendor Risk Audit';
+      const company = document.getElementById('dealCompany').value.trim();
+      const body = lang === 'fr' ? dealDraftFr : dealDraftEn;
+      if (!to_email || !to_email.includes('@')) {
+        document.getElementById('dealStatus').textContent = 'Enter a recipient email or click 🎯 Lock On Target first.';
+        return;
+      }
+      if (!body) {
+        document.getElementById('dealStatus').textContent = 'Generate an offer draft first.';
+        return;
+      }
+      document.getElementById('dealStatus').textContent = `Sending ${lang.toUpperCase()} email to ${to_email}...`;
+      const r = await fetch('/api/deals/send-email', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to_email, subject, body, company })
+      });
+      const d = await r.json();
+      if (d.queued_for_approval) {
+        document.getElementById('dealStatus').textContent = 'Paused in Approvals Waiting (Stage 1) — approve there or toggle ⚡ Creator Override for instant send.';
+        loadMorningBrief();
+      } else if (d.ok) {
+        document.getElementById('dealStatus').textContent = `✓ Sent to ${d.sent_to}!`;
+      } else {
+        document.getElementById('dealStatus').textContent = d.error || 'Email send failed.';
       }
     }
 

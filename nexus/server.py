@@ -322,8 +322,11 @@ def morning_brief() -> dict[str, Any]:
 
 
 @app.get("/api/deals/prospects")
-def search_mauritius_prospects(q: str = "", limit: int = 15) -> dict[str, Any]:
-    """Query the live 36,524 Mauritius company directory for Stage 2 Deal Desk."""
+def search_mauritius_prospects(q: str = "", limit: int = 18, mode: str = "directory") -> dict[str, Any]:
+    """Query either the 316 warm leads (with emails on file) or the 36,524 Mauritius company directory."""
+    if mode == "warm":
+        return run_tool("target_intelligence", "list_warm_leads", query=q, limit=limit)["result"]
+
     import sqlite3
     from contextlib import closing
 
@@ -336,16 +339,16 @@ def search_mauritius_prospects(q: str = "", limit: int = 15) -> dict[str, Any]:
         conn.row_factory = sqlite3.Row
         if term:
             rows = conn.execute(
-                "SELECT legal_name, brn, vat_no, is_vat_active, district, conglomerate FROM entities "
+                "SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains FROM entities "
                 "WHERE legal_name LIKE ? OR upper(brn)=upper(?) OR district LIKE ? "
-                "ORDER BY is_vat_active DESC, legal_name ASC LIMIT ?;",
+                "ORDER BY (CASE WHEN phones IS NOT NULL AND length(phones)>2 THEN 0 ELSE 1 END), legal_name ASC LIMIT ?;",
                 (f"%{term}%", term, f"%{term}%", lim),
             ).fetchall()
         else:
             rows = conn.execute(
-                "SELECT legal_name, brn, vat_no, is_vat_active, district, conglomerate FROM entities "
+                "SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains FROM entities "
                 "WHERE legal_name GLOB '*[A-Za-z]*' AND length(legal_name) > 5 "
-                "ORDER BY id ASC LIMIT ?;",
+                "ORDER BY (CASE WHEN phones IS NOT NULL AND length(phones)>2 THEN 0 ELSE 1 END), id ASC LIMIT ?;",
                 (lim,),
             ).fetchall()
     return {"ok": True, "count": len(rows), "prospects": [dict(r) for r in rows]}
@@ -373,6 +376,46 @@ def notify_founder_whatsapp(req: WhatsAppNotifyReq) -> dict[str, Any]:
     url = f"https://api.callmebot.com/whatsapp.php?phone={urllib.parse.quote(phone)}&text={urllib.parse.quote(req.message[:900])}&apikey={urllib.parse.quote(apikey)}"
     r = httpx.get(url, timeout=12.0)
     return {"ok": r.status_code == 200, "status_code": r.status_code, "sent_to": phone[-4:]}
+
+
+class SendEmailReq(BaseModel):
+    to_email: str = Field(min_length=5)
+    subject: str = Field(min_length=2)
+    body: str = Field(min_length=5)
+    company: str = ""
+
+
+@app.post("/api/deals/send-email")
+def send_prospect_email(req: SendEmailReq) -> dict[str, Any]:
+    """Send a real SMTP email to a prospect using credentials in .env (obeys Guardrails / Creator Override)."""
+    import smtplib
+    from email.message import EmailMessage
+
+    verdict = tool_guard.evaluate("send_external_email", {"to": req.to_email, "subject": req.subject, "company": req.company})
+    if verdict["status"] != "allow":
+        return {"ok": False, "queued_for_approval": True, "verdict": verdict}
+
+    user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
+    pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
+    smtp_host = (os.getenv("SMTP_SERVER") or "smtp.gmail.com").strip()
+    if not user or not pwd:
+        return {"ok": False, "error": "SMTP credentials (EMAIL_USER / EMAIL_PASSWORD) not configured in .env"}
+
+    msg = EmailMessage()
+    msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
+    msg["To"] = req.to_email.strip()
+    msg["Subject"] = req.subject.strip()
+    msg.set_content(req.body.strip())
+
+    try:
+        with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:
+            srv.login(user, pwd)
+            srv.send_message(msg)
+        tool_guard._log({"ts": time.time(), "tool": "deals.send_email", "status": "sent", "to": req.to_email, "company": req.company})
+        return {"ok": True, "sent_to": req.to_email, "from": user, "subject": req.subject}
+    except Exception as exc:
+        log_error("deals.send_email", str(exc), {"to": req.to_email})
+        return {"ok": False, "error": f"SMTP send failed: {exc}"}
 
 
 class SynergyChainReq(BaseModel):

@@ -35,7 +35,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertIn("NO LOCAL MAC", prompt)
         skills = discover_skills()
         self.assertEqual(sorted(skills.keys()), sorted(SKILL_NAMES))
-        self.assertEqual(len(skills), 10)
+        self.assertEqual(len(skills), 11)
 
     def test_02_skill_ip_packager(self) -> None:
         arch = run_tool("ip_packager", "scan_repo_architecture", repo_path=str(ROOT / "local_ai"))["result"]
@@ -155,7 +155,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         h = client.get("/api/health")
         self.assertEqual(h.status_code, 200)
         body = h.json()
-        self.assertEqual(body["skills_count"], 10)
+        self.assertEqual(body["skills_count"], 11)
         self.assertEqual(body["working_agents_count"], 16)
 
         r = client.post("/api/copilot/run/bandwidth_guardian/check_commitments", json={"args": {}})
@@ -209,6 +209,28 @@ class TestAiDevenEndToEnd(unittest.TestCase):
             self.assertTrue(zp["ok"])
             self.assertGreater(zp["files_bundled"], 15)
             self.assertGreater(Path(zip_out).stat().st_size, 2000)
+
+    def test_15_target_intelligence_and_send_email_guardrail(self) -> None:
+        from fastapi.testclient import TestClient
+        from nexus.server import app
+
+        warm = run_tool("target_intelligence", "list_warm_leads", limit=5)["result"]
+        self.assertGreater(warm["count"], 0)
+        self.assertIn("@", warm["prospects"][0]["contact_email"])
+
+        lock = run_tool("target_intelligence", "lock_on_target", company_name="Taylor Smith Group")["result"]
+        self.assertTrue(lock["ok"])
+        self.assertGreater(len(lock["phones"]), 0)
+
+        client = TestClient(app)
+        w = client.get("/api/deals/prospects?mode=warm&limit=5")
+        self.assertEqual(w.status_code, 200)
+        self.assertGreater(w.json()["count"], 0)
+
+        # With default guardrails ON, send-email queues for approval instead of sending unsolicited
+        se = client.post("/api/deals/send-email", json={"to_email": "test@example.com", "subject": "48h Audit", "body": "Hello from aiDeven"})
+        self.assertEqual(se.status_code, 200)
+        self.assertTrue(se.json().get("queued_for_approval"))
 
 
 if __name__ == "__main__":

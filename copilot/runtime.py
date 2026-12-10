@@ -40,6 +40,7 @@ SKILL_NAMES = [
     "digital_ip_monetizer",
     "content_studio",
     "content_monetizer",
+    "target_intelligence",
 ]
 
 
