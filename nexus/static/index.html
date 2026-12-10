@@ -1,93 +1,1393 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>aiDeven — Sovereign Executive Command Center</title>
+  <title>aiDeven — Executive Co-Pilot</title>
   <style>
-    :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#f3f4f6; --muted:#9ca3af; --accent:#38bdf8; --ok:#10b981; --warn:#f59e0b; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:24px; max-width:1200px; margin-inline:auto; }
-    header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:24px; }
-    h1 { margin:0; font-size:1.4rem; letter-spacing:-0.02em; }
-    .pill { font-size:0.8rem; padding:4px 10px; border-radius:999px; background:#064e3b; color:#6ee7b7; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h2 { margin:0 0 10px; font-size:1rem; color:var(--accent); }
-    button { background:#0284c7; color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; font-weight:600; margin:4px 4px 4px 0; }
-    button:hover { background:#0369a1; }
-    textarea, select, input { width:100%; background:#030712; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px; margin:6px 0; font-family:inherit; }
-    pre { background:#030712; border:1px solid var(--border); border-radius:8px; padding:12px; overflow:auto; max-height:360px; font-size:0.82rem; white-space:pre-wrap; }
-    a { color:var(--accent); text-decoration:none; }
+    :root {
+      --bg: #080b12;
+      --bg-elev: rgba(18, 24, 38, 0.72);
+      --bg-card: rgba(20, 27, 43, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f7fb;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --accent: #d4af37;       /* warm executive gold */
+      --accent-soft: rgba(212, 175, 55, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, system-ui, sans-serif;
+    }
+
+    html[data-theme="paper"] {
+      --bg: #f6f4ef;
+      --bg-elev: rgba(255, 255, 255, 0.85);
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --accent: #9a6b16;
+      --accent-soft: rgba(154, 107, 22, 0.10);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.10);
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background:
+        radial-gradient(900px 500px at 12% -10%, rgba(212, 175, 55, 0.09), transparent 60%),
+        radial-gradient(800px 500px at 90% 0%, rgba(16, 185, 129, 0.07), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 120px;
+      -webkit-font-smoothing: antialiased;
+      transition: background 240ms ease, color 240ms ease;
+    }
+
+    /* Top Sequential Navigation Shell */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; font-size: 1rem; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+
+    .stepper {
+      display: flex; gap: 6px; padding: 4px; border-radius: 999px;
+      background: rgba(128, 128, 128, 0.08); border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .step-btn {
+      display: flex; align-items: center; gap: 7px;
+      border: 0; background: transparent; color: var(--muted);
+      padding: 7px 14px; border-radius: 999px; cursor: pointer;
+      font-size: 0.84rem; font-weight: 500; white-space: nowrap;
+      transition: transform 100ms ease-out, background 180ms ease, color 180ms ease;
+    }
+    .step-btn:active { transform: scale(0.96); }
+    .step-btn.active { background: var(--bg-card); color: var(--text); box-shadow: 0 2px 10px rgba(0,0,0,0.18); border: 1px solid var(--border-strong); }
+    .step-num {
+      width: 18px; height: 18px; border-radius: 50%; font-size: 0.7rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(128,128,128,0.16); color: var(--muted);
+    }
+    .step-btn.active .step-num { background: var(--accent); color: #0b0e14; }
+    .step-tag { font-size: 0.65rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Stage 2 Deal Desk Controls */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+    .chip {
+      border: 1px solid var(--border); background: rgba(128,128,128,0.08); color: var(--muted);
+      padding: 5px 11px; border-radius: 999px; cursor: pointer; font-size: 0.76rem; font-weight: 500;
+      transition: transform 90ms ease-out, border-color 150ms ease, color 150ms ease;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .chip:active { transform: scale(0.95); }
+    .prospect-list { display: grid; gap: 8px; max-height: 440px; overflow: auto; }
+    .prospect-row {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(128,128,128,0.04); cursor: pointer;
+      transition: transform 100ms ease-out, border-color 150ms ease, background 150ms ease;
+    }
+    .prospect-row:hover, .prospect-row.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .prospect-row:active { transform: scale(0.98); }
+    .prospect-name { font-weight: 600; font-size: 0.88rem; }
+    .prospect-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .field-input, .field-select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: rgba(128,128,128,0.06);
+      color: var(--text); font-family: var(--font); font-size: 0.88rem; outline: none;
+    }
+    .field-input:focus, .field-select:focus { border-color: var(--accent); }
+    .tab-row { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      padding: 8px 13px; border-radius: 10px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      transition: transform 90ms ease-out, background 150ms ease, color 150ms ease;
+    }
+    .tab-btn.active { background: var(--accent); color: #0b0e14; border-color: var(--accent); }
+    .tab-btn:active { transform: scale(0.96); }
+    .bilingual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    @media (max-width: 820px) { .bilingual-grid, .field-grid { grid-template-columns: 1fr; } }
+    .draft-pane {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      background: rgba(128,128,128,0.04); font-size: 0.86rem; line-height: 1.55;
+      white-space: pre-wrap; min-height: 170px; max-height: 300px; overflow: auto;
+    }
+    .pane-lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+      padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: 0.8rem; font-weight: 500;
+      transition: transform 100ms ease-out, border-color 150ms ease;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); }
+    .icon-btn:active { transform: scale(0.96); }
+    .panic-btn {
+      border: 1px solid rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.12); color: #fda4af;
+      padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+      transition: transform 100ms ease-out, background 150ms ease, color 150ms ease;
+    }
+    .panic-btn:active { transform: scale(0.96); }
+    .panic-btn.active { background: var(--rose); color: #fff; border-color: var(--rose); box-shadow: 0 0 18px rgba(244, 63, 94, 0.5); }
+    .override-banner {
+      display: none; background: rgba(244, 63, 94, 0.16); border-bottom: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fecdd3; font-size: 0.84rem; font-weight: 600; padding: 9px 24px;
+      text-align: center;
+    }
+    .override-banner.open { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .kill-btn {
+      border: 1px solid #dc2626; background: #dc2626; color: #fff;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.03em; box-shadow: 0 0 16px rgba(220, 38, 38, 0.45);
+      transition: transform 80ms ease-out, background 120ms ease;
+    }
+    .kill-btn:hover { background: #b91c1c; }
+    .kill-btn:active { transform: scale(0.94); }
+    .killed-overlay {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(8, 11, 18, 0.96); backdrop-filter: blur(18px);
+      align-items: center; justify-content: center; text-align: center; padding: 24px;
+    }
+    .killed-overlay.open { display: flex; }
+
+    /* Main Container */
+    main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 40px; }
+
+    /* Hero Greeting + Sacred Time Shield */
+    .hero {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+      margin-bottom: 28px; flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--accent); font-weight: 600; margin-bottom: 6px;
+    }
+    .hero h1 {
+      margin: 0; font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 600; letter-spacing: -0.03em; line-height: 1.15;
+    }
+    .hero-sub { margin: 8px 0 0; color: var(--muted); font-size: 0.96rem; max-width: 600px; line-height: 1.5; }
+
+    .shield-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 18px; border-radius: 16px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      box-shadow: var(--shadow);
+    }
+    .shield-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .shield-protected .shield-dot { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
+    .shield-exec .shield-dot { background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+    .shield-flex .shield-dot { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .shield-title { font-size: 0.88rem; font-weight: 600; }
+    .shield-desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* Calm 12-Col Bento Grid */
+    .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px;
+      backdrop-filter: blur(16px); box-shadow: var(--shadow);
+      transition: border-color 180ms ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+    .badge {
+      font-size: 0.74rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: var(--emerald-soft); color: var(--emerald);
+    }
+    .badge.warn { background: var(--amber-soft); color: var(--amber); }
+
+    .span-5 { grid-column: span 5; }
+    .span-7 { grid-column: span 7; }
+    .span-4 { grid-column: span 4; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+    @media (max-width: 900px) { .span-5, .span-7, .span-4, .span-8 { grid-column: span 12; } }
+
+    /* Capacity Ring */
+    .cap-wrap { display: flex; align-items: center; gap: 22px; }
+    .ring-box { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
+    .ring-box svg { transform: rotate(-90deg); width: 112px; height: 112px; }
+    .ring-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+    }
+    .ring-big { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.03em; }
+    .ring-lbl { font-size: 0.7rem; color: var(--muted); }
+    .cap-stats { flex: 1; display: grid; gap: 10px; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 0.88rem; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .stat-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .stat-k { color: var(--muted); }
+    .stat-v { font-weight: 600; }
+
+    /* Top 3 High-Leverage Moves */
+    .move-list { display: grid; gap: 12px; }
+    .move-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 15px 16px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: rgba(128, 128, 128, 0.04);
+      transition: transform 120ms ease-out, border-color 150ms ease, background 150ms ease;
+    }
+    .move-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .move-title { font-weight: 600; font-size: 0.94rem; margin-bottom: 3px; }
+    .move-sub { font-size: 0.82rem; color: var(--muted); }
+    .btn-primary {
+      border: 0; border-radius: 10px; padding: 9px 15px; cursor: pointer;
+      background: var(--accent); color: #0b0e14; font-weight: 600; font-size: 0.82rem;
+      white-space: nowrap; transition: transform 100ms ease-out, opacity 150ms ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-ghost {
+      border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 13px; cursor: pointer;
+      background: transparent; color: var(--text); font-weight: 500; font-size: 0.82rem;
+      transition: transform 100ms ease-out, background 150ms ease;
+    }
+    .btn-ghost:active { transform: scale(0.96); }
+
+    /* Daily Rhythm Timeline */
+    .rhythm-list { display: grid; gap: 10px; }
+    .rhythm-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .rhythm-row.protected { background: var(--amber-soft); border-color: rgba(245,158,11,0.22); }
+    .rhythm-row.exec { background: var(--emerald-soft); border-color: rgba(16,185,129,0.24); }
+    .rhythm-time { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); font-size: 0.8rem; }
+
+    /* Quiet System Pulse */
+    .pulse-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .pulse-tile {
+      padding: 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(128,128,128,0.04);
+    }
+    .pulse-val { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .pulse-lbl { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    /* Executive Dossier Output Drawer */
+    .dossier {
+      margin-top: 18px; display: none;
+      background: var(--bg-card); border: 1px solid var(--accent);
+      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+    }
+    .dossier.open { display: block; }
+    .dossier-body {
+      white-space: pre-wrap; font-family: var(--font); font-size: 0.92rem; line-height: 1.65;
+      color: var(--text); max-height: 420px; overflow: auto;
+    }
+
+    /* Placeholder for Upcoming Sequential Stages */
+    .stage-preview {
+      text-align: center; padding: 64px 24px;
+      background: var(--bg-card); border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+    .stage-preview h2 { margin: 0 0 10px; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .stage-preview p { color: var(--muted); max-width: 520px; margin: 0 auto 20px; line-height: 1.55; }
+
+    /* Persistent Bottom Chief-of-Staff Partner Bar */
+    .partner-dock {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      width: min(820px, calc(100% - 28px)); z-index: 40;
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      border-radius: 999px; padding: 8px 10px 8px 16px;
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .partner-input {
+      flex: 1; border: 0; background: transparent; color: var(--text);
+      font-size: 0.94rem; outline: none; font-family: var(--font);
+    }
+    .partner-input::placeholder { color: var(--subtle); }
+    .mic-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+      background: rgba(128,128,128,0.1); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
+      transition: transform 100ms ease-out, background 150ms ease;
+    }
+    .mic-btn.listening { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .mic-btn:active { transform: scale(0.94); }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>aiDeven — Personal AI Executive Co-Pilot & Sovereign Platform</h1>
-      <div style="color:var(--muted);font-size:0.85rem;">Karuna Deven Pawaray · Mauritius (EN/FR) · Zero Mocks · Local-First</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>aiDeven</span>
+      </div>
+
+      <nav class="stepper" aria-label="Sequential Executive Workflow">
+        <button class="step-btn active" onclick="showStage(1, this)">
+          <span class="step-num">1</span> Morning Brief
+        </button>
+        <button class="step-btn" onclick="showStage(2, this)">
+          <span class="step-num">2</span> Deal Desk
+        </button>
+        <button class="step-btn" onclick="showStage(3, this)">
+          <span class="step-num">3</span> Advisory
+        </button>
+        <button class="step-btn" onclick="showStage(4, this)">
+          <span class="step-num">4</span> IP Studio
+        </button>
+        <button class="step-btn" onclick="showStage(5, this)">
+          <span class="step-num">5</span> Quant &amp; Audit
+        </button>
+      </nav>
+
+      <div class="controls">
+        <button class="kill-btn" onclick="killAllNow()" title="Instant Red Kill Switch — terminates all aiDeven activity immediately without asking">⛔ KILL ALL</button>
+        <button class="panic-btn" id="panicBtn" onclick="toggleCreatorOverride()" title="Creator Override: pause workflow guardrails (HITL, time-blocks, capacity caps)">⚡ Creator Override</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">Morning Paper</button>
+        <button class="icon-btn" onclick="speakBrief()">Speak Brief</button>
+        <a class="icon-btn" href="/local-ai/" target="_blank" style="text-decoration:none;">Voice Studio</a>
+      </div>
     </div>
-    <div id="statusPill" class="pill">Checking system...</div>
+    <div class="override-banner" id="overrideBanner">
+      <span>⚡ CREATOR OVERRIDE ACTIVE — Workflow guardrails (approval pauses, time-block &amp; capacity warnings) are bypassed.</span>
+      <button class="icon-btn" onclick="toggleCreatorOverride(false)" style="padding:4px 10px;font-size:0.75rem;">Restore Guardrails</button>
+    </div>
   </header>
 
-  <div class="grid">
-    <div class="card">
-      <h2>1. Instant Skill Tests (Deterministic, Zero Cost)</h2>
-      <button onclick="runTool('bandwidth_guardian','check_commitments',{})">Check 3-Client / 15h Cap</button>
-      <button onclick="runTool('bandwidth_guardian','check_time_block',{})">Check Time Block Now</button>
-      <button onclick="runTool('advisory_engine','filter_request',{request:'Fix CSS padding on login page'})">Test Anti-Coding Gate</button>
-      <button onclick="runTool('rapid_cashflow_hunter','package_48h_it_audit',{client_name:'Mauritius SME'})">48h IT Audit Offer</button>
-      <button onclick="runTool('local_quant_lab','calculate_position_size',{account_equity_usd:25000,entry_price:100,stop_loss_price:95,risk_pct:1.5})">Quant Risk Calc (1.5%)</button>
-      <button onclick="runTool('ip_packager','generate_deal_room',{asset_name:'TravelTech Suite'})">EN/FR Deal Room</button>
-      <button onclick="runTool('micro_saas_factory','specify_mvp',{pain_point:'Automated PDF invoice to CSV for Mauritius SMEs'})">1-Day Micro-SaaS Spec</button>
-      <button onclick="runTool('digital_ip_monetizer','build_clarity_session_funnel',{})">90-Min Clarity Funnel</button>
-    </div>
+  <main>
+    <!-- STAGE 1: MORNING BRIEF & SHIELD -->
+    <section id="stage-1">
+      <div class="hero">
+        <div>
+          <div class="eyebrow" id="dateLabel">Loading Mauritius Executive Brief...</div>
+          <h1 id="greeting">Good morning, Deven</h1>
+          <p class="hero-sub">Three active clients max. Zero routine coding. Everything below is live from your local commitments, Mauritius directory, and approval shield.</p>
+        </div>
 
-    <div class="card">
-      <h2>2. Executive Co-Pilot Chat (Gemini Pro / Local Ollama)</h2>
-      <select id="provider">
-        <option value="auto">Auto (Gemini Pro -> Ollama Failover)</option>
-        <option value="gemini">Gemini Pro (google-genai)</option>
-        <option value="ollama">Local Ollama (100% Offline)</option>
-      </select>
-      <textarea id="prompt" rows="3" placeholder="Ask your Chief of Staff (e.g., Draft an EN/FR warm outreach for a DMC director)..."></textarea>
-      <button onclick="sendChat()">Run Co-Pilot</button>
-      <div style="margin-top:8px;font-size:0.85rem;color:var(--muted);">
-        Local Voice & 36,524 Mauritius Companies UI: <a href="/local-ai/" target="_blank">Open Mau-AI &rarr;</a>
+        <div id="shieldPill" class="shield-pill shield-flex">
+          <span class="shield-dot"></span>
+          <div>
+            <div class="shield-title" id="shieldTitle">Checking Time Block...</div>
+            <div class="shield-desc" id="shieldDesc">Mauritius Time (MUT)</div>
+          </div>
+        </div>
       </div>
+
+      <div class="bento">
+        <!-- 1. Bandwidth & 3-Client Capacity Ring -->
+        <div class="card span-5">
+          <div class="card-head">
+            <span class="card-title">Bandwidth Shield</span>
+            <span class="badge" id="capBadge">Within Capacity</span>
+          </div>
+          <div class="cap-wrap">
+            <div class="ring-box">
+              <svg viewBox="0 0 112 112">
+                <circle cx="56" cy="56" r="46" fill="none" stroke="rgba(128,128,128,0.16)" stroke-width="10"></circle>
+                <circle id="capArc" cx="56" cy="56" r="46" fill="none" stroke="var(--emerald)" stroke-width="10"
+                        stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"></circle>
+              </svg>
+              <div class="ring-center">
+                <div class="ring-big" id="capClients">1/3</div>
+                <div class="ring-lbl">Clients</div>
+              </div>
+            </div>
+            <div class="cap-stats">
+              <div class="stat-row"><span class="stat-k">Weekly Oversight</span><span class="stat-v" id="capHours">4.0 / 15.0h</span></div>
+              <div class="stat-row"><span class="stat-k">Current MRR</span><span class="stat-v" id="capMrr">Rs 45,000</span></div>
+              <div class="stat-row"><span class="stat-k">Open Slots</span><span class="stat-v" id="capSlots">2 slots · 11.0h free</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Today's Top 3 High-Leverage Moves -->
+        <div class="card span-7">
+          <div class="card-head">
+            <span class="card-title">Today's 3 High-Leverage Moves</span>
+            <span style="font-size:0.78rem;color:var(--muted);">Click any move to draft instantly</span>
+          </div>
+          <div class="move-list" id="movesList"></div>
+        </div>
+
+        <!-- 3. Sacred Daily Rhythm -->
+        <div class="card span-5">
+          <div class="card-head">
+            <span class="card-title">Sacred Daily Rhythm (MUT)</span>
+            <span style="font-size:0.76rem;color:var(--muted);">Protected automatically</span>
+          </div>
+          <div class="rhythm-list" id="rhythmList"></div>
+        </div>
+
+        <!-- 4. Pending Human Approvals (aiDeven Guard) -->
+        <div class="card span-4">
+          <div class="card-head">
+            <span class="card-title">Approvals Waiting</span>
+            <span class="badge" id="approvalBadge">0 pending</span>
+          </div>
+          <div id="approvalsBody" style="font-size:0.88rem;color:var(--muted);line-height:1.5;">
+            All clear. External emails, WhatsApp broadcasts, and payments pause here for your 1-click sign-off.
+          </div>
+        </div>
+
+        <!-- 5. Quiet System Pulse -->
+        <div class="card span-3" style="grid-column: span 3;">
+          <div class="card-head">
+            <span class="card-title">Engine Pulse</span>
+          </div>
+          <div class="pulse-grid">
+            <div class="pulse-tile">
+              <div class="pulse-val" id="pulseCompanies">—</div>
+              <div class="pulse-lbl">MU Companies</div>
+            </div>
+            <div class="pulse-tile">
+              <div class="pulse-val" id="pulseAgents">16</div>
+              <div class="pulse-lbl">Live Agents</div>
+            </div>
+            <div class="pulse-tile">
+              <div class="pulse-val" id="pulseLeads">0</div>
+              <div class="pulse-lbl">Pipeline Leads</div>
+            </div>
+            <div class="pulse-tile">
+              <div class="pulse-val" id="pulseSkills">8</div>
+              <div class="pulse-lbl">Co-Pilot Skills</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Dossier Output Drawer -->
+      <div class="dossier" id="dossierBox">
+        <div class="card-head">
+          <span class="card-title" id="dossierTitle" style="color:var(--accent);">Chief of Staff Dossier</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-ghost" onclick="copyDossier()">Copy</button>
+            <button class="btn-ghost" onclick="closeDossier()">Close</button>
+          </div>
+        </div>
+        <div class="dossier-body" id="dossierBody"></div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: DEAL & CASHFLOW DESK -->
+    <section id="stage-2" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Stage 2 · 09:30–10:45 Executive Window</div>
+          <h1>Deal &amp; Cashflow Desk</h1>
+          <p class="hero-sub">Pick a real Mauritius company from your 36,524-entity directory, generate a bilingual EN/FR offer in one click, and dispatch or send straight to your WhatsApp.</p>
+        </div>
+        <div class="controls">
+          <button class="btn-ghost" onclick="showStage(1, document.querySelectorAll('.step-btn')[0])">&larr; Morning Brief</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- Left: Live Mauritius Prospects -->
+        <div class="card span-5">
+          <div class="card-head">
+            <span class="card-title">Mauritius Directory (36,524)</span>
+            <span class="badge" id="prospectCount">Loading...</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input class="field-input" id="prospectSearch" placeholder="Search company, sector, district, or BRN..."
+                   onkeydown="if(event.key==='Enter') searchProspects()" />
+            <button class="btn-primary" onclick="searchProspects()">Find</button>
+          </div>
+          <div class="chip-row">
+            <button class="chip" onclick="quickSector('')">Top Active</button>
+            <button class="chip" onclick="quickSector('Ebene')">Ebene</button>
+            <button class="chip" onclick="quickSector('Port Louis')">Port Louis</button>
+            <button class="chip" onclick="quickSector('Medical')">Medical</button>
+            <button class="chip" onclick="quickSector('Logistics')">Logistics</button>
+            <button class="chip" onclick="quickSector('Group')">Groups</button>
+          </div>
+          <div class="prospect-list" id="prospectList"></div>
+        </div>
+
+        <!-- Right: 1-Click Bilingual EN/FR Composer -->
+        <div class="card span-7">
+          <div class="card-head">
+            <span class="card-title">Bilingual Offer Composer (EN / FR)</span>
+            <span style="font-size:0.78rem;color:var(--muted);">Zero coding · Flat-fee MUR / EUR / USD</span>
+          </div>
+
+          <div class="tab-row">
+            <button class="tab-btn active" id="tab-outreach" onclick="setDealTab('outreach', this)">4-Sentence Outreach</button>
+            <button class="tab-btn" id="tab-audit" onclick="setDealTab('audit', this)">48h IT Audit (Rs 35k)</button>
+            <button class="tab-btn" id="tab-license" onclick="setDealTab('license', this)">14-Day White-Label</button>
+          </div>
+
+          <div class="field-grid">
+            <input class="field-input" id="dealCompany" placeholder="Company Name (click any prospect on left)" value="Mauritius DMC" />
+            <input class="field-input" id="dealContact" placeholder="Decision Maker Name" value="Director" />
+            <select class="field-select" id="dealIndustry">
+              <option value="travel_agency">Travel Agency / DMC</option>
+              <option value="medical_clinic">Medical Clinic</option>
+              <option value="hospitality">Hospitality / Hotel</option>
+              <option value="mauritius_sme">Mauritius SME</option>
+            </select>
+            <select class="field-select" id="dealAsset">
+              <option value="travellounge">TravelTech Suite (travellounge.mu)</option>
+              <option value="whatsapp_addon">WhatsApp Flight/Booking Add-On</option>
+              <option value="med360">Medical 360 Triage Portal</option>
+            </select>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn-primary" onclick="generateDealDraft()">Generate EN / FR Offer</button>
+            <button class="btn-ghost" onclick="sendDraftToWhatsApp()">Send to My WhatsApp</button>
+            <span id="dealStatus" style="font-size:0.8rem;color:var(--muted);"></span>
+          </div>
+
+          <div class="bilingual-grid">
+            <div>
+              <div class="pane-lbl"><span>English</span><button class="chip" onclick="copyText(dealDraftEn)">Copy EN</button></div>
+              <div class="draft-pane" id="draftEn">Click a company on the left and press "Generate EN / FR Offer".</div>
+            </div>
+            <div>
+              <div class="pane-lbl"><span>Français</span><button class="chip" onclick="copyText(dealDraftFr)">Copy FR</button></div>
+              <div class="draft-pane" id="draftFr">Sélectionnez une entreprise à gauche puis cliquez sur « Generate EN / FR Offer ».</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: ADVISORY & DELEGATION DESK -->
+    <section id="stage-3" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Stage 3 · 10:45–11:45 Executive Window</div>
+          <h1>Advisory &amp; Delegation Desk</h1>
+          <p class="hero-sub">Never slide back into routine coding. Intercept low-leverage requests into copy-paste delegation specs, audit vendor quotes for DPA 2017 &amp; lock-in risks, or issue bilingual Fractional CTO SOWs.</p>
+        </div>
+        <div class="controls">
+          <button class="btn-ghost" onclick="showStage(2, document.querySelectorAll('.step-btn')[1])">&larr; Deal Desk</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- Left: Anti-Coding Gatekeeper -->
+        <div class="card span-5">
+          <div class="card-head">
+            <span class="card-title">Anti-Coding Gatekeeper</span>
+            <span class="badge" id="gateBadge">Ready</span>
+          </div>
+          <textarea class="field-input" id="gateInput" rows="4" placeholder="Paste any client request, bug report, or task you are tempted to touch... e.g. Fix CSS padding on booking form and add CRUD endpoint"></textarea>
+          <div style="display:flex;gap:8px;margin:10px 0 12px;">
+            <button class="btn-primary" onclick="runGatekeeper()">Evaluate &amp; Reframe</button>
+            <button class="btn-ghost" onclick="copyText(lastGateSpec)">Copy Spec</button>
+          </div>
+          <div class="draft-pane" id="gateOutput" style="min-height:210px;">Paste a request above. aiDeven will decide whether it deserves your executive time or turn it into a ready-to-delegate spec.</div>
+        </div>
+
+        <!-- Right: Vendor Risk Auditor + Bilingual Fractional CTO SOW -->
+        <div class="card span-7">
+          <div class="card-head">
+            <span class="card-title">Fractional CTO Oversight</span>
+            <span style="font-size:0.78rem;color:var(--muted);">Zero coding · High-margin advisory</span>
+          </div>
+
+          <div class="tab-row">
+            <button class="tab-btn active" onclick="setAdvTab('audit', this)">Vendor &amp; PR Risk Auditor</button>
+            <button class="tab-btn" onclick="setAdvTab('sow', this)">Fractional CTO SOW (EN / FR)</button>
+          </div>
+
+          <!-- Sub-panel A: Vendor Auditor -->
+          <div id="adv-audit">
+            <textarea class="field-input" id="vendorText" rows="4" placeholder="Paste a vendor quote, agency proposal, or GitHub PR summary..."></textarea>
+            <div class="field-grid" style="margin-top:8px;">
+              <input class="field-input" id="vendorCost" type="number" placeholder="Quoted Cost (USD, optional)" />
+              <input class="field-input" id="vendorWeeks" type="number" placeholder="Timeline (Weeks, optional)" />
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+              <button class="btn-primary" onclick="runVendorAudit()">Run Blunt Risk Audit</button>
+              <button class="btn-ghost" onclick="copyText(lastAuditReport)">Copy Scorecard</button>
+              <span class="badge" id="auditVerdict" style="display:none;"></span>
+            </div>
+            <div class="draft-pane" id="auditOutput" style="min-height:200px;">Checks for vendor lock-in, over-engineering (Kubernetes/custom CMS), missing Mauritius DPA 2017 / GDPR / RLS, hidden cloud bills, and macOS build traps.</div>
+          </div>
+
+          <!-- Sub-panel B: Bilingual Fractional CTO SOW -->
+          <div id="adv-sow" style="display:none;">
+            <div class="field-grid">
+              <input class="field-input" id="sowClient" placeholder="Client Company Name" value="Mauritius Enterprise Ltd" />
+              <input class="field-input" id="sowMur" type="number" placeholder="Monthly Retainer (MUR)" value="60000" />
+              <input class="field-input" id="sowHours" type="number" placeholder="Monthly Executive Hours" value="10" />
+              <div style="display:flex;align-items:center;">
+                <button class="btn-primary" style="width:100%;" onclick="buildCtoSow()">Generate EN / FR SOW</button>
+              </div>
+            </div>
+            <div class="bilingual-grid">
+              <div>
+                <div class="pane-lbl"><span>English SOW</span><button class="chip" onclick="copyText(sowEn)">Copy EN</button></div>
+                <div class="draft-pane" id="sowEnPane">Press "Generate EN / FR SOW" to draft an executive retainer excluding hands-on coding.</div>
+              </div>
+              <div>
+                <div class="pane-lbl"><span>Contrat Français</span><button class="chip" onclick="copyText(sowFr)">Copy FR</button></div>
+                <div class="draft-pane" id="sowFrPane">Cliquez sur « Generate EN / FR SOW » pour générer le contrat CTO Fractionnel.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 4: IP & ASSET STUDIO -->
+    <section id="stage-4" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Stage 4 · 11:45–12:30 Executive Window</div>
+          <h1>IP &amp; Asset Studio</h1>
+          <p class="hero-sub">Turn your existing production systems into white-label SaaS licenses, full IP buyouts, 1-day micro-SaaS specs, executive playbooks, and cloud-only iOS releases — zero local Mac required.</p>
+        </div>
+        <div class="controls">
+          <button class="btn-ghost" onclick="showStage(3, document.querySelectorAll('.step-btn')[2])">&larr; Advisory</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- Left: Live IP Portfolio -->
+        <div class="card span-5">
+          <div class="card-head">
+            <span class="card-title">Owned IP Portfolio</span>
+            <span class="badge">4 Live Assets</span>
+          </div>
+          <div class="prospect-list" id="assetPortfolioList"></div>
+        </div>
+
+        <!-- Right: 4-Tab IP Workbench -->
+        <div class="card span-7">
+          <div class="card-head">
+            <span class="card-title">Asset Packaging &amp; Monetization Workbench</span>
+            <button class="chip" onclick="copyText(lastStudioOut)">Copy Output</button>
+          </div>
+
+          <div class="tab-row">
+            <button class="tab-btn active" onclick="setStudioTab('dealroom', this)">EN/FR Deal Room</button>
+            <button class="tab-btn" onclick="setStudioTab('repo', this)">Repo Scanner &amp; Sanitizer</button>
+            <button class="tab-btn" onclick="setStudioTab('factory', this)">Micro-SaaS &amp; Playbooks</button>
+            <button class="tab-btn" onclick="setStudioTab('ios', this)">Cloud iOS (EAS) &amp; ROI</button>
+          </div>
+
+          <!-- Sub-tab 1: Deal Room -->
+          <div id="st-dealroom">
+            <div class="field-grid">
+              <input class="field-input" id="stAssetName" value="TravelTech Suite" placeholder="Asset Name" />
+              <select class="field-select" id="stVertical">
+                <option value="travel_dmc">Travel Agency / DMC</option>
+                <option value="medical_clinic">Medical Clinic</option>
+                <option value="sme_portal">Regional SME Portal</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="runStudioDealRoom()">Generate MUR / USD / EUR Deal Room</button>
+          </div>
+
+          <!-- Sub-tab 2: Repo Architecture & White-Label Sanitizer -->
+          <div id="st-repo" style="display:none;">
+            <input class="field-input" id="stRepoPath" placeholder="Local Windows folder path (e.g. C:\Users\deven\OneDrive\Desktop\DEVEN-AI REPO\aiDeven\local_ai)" />
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <button class="btn-primary" onclick="runRepoScan()">Extract ARCHITECTURE.md</button>
+              <button class="btn-ghost" onclick="runRepoSanitize()">White-Label Sanitizer (.env + tenant.config)</button>
+            </div>
+          </div>
+
+          <!-- Sub-tab 3: Micro-SaaS & Digital Playbooks -->
+          <div id="st-factory" style="display:none;">
+            <input class="field-input" id="stPainPoint" placeholder="Regional bottleneck or playbook topic (e.g. Automated PDF invoice extraction for Mauritius SMEs)" />
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <button class="btn-primary" onclick="runMvpSpec()">1-Day Micro-SaaS Spec</button>
+              <button class="btn-ghost" onclick="runPlaybook()">Executive Playbook</button>
+              <button class="btn-ghost" onclick="runClarityFunnel()">90-Min Clarity Funnel</button>
+            </div>
+          </div>
+
+          <!-- Sub-tab 4: Cloud iOS EAS & ROI Copy -->
+          <div id="st-ios" style="display:none;">
+            <div class="field-grid">
+              <input class="field-input" id="stIosApp" value="SOS Tourist" placeholder="App Name" />
+              <input class="field-input" id="stIosBundle" value="mu.aideven.sostourist" placeholder="Bundle ID" />
+            </div>
+            <input class="field-input" id="stTechFeature" placeholder="Technical feature to translate into ROI copy (e.g. Automated flight quote WhatsApp webhook)" />
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <button class="btn-primary" onclick="runIosPlan()">Cloud EAS iOS Plan (No Mac)</button>
+              <button class="btn-ghost" onclick="runRoiTranslate()">Translate to EN/FR ROI Copy</button>
+            </div>
+          </div>
+
+          <div class="draft-pane" id="studioOutput" style="margin-top:14px;min-height:240px;">Select one of your 4 assets on the left or run any packaging tool above.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 5: LOCAL QUANT LAB & WEEKLY LEVERAGE AUDIT -->
+    <section id="stage-5" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Stage 5 · Quiet Afternoon &amp; Friday Review</div>
+          <h1>Local Quant Lab &amp; Weekly Leverage Audit</h1>
+          <p class="hero-sub">Private, strictly non-custodial market research with a hard 2% capital-preservation guardrail — paired with your weekly High-Leverage vs. Low-Leverage audit.</p>
+        </div>
+        <div class="controls">
+          <button class="btn-ghost" onclick="showStage(4, document.querySelectorAll('.step-btn')[3])">&larr; IP Studio</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- Left: Local Quant Lab -->
+        <div class="card span-7">
+          <div class="card-head">
+            <span class="card-title">Local Quant Lab (Non-Custodial)</span>
+            <span class="badge warn">Analytics Only · Max 2% Risk</span>
+          </div>
+
+          <div class="tab-row">
+            <button class="tab-btn active" onclick="setQuantTab('risk', this)">1–2% Risk Calculator</button>
+            <button class="tab-btn" onclick="setQuantTab('screen', this)">Market Screener</button>
+            <button class="tab-btn" onclick="setQuantTab('backtest', this)">SMA Backtester</button>
+          </div>
+
+          <!-- Quant Tab 1: Risk Calculator -->
+          <div id="q-risk">
+            <div class="field-grid">
+              <input class="field-input" id="qEquity" type="number" value="25000" placeholder="Account Equity (USD)" />
+              <input class="field-input" id="qRiskPct" type="number" step="0.25" value="1.5" placeholder="Risk % (max 2.0%)" />
+              <input class="field-input" id="qEntry" type="number" step="0.01" value="100" placeholder="Entry Price ($)" />
+              <input class="field-input" id="qStop" type="number" step="0.01" value="95" placeholder="Stop-Loss Price ($)" />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:var(--muted);margin-bottom:10px;cursor:pointer;">
+              <input type="checkbox" id="qPaperOk" /> Strategy completed &ge; 20 paper-trading validation trades
+            </label>
+            <button class="btn-primary" onclick="runQuantRisk()">Calculate Exact Position Size</button>
+          </div>
+
+          <!-- Quant Tab 2: Market Screener -->
+          <div id="q-screen" style="display:none;">
+            <div class="field-grid">
+              <input class="field-input" id="qTickers" value="SPY,QQQ,NVDA,MSFT,GLD" placeholder="Tickers (comma-separated)" />
+              <select class="field-select" id="qScreenPeriod">
+                <option value="6mo">6 Months</option>
+                <option value="1y">1 Year</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="runQuantScreen()">Run Local Technical Screener</button>
+          </div>
+
+          <!-- Quant Tab 3: Backtester -->
+          <div id="q-backtest" style="display:none;">
+            <div class="field-grid">
+              <input class="field-input" id="qBtTicker" value="SPY" placeholder="Ticker (e.g. SPY)" />
+              <select class="field-select" id="qBtPeriod">
+                <option value="2y">2 Years</option>
+                <option value="5y">5 Years</option>
+              </select>
+              <input class="field-input" id="qBtFast" type="number" value="20" placeholder="Fast SMA (20)" />
+              <input class="field-input" id="qBtSlow" type="number" value="50" placeholder="Slow SMA (50)" />
+            </div>
+            <button class="btn-primary" onclick="runQuantBacktest()">Run Historical Backtest (Net of Slippage)</button>
+          </div>
+
+          <div class="draft-pane" id="quantOutput" style="margin-top:14px;min-height:220px;">Run the 1–2% Risk Calculator, Local Screener, or SMA Backtester above. No live orders are ever executed automatically.</div>
+        </div>
+
+        <!-- Right: Weekly Leverage & Energy Audit -->
+        <div class="card span-5">
+          <div class="card-head">
+            <span class="card-title">Weekly Leverage &amp; Energy Audit</span>
+            <span class="badge" id="levBadge">Ready</span>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">Enter this week's tasks (one per line: <code>Task description | hours</code>):</div>
+          <textarea class="field-input" id="weeklyTasks" rows="6">TravelTech white-label pitch | 3
+Vendor quote & DPA audit | 2
+Fractional CTO strategy call | 2
+CSS padding debug | 1.5
+Manual admin invoice fix | 1</textarea>
+          <div style="margin:10px 0 12px;">
+            <button class="btn-primary" onclick="runWeeklyAudit()">Run Leverage Audit</button>
+          </div>
+          <div class="draft-pane" id="levOutput" style="min-height:190px;">Classifies your week into High-Leverage Ownership (IP, Strategy, Sales) vs. Low-Leverage Execution to automate, delegate, or drop.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="killed-overlay" id="killedOverlay">
+    <div>
+      <div style="font-size:2.4rem;margin-bottom:10px;">⛔</div>
+      <h2 style="margin:0 0 8px;color:#fecdd3;">aiDeven Terminated</h2>
+      <p style="color:#94a3b8;max-width:420px;margin:0 auto;">All local activities, queued tasks, and server processes have been stopped immediately. Run <code>start.bat</code> whenever you want to bring aiDeven back online.</p>
     </div>
   </div>
 
-  <div class="card" style="margin-top:16px;">
-    <h2>Live Output</h2>
-    <pre id="out">Click any skill button above to verify real local execution.</pre>
+  <!-- PERSISTENT BOTTOM CHIEF-OF-STAFF PARTNER BAR -->
+  <div class="partner-dock">
+    <button class="mic-btn" id="micBtn" title="Speak to aiDeven (EN/FR)" onclick="toggleMic()">🎤</button>
+    <input class="partner-input" id="partnerInput" placeholder="Talk or type to your Chief of Staff (EN/FR)... e.g. Draft a 48h audit offer for a Mauritius clinic"
+           onkeydown="if(event.key==='Enter') askPartner()" />
+    <button class="btn-primary" onclick="askPartner()">Ask Partner</button>
   </div>
 
   <script>
-    async function loadHealth() {
-      const r = await fetch('/api/health');
+    let briefData = null;
+    let lastDossierText = '';
+    let creatorOverride = false;
+
+    function syncOverrideUI(active) {
+      creatorOverride = !!active;
+      const btn = document.getElementById('panicBtn');
+      const ban = document.getElementById('overrideBanner');
+      btn.classList.toggle('active', creatorOverride);
+      btn.textContent = creatorOverride ? '⚡ Override ON' : '⚡ Creator Override';
+      ban.classList.toggle('open', creatorOverride);
+    }
+
+    async function toggleCreatorOverride(forceState) {
+      const next = typeof forceState === 'boolean' ? forceState : !creatorOverride;
+      const r = await fetch('/api/creator/override', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: next })
+      });
       const d = await r.json();
-      document.getElementById('statusPill').textContent =
-        `Online · ${d.skills_count} Skills · ${d.working_agents_count} Agents · Mau-AI: ${d.local_ai_mounted ? 'Mounted' : 'Standalone'}`;
+      syncOverrideUI(d.creator_override);
     }
-    async function runTool(skill, tool, args) {
-      document.getElementById('out').textContent = `Running ${skill}.${tool}...`;
+
+    function killAllNow() {
+      document.getElementById('killedOverlay').classList.add('open');
+      fetch('/api/system/kill', { method: 'POST', keepalive: true }).catch(() => {});
+    }
+
+    const STAGE_META = {
+      2: ['Stage 2 · 09:30–10:45', 'Deal & Cashflow Desk', 'Search 36,524 Mauritius companies, trigger real scouting, generate EN/FR 4-sentence warm outreach, 48h IT Audits, and 14-day white-label pitches — then approve & dispatch via Email or WhatsApp.'],
+      3: ['Stage 3 · 10:45–11:45', 'Advisory & Delegation Desk', 'Paste any client message, PR, or vendor quote -> instant Anti-Coding Delegation Spec, blunt DPA 2017/GDPR Vendor Risk Scorecard, and EN/FR Fractional CTO SOW.'],
+      4: ['Stage 4 · 11:45–12:30', 'IP & Asset Studio', 'Visual portfolio of TravelTech, Medical 360, Enn Revenn Sourir, and SOS Tourist -> 1-click ARCHITECTURE.md, white-label tenant.config.json, EN/FR Deal Room, Micro-SaaS MVP specs, and Cloud EAS iOS checklists.'],
+      5: ['Stage 5 · Afternoon / Friday', 'Local Quant Lab & Weekly Leverage Audit', 'Private non-custodial yfinance/pandas/ta screener, backtest Sharpe & drawdown, hard 1–2% stop-loss position calculator, and Weekly Leverage Audit.']
+    };
+
+    function showStage(num, btn) {
+      document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('stage-1').style.display = num === 1 ? 'block' : 'none';
+      document.getElementById('stage-2').style.display = num === 2 ? 'block' : 'none';
+      document.getElementById('stage-3').style.display = num === 3 ? 'block' : 'none';
+      document.getElementById('stage-4').style.display = num === 4 ? 'block' : 'none';
+      document.getElementById('stage-5').style.display = num === 5 ? 'block' : 'none';
+      if (num === 2 && !prospectsLoaded) searchProspects();
+      if (num === 4) renderAssetPortfolio();
+    }
+
+    // ---- STAGE 5: LOCAL QUANT LAB & WEEKLY LEVERAGE AUDIT ----
+    function setQuantTab(tab, btn) {
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      for (const k of ['risk', 'screen', 'backtest']) {
+        document.getElementById('q-' + k).style.display = k === tab ? 'block' : 'none';
+      }
+    }
+
+    async function callQuant(tool, args) {
+      document.getElementById('quantOutput').textContent = 'Computing locally...';
+      const r = await fetch(`/api/copilot/run/local_quant_lab/${tool}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ args })
+      });
+      const d = await r.json();
+      document.getElementById('quantOutput').textContent = formatResult(d);
+    }
+
+    function runQuantRisk() {
+      callQuant('calculate_position_size', {
+        account_equity_usd: parseFloat(document.getElementById('qEquity').value || '25000'),
+        entry_price: parseFloat(document.getElementById('qEntry').value || '100'),
+        stop_loss_price: parseFloat(document.getElementById('qStop').value || '95'),
+        risk_pct: parseFloat(document.getElementById('qRiskPct').value || '1.5'),
+        paper_validated: document.getElementById('qPaperOk').checked
+      });
+    }
+    function runQuantScreen() {
+      callQuant('screen_market', {
+        tickers: document.getElementById('qTickers').value.trim() || 'SPY,QQQ,NVDA,MSFT,GLD',
+        period: document.getElementById('qScreenPeriod').value
+      });
+    }
+    function runQuantBacktest() {
+      callQuant('backtest_sma_crossover', {
+        ticker: document.getElementById('qBtTicker').value.trim() || 'SPY',
+        fast_window: parseInt(document.getElementById('qBtFast').value || '20', 10),
+        slow_window: parseInt(document.getElementById('qBtSlow').value || '50', 10),
+        period: document.getElementById('qBtPeriod').value
+      });
+    }
+
+    async function runWeeklyAudit() {
+      const lines = document.getElementById('weeklyTasks').value.split('\n').map(l => l.trim()).filter(Boolean);
+      const tasks = lines.map(l => {
+        const [t, h] = l.split('|');
+        return { task: (t || '').trim(), hours: parseFloat((h || '1').trim()) || 1 };
+      });
+      const r = await fetch('/api/copilot/run/bandwidth_guardian/weekly_leverage_audit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args: { tasks_json: JSON.stringify(tasks) } })
+      });
+      const res = (await r.json()).result;
+      const b = document.getElementById('levBadge');
+      b.textContent = `${res.leverage_score_pct}% High Leverage`;
+      b.className = 'badge' + (res.leverage_score_pct < 80 ? ' warn' : '');
+      const drop = (res.low_leverage_to_eliminate || []).map(x => `- ${x.task} (${x.hours}h) -> ${x.recommendation}`).join('\n') || 'None — clean executive week!';
+      document.getElementById('levOutput').textContent =
+        `VERDICT: ${res.verdict}\nHigh Leverage: ${res.high_leverage_hours}h | Low Leverage: ${res.low_leverage_hours}h (Total ${res.total_hours}h)\n\nELIMINATE / DELEGATE:\n${drop}`;
+    }
+
+    // ---- STAGE 4: IP & ASSET STUDIO LOGIC ----
+    let lastStudioOut = '';
+
+    function renderAssetPortfolio() {
+      const list = document.getElementById('assetPortfolioList');
+      const assets = briefData?.owned_assets || [];
+      if (!assets.length || list.children.length) return;
+      for (const a of assets) {
+        const row = document.createElement('div');
+        row.className = 'prospect-row';
+        row.innerHTML = `<div class="prospect-name">${a.name}</div><div class="prospect-meta">${(a.stack || []).join(' · ')}</div><div class="prospect-meta" style="color:var(--emerald);margin-top:4px;">${(a.monetization_stage || '').replace(/_/g, ' ')}</div>`;
+        row.onclick = () => {
+          list.querySelectorAll('.prospect-row').forEach(x => x.classList.remove('selected'));
+          row.classList.add('selected');
+          document.getElementById('stAssetName').value = a.name;
+          if (a.id === 'med360') document.getElementById('stVertical').value = 'medical_clinic';
+          else if (a.id === 'travellounge') document.getElementById('stVertical').value = 'travel_dmc';
+          else document.getElementById('stVertical').value = 'sme_portal';
+          runStudioDealRoom();
+        };
+        list.appendChild(row);
+      }
+    }
+
+    function setStudioTab(tab, btn) {
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      for (const k of ['dealroom', 'repo', 'factory', 'ios']) {
+        document.getElementById('st-' + k).style.display = k === tab ? 'block' : 'none';
+      }
+    }
+
+    async function callStudio(skill, tool, args) {
+      document.getElementById('studioOutput').textContent = 'Running...';
       const r = await fetch(`/api/copilot/run/${skill}/${tool}`, {
-        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({args})
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ args })
       });
-      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+      const d = await r.json();
+      lastStudioOut = formatResult(d);
+      document.getElementById('studioOutput').textContent = lastStudioOut;
     }
-    async function sendChat() {
-      const prompt = document.getElementById('prompt').value.trim();
+
+    function runStudioDealRoom() {
+      callStudio('ip_packager', 'generate_deal_room', {
+        asset_name: document.getElementById('stAssetName').value.trim() || 'TravelTech Suite',
+        vertical: document.getElementById('stVertical').value,
+        language: 'both'
+      });
+    }
+    function runRepoScan() {
+      const p = document.getElementById('stRepoPath').value.trim();
+      if (!p) { document.getElementById('studioOutput').textContent = 'Enter a local Windows folder path first.'; return; }
+      callStudio('ip_packager', 'scan_repo_architecture', { repo_path: p });
+    }
+    function runRepoSanitize() {
+      const p = document.getElementById('stRepoPath').value.trim();
+      if (!p) { document.getElementById('studioOutput').textContent = 'Enter a local Windows folder path first.'; return; }
+      callStudio('ip_packager', 'sanitize_for_whitelabel', { repo_path: p });
+    }
+    function runMvpSpec() {
+      const pp = document.getElementById('stPainPoint').value.trim() || 'Automated PDF invoice extraction for Mauritius SMEs';
+      callStudio('micro_saas_factory', 'specify_mvp', { pain_point: pp });
+    }
+    function runPlaybook() {
+      const pp = document.getElementById('stPainPoint').value.trim() || 'SME AI Governance & Vendor Vetting';
+      callStudio('digital_ip_monetizer', 'extract_executive_playbook', { topic: pp });
+    }
+    function runClarityFunnel() {
+      callStudio('digital_ip_monetizer', 'build_clarity_session_funnel', {});
+    }
+    function runIosPlan() {
+      callStudio('workflow_productizer', 'generate_cloud_ios_eas_plan', {
+        app_name: document.getElementById('stIosApp').value.trim() || 'SOS Tourist',
+        bundle_id: document.getElementById('stIosBundle').value.trim() || 'mu.aideven.sostourist'
+      });
+    }
+    function runRoiTranslate() {
+      const tf = document.getElementById('stTechFeature').value.trim() || 'Automated flight quote WhatsApp webhook';
+      callStudio('workflow_productizer', 'translate_to_roi_copy', { technical_feature: tf, language: 'both' });
+    }
+
+    // ---- STAGE 3: ADVISORY & DELEGATION LOGIC ----
+    let lastGateSpec = '';
+    let lastAuditReport = '';
+    let sowEn = '';
+    let sowFr = '';
+
+    function setAdvTab(tab, btn) {
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('adv-audit').style.display = tab === 'audit' ? 'block' : 'none';
+      document.getElementById('adv-sow').style.display = tab === 'sow' ? 'block' : 'none';
+    }
+
+    async function runGatekeeper() {
+      const req = document.getElementById('gateInput').value.trim();
+      if (!req) return;
+      const r = await fetch('/api/copilot/run/advisory_engine/filter_request', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ args: { request: req } })
+      });
+      const res = (await r.json()).result;
+      const badge = document.getElementById('gateBadge');
+      const delegate = res.decision === 'DELEGATE_DO_NOT_CODE';
+      badge.textContent = delegate ? 'DELEGATE — DO NOT CODE' : 'EXECUTIVE APPROPRIATE';
+      badge.className = 'badge' + (delegate ? ' warn' : '');
+      lastGateSpec = res.delegation_prompt || `EXECUTIVE TASK APPROVED:\n${req}`;
+      const lines = [
+        `DECISION: ${res.decision}`,
+        `YOUR ROLE: ${res.reframed_role}`,
+        res.flagged_reasons?.length ? `FLAGGED: ${res.flagged_reasons.join(', ')}` : 'FLAGGED: None',
+        '',
+        lastGateSpec,
+        '',
+        `COMMERCIAL LENS: ${res.commercial_question}`
+      ];
+      document.getElementById('gateOutput').textContent = lines.join('\n');
+    }
+
+    async function runVendorAudit() {
+      const txt = document.getElementById('vendorText').value.trim();
+      if (!txt) return;
+      const cost = parseFloat(document.getElementById('vendorCost').value || '0') || 0;
+      const weeks = parseInt(document.getElementById('vendorWeeks').value || '0', 10) || 0;
+      const r = await fetch('/api/copilot/run/advisory_engine/audit_vendor_proposal', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args: { proposal_text: txt, quoted_cost_usd: cost, timeline_weeks: weeks } })
+      });
+      const res = (await r.json()).result;
+      const vb = document.getElementById('auditVerdict');
+      vb.style.display = 'inline-block';
+      vb.textContent = res.verdict;
+      vb.className = 'badge' + (res.verdict.includes('REJECT') ? ' warn' : '');
+      const risks = (res.risks || []).map(x => `[${x.severity}] ${x.category}: ${x.finding}`).join('\n') || 'No major red flags detected.';
+      const qs = (res.executive_questions_for_vendor || []).map((q, i) => `${i + 1}. ${q}`).join('\n');
+      lastAuditReport = `VERDICT: ${res.verdict}\n\nRISKS (${res.risk_count}):\n${risks}\n\nQUESTIONS TO SEND VENDOR:\n${qs}`;
+      document.getElementById('auditOutput').textContent = lastAuditReport;
+    }
+
+    async function buildCtoSow() {
+      const client = document.getElementById('sowClient').value.trim() || 'Mauritius SME';
+      const mur = parseInt(document.getElementById('sowMur').value || '60000', 10) || 60000;
+      const hrs = parseInt(document.getElementById('sowHours').value || '10', 10) || 10;
+      const r = await fetch('/api/copilot/run/advisory_engine/build_fractional_cto_sow', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args: { client_name: client, monthly_hours: hrs, retainer_mur: mur, language: 'both' } })
+      });
+      const res = (await r.json()).result;
+      sowEn = res.sow_en || '';
+      sowFr = res.sow_fr || '';
+      document.getElementById('sowEnPane').textContent = sowEn;
+      document.getElementById('sowFrPane').textContent = sowFr;
+    }
+
+    // ---- STAGE 2: DEAL & CASHFLOW DESK LOGIC ----
+    let prospectsLoaded = false;
+    let activeDealTab = 'outreach';
+    let dealDraftEn = '';
+    let dealDraftFr = '';
+
+    function copyText(txt) { if (txt) navigator.clipboard?.writeText(txt); }
+
+    function setDealTab(tab, btn) {
+      activeDealTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      generateDealDraft();
+    }
+
+    function quickSector(q) {
+      document.getElementById('prospectSearch').value = q;
+      searchProspects();
+    }
+
+    async function searchProspects() {
+      prospectsLoaded = true;
+      const q = document.getElementById('prospectSearch').value.trim();
+      const r = await fetch(`/api/deals/prospects?q=${encodeURIComponent(q)}&limit=18`);
+      const d = await r.json();
+      document.getElementById('prospectCount').textContent = `${d.count} shown`;
+      const list = document.getElementById('prospectList');
+      list.innerHTML = '';
+      for (const p of d.prospects) {
+        const row = document.createElement('div');
+        row.className = 'prospect-row';
+        row.innerHTML = `<div class="prospect-name">${p.legal_name}</div><div class="prospect-meta">${p.district || 'Mauritius'} · BRN ${p.brn || '—'}${p.is_vat_active ? ' · VAT Active' : ''}</div>`;
+        row.onclick = () => {
+          document.querySelectorAll('.prospect-row').forEach(x => x.classList.remove('selected'));
+          row.classList.add('selected');
+          document.getElementById('dealCompany').value = p.legal_name;
+          const low = (p.legal_name || '').toLowerCase();
+          if (low.includes('clinic') || low.includes('med')) {
+            document.getElementById('dealIndustry').value = 'medical_clinic';
+            document.getElementById('dealAsset').value = 'med360';
+          } else if (low.includes('travel') || low.includes('tour')) {
+            document.getElementById('dealIndustry').value = 'travel_agency';
+            document.getElementById('dealAsset').value = 'travellounge';
+          } else if (low.includes('hotel') || low.includes('resort')) {
+            document.getElementById('dealIndustry').value = 'hospitality';
+            document.getElementById('dealAsset').value = 'whatsapp_addon';
+          }
+          generateDealDraft();
+        };
+        list.appendChild(row);
+      }
+    }
+
+    async function generateDealDraft() {
+      const company = document.getElementById('dealCompany').value.trim() || 'Mauritius SME';
+      const contact = document.getElementById('dealContact').value.trim() || 'Director';
+      const industry = document.getElementById('dealIndustry').value;
+      const asset = document.getElementById('dealAsset').value;
+      document.getElementById('dealStatus').textContent = 'Generating...';
+
+      let tool = 'draft_warm_outreach';
+      let args = { contact_name: contact, company, industry, offer: asset === 'med360' ? 'triage_portal' : (asset === 'whatsapp_addon' ? 'whatsapp_addon' : '48h_audit'), language: 'both' };
+      if (activeDealTab === 'audit') {
+        tool = 'package_48h_it_audit';
+        args = { client_name: company };
+      } else if (activeDealTab === 'license') {
+        tool = 'customize_whitelabel_pitch';
+        args = { prospect_company: company, base_asset: asset, language: 'both' };
+      }
+
+      const r = await fetch(`/api/copilot/run/rapid_cashflow_hunter/${tool}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ args })
+      });
+      const d = await r.json();
+      const res = d.result || d;
+      if (activeDealTab === 'outreach') {
+        dealDraftEn = res.message_en || '';
+        dealDraftFr = res.message_fr || '';
+      } else if (activeDealTab === 'audit') {
+        dealDraftEn = `${res.offer_name}\nPricing: ${res.pricing?.mur} (${res.pricing?.usd} / ${res.pricing?.eur})\nTerms: ${res.payment_terms}\n\nDeliverables:\n- ${(res.deliverables || []).join('\n- ')}\n\nUpsell: ${res.upsell_path}`;
+        dealDraftFr = `Audit Express 48h Architecture IT & Risques Prestataires — ${company}\nTarif : ${res.pricing?.mur} (${res.pricing?.eur})\nPaiement : 100 % à la commande (MCB Juice / Virement).\n\nLivrables :\n- J1 (2h) : Revue cloud, devis prestataires et conformité DPA 2017.\n- J2 (2h) : Grille de Risques Exécutive + plan d'action 90 jours.\n- Q&A 30 min (09h30–12h30 MUT).`;
+      } else {
+        dealDraftEn = res.proposal_en || '';
+        dealDraftFr = res.proposal_fr || '';
+      }
+      document.getElementById('draftEn').textContent = dealDraftEn;
+      document.getElementById('draftFr').textContent = dealDraftFr;
+      const capWarn = res.capacity_check?.warnings?.length ? ` · ⚠ ${res.capacity_check.warnings[0]}` : ' · Ready';
+      document.getElementById('dealStatus').textContent = `${company}${capWarn}`;
+    }
+
+    async function sendDraftToWhatsApp() {
+      const msg = dealDraftEn || dealDraftFr;
+      if (!msg) { document.getElementById('dealStatus').textContent = 'Generate a draft first.'; return; }
+      document.getElementById('dealStatus').textContent = 'Dispatching to your WhatsApp...';
+      const r = await fetch('/api/deals/notify-whatsapp', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg })
+      });
+      const d = await r.json();
+      if (d.queued_for_approval) {
+        document.getElementById('dealStatus').textContent = 'Paused in Approvals Waiting (Stage 1) — or toggle Creator Override.';
+        loadMorningBrief();
+      } else if (d.ok) {
+        document.getElementById('dealStatus').textContent = `Sent to your WhatsApp (...${d.sent_to})!`;
+      } else {
+        document.getElementById('dealStatus').textContent = d.error || 'Could not dispatch.';
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.dataset.theme === 'midnight' ? 'paper' : 'midnight';
+      html.dataset.theme = next;
+      document.getElementById('themeBtn').textContent = next === 'midnight' ? 'Morning Paper' : 'Midnight Executive';
+    }
+
+    function formatResult(obj) {
+      if (typeof obj === 'string') return obj;
+      if (obj.text) return obj.text;
+      const r = obj.result || obj;
+      const parts = [];
+      for (const [k, v] of Object.entries(r)) {
+        if (typeof v === 'string') parts.push(`${k.toUpperCase()}:\n${v}`);
+        else parts.push(`${k.toUpperCase()}:\n${JSON.stringify(v, null, 2)}`);
+      }
+      return parts.join('\n\n');
+    }
+
+    function openDossier(title, content) {
+      lastDossierText = content;
+      document.getElementById('dossierTitle').textContent = title;
+      document.getElementById('dossierBody').textContent = content;
+      const box = document.getElementById('dossierBox');
+      box.classList.add('open');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function closeDossier() { document.getElementById('dossierBox').classList.remove('open'); }
+    function copyDossier() { navigator.clipboard?.writeText(lastDossierText); }
+
+    async function runMove(skill, tool, args, label) {
+      openDossier(label, 'Preparing executive brief...');
+      const r = await fetch(`/api/copilot/run/${skill}/${tool}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ args })
+      });
+      const d = await r.json();
+      openDossier(label, formatResult(d));
+    }
+
+    async function askPartner() {
+      const inp = document.getElementById('partnerInput');
+      const prompt = inp.value.trim();
       if (!prompt) return;
-      document.getElementById('out').textContent = 'Thinking...';
-      const r = await fetch('/api/copilot/chat', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({prompt, provider: document.getElementById('provider').value})
-      });
-      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+      openDossier('aiDeven Chief of Staff', 'aiDeven is thinking...');
+      try {
+        const r = await fetch('/api/copilot/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, provider: 'auto' })
+        });
+        const d = await r.json();
+        openDossier('aiDeven Chief of Staff', formatResult(d));
+      } catch (e) {
+        openDossier('Chief of Staff', 'Connection error: ' + e.message);
+      }
+      inp.value = '';
     }
-    loadHealth();
+
+    async function speakBrief() {
+      if (!briefData) return;
+      const c = briefData.capacity;
+      const text = `${briefData.greeting}. You have ${c.active_clients} of ${c.max_clients} active clients and ${c.remaining_weekly_hours} executive hours available this week. Current window: ${briefData.time_block.block}.`;
+      try {
+        const r = await fetch('/local-ai/api/voice/speak', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        if (r.ok) {
+          const blob = await r.blob();
+          new Audio(URL.createObjectURL(blob)).play();
+          return;
+        }
+      } catch (_) {}
+      if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    }
+
+    function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Speech recognition not supported in this browser.'); return; }
+      const btn = document.getElementById('micBtn');
+      const rec = new SR();
+      rec.lang = 'en-US';
+      btn.classList.add('listening');
+      rec.onresult = (e) => {
+        document.getElementById('partnerInput').value = e.results[0][0].transcript;
+        btn.classList.remove('listening');
+        askPartner();
+      };
+      rec.onerror = () => btn.classList.remove('listening');
+      rec.onend = () => btn.classList.remove('listening');
+      rec.start();
+    }
+
+    async function loadMorningBrief() {
+      const r = await fetch('/api/brief/morning');
+      briefData = await r.json();
+      syncOverrideUI(briefData.creator_override);
+
+      document.getElementById('dateLabel').textContent = `${briefData.date_label} · ${briefData.local_time} MUT`;
+      document.getElementById('greeting').textContent = briefData.greeting;
+
+      // Shield pill
+      const tb = briefData.time_block;
+      const pill = document.getElementById('shieldPill');
+      pill.className = 'shield-pill ' + (tb.status === 'PROTECTED_OFFLINE_BLOCK' ? 'shield-protected' : tb.status === 'EXECUTIVE_WINDOW_OK' ? 'shield-exec' : 'shield-flex');
+      document.getElementById('shieldTitle').textContent = tb.block;
+      document.getElementById('shieldDesc').textContent = tb.action;
+
+      // Capacity ring
+      const c = briefData.capacity;
+      document.getElementById('capClients').textContent = `${c.active_clients}/${c.max_clients}`;
+      document.getElementById('capHours').textContent = `${c.active_weekly_hours.toFixed(1)} / ${c.max_weekly_hours.toFixed(1)}h`;
+      document.getElementById('capMrr').textContent = `Rs ${Number(c.current_mrr.mur).toLocaleString()} ($${Number(c.current_mrr.usd).toLocaleString()})`;
+      document.getElementById('capSlots').textContent = `${c.remaining_client_slots} open · ${c.remaining_weekly_hours}h free`;
+      const pct = Math.min(1, c.active_clients / Math.max(1, c.max_clients));
+      document.getElementById('capArc').style.strokeDashoffset = String(289 * (1 - pct));
+      const capBadge = document.getElementById('capBadge');
+      capBadge.textContent = c.decision === 'WITHIN_CAPACITY' ? 'Within Capacity' : 'Hard Cap Alert';
+      if (c.decision !== 'WITHIN_CAPACITY') capBadge.classList.add('warn');
+
+      // Moves
+      const ml = document.getElementById('movesList');
+      ml.innerHTML = '';
+      for (const m of briefData.top_moves) {
+        const div = document.createElement('div');
+        div.className = 'move-item';
+        div.innerHTML = `<div><div class="move-title">${m.title}</div><div class="move-sub">${m.subtitle}</div></div>`;
+        const btn = document.createElement('button');
+        btn.className = 'btn-primary';
+        btn.textContent = 'Prepare';
+        btn.onclick = () => runMove(m.action_skill, m.action_tool, m.action_args, m.title);
+        div.appendChild(btn);
+        ml.appendChild(div);
+      }
+
+      // Sacred rhythm
+      const rl = document.getElementById('rhythmList');
+      rl.innerHTML = '';
+      for (const b of briefData.sacred_blocks) {
+        const row = document.createElement('div');
+        row.className = 'rhythm-row ' + (b.protected ? 'protected' : 'exec');
+        row.innerHTML = `<span>${b.name}</span><span class="rhythm-time">${b.start}–${b.end}</span>`;
+        rl.appendChild(row);
+      }
+
+      // Approvals
+      const pend = briefData.pending_approvals || [];
+      document.getElementById('approvalBadge').textContent = `${pend.length} pending`;
+      if (pend.length > 0) {
+        document.getElementById('approvalsBody').innerHTML = pend.map(p =>
+          `<div style="margin-bottom:8px;"><strong>${p.tool}</strong> — <button class="btn-primary" onclick="resolveApp('${p.id}',true)">Approve</button> <button class="btn-ghost" onclick="resolveApp('${p.id}',false)">Deny</button></div>`
+        ).join('');
+      }
+
+      // Pulse
+      document.getElementById('pulseCompanies').textContent = Number(briefData.pulse.mau_companies).toLocaleString();
+      document.getElementById('pulseAgents').textContent = briefData.pulse.working_agents;
+      document.getElementById('pulseLeads').textContent = briefData.pulse.leads_in_pipeline;
+      document.getElementById('pulseSkills').textContent = briefData.pulse.active_skills;
+    }
+
+    async function resolveApp(id, ok) {
+      await fetch(`/api/guard/approve/${id}?approved=${ok}`, { method: 'POST' });
+      loadMorningBrief();
+    }
+
+    loadMorningBrief();
   </script>
 </body>
 </html>

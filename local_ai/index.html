@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>🇲🇺 Mau-AI • Voice & Agentic Mauritius AI</title>
+<title>🇲🇺 aiDeven • Voice Studio</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--surf:#1e293b;--bdr:#334155;--txt:#f8fafc;--mut:#94a3b8;--blu:#2563eb;--red:#dc2626;--grn:#16a34a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -31,22 +31,22 @@ select,.btn{background:var(--surf);color:var(--txt);border:1px solid var(--bdr);
 <div class="shell">
   <div class="flag"><div class="r"></div><div class="b"></div><div class="y"></div><div class="g"></div></div>
   <div class="hdr">
-    <div style="display:flex;align-items:center;gap:10px"><strong style="font-size:1.1rem">🇲🇺 Mau-AI</strong><span id="badge" class="pill">🎙️ Voice Ready</span></div>
+    <div style="display:flex;align-items:center;gap:10px"><strong style="font-size:1.1rem">🇲🇺 aiDeven Voice</strong><span id="badge" class="pill">🎙️ Voice Ready</span></div>
     <div class="ctl">
       <select id="mode"><option value="fast">⚡ Fast Stream (0.5b)</option><option value="agent">🔧 Agent + Tools (1.5b)</option><option value="deep">🧠 Deep (9b)</option></select>
       <button id="hf" class="btn" onclick="toggleHF()">🔄 Hands-Free: OFF</button>
       <button id="vt" class="btn on" onclick="toggleV()">🔊 Voice: ON</button>
-      <select id="vlang"><option value="bm_george">🗣️ EN (Jarvis)</option><option value="ff_siwis">🗣️ FR / KM</option></select>
+      <select id="vlang"><option value="bm_george">🗣️ EN (Executive)</option><option value="ff_siwis">🗣️ FR / KM</option></select>
       <button class="btn" onclick="document.getElementById('up').click()">📎 Upload</button>
       <input id="up" type="file" accept=".pdf,.md,.txt,.csv,.json,.jsonl" hidden onchange="upload(this)">
       <button class="btn" onclick="chatHistory=[];msgs.innerHTML='<div class=&quot;m a&quot;>Hello Boss! Ready for your next question.</div>'">New</button>
     </div>
   </div>
   <div id="msgs" class="msgs">
-    <div class="m a">Hello Boss! Bonzour — mo se Mau-AI, ou asistan morisien 100% lokal (Kreol Morisien, English, Français). Click 🎙️ to talk or type below.</div>
+    <div class="m a">Hello Boss! Bonzour — mo se aiDeven, ou asistan morisien 100% lokal (Kreol Morisien, English, Français). Click 🎙️ to talk or type below.</div>
   </div>
   <div class="bar">
-    <button id="mic" class="mic" onclick="toggleMic()" title="Talk to Mau-AI">🎙️</button>
+    <button id="mic" class="mic" onclick="toggleMic()" title="Talk to aiDeven">🎙️</button>
     <input id="inp" placeholder="Talk (🎙️) or type in English, Français, Kreol Morisien..." onkeydown="if(event.key==='Enter')send()">
     <button id="snd" onclick="send()">Send</button>
   </div>

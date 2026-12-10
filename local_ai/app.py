@@ -398,7 +398,7 @@ def ollama_tool_schemas() -> list[dict[str, Any]]:
 async def run_agent_react(message: str, history: list[dict[str, str]], model: str = TOOL_MODEL, max_iters: int = MAX_TOOL_ITERS) -> dict[str, Any]:
     t0 = time.perf_counter()
     msgs: list[dict[str, Any]] = [
-        {"role": "system", "content": "You are Mau-AI, a Mauritian AI agent. Call tools for company lookups, VAT stats, tax/customs math, allowlisted APIs, or ingest scans. Chain tools if multiple tasks are asked. Handle ok=false gracefully without fabricating data."}
+        {"role": "system", "content": "You are aiDeven, a Mauritian Executive AI agent. Call tools for company lookups, VAT stats, tax/customs math, allowlisted APIs, or ingest scans. Chain tools if multiple tasks are asked. Handle ok=false gracefully without fabricating data."}
     ]
     for h in history[-6:]:
         if h.get("role") in {"user", "assistant"} and h.get("content"):
@@ -519,7 +519,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     await _HTTP.aclose()
 
 
-app = FastAPI(title="Mau-AI Minimal Sovereign Stack", lifespan=lifespan)
+app = FastAPI(title="aiDeven Local Voice & Directory Engine", lifespan=lifespan)
 
 
 class ChatReq(BaseModel):
@@ -613,7 +613,7 @@ async def chat_sse(req: ChatReq) -> StreamingResponse:
             return
 
         ctx = "\n".join(h["content"][:320] for h in hits)[:RAG_MAX_CHARS]
-        msgs = [{"role": "system", "content": "You are Mau-AI (Mauritius AI: EN/FR/Kreol). Answer concisely from Context only. Cite [File: <name>] as 'Source: <name>'. Never invent missing facts."}]
+        msgs = [{"role": "system", "content": "You are aiDeven (Mauritius Executive AI: EN/FR/Kreol). Answer concisely from Context only. Cite [File: <name>] as 'Source: <name>'. Never invent missing facts."}]
         for h in req.history[-6:]:
             if h.get("role") in {"user", "assistant"} and h.get("content"):
                 msgs.append({"role": h["role"], "content": str(h["content"])[:400]})

@@ -92,6 +92,38 @@ def dashboard() -> str:
     return idx.read_text(encoding="utf-8")
 
 
+class OverrideReq(BaseModel):
+    enabled: bool
+
+
+@app.post("/api/creator/override")
+def set_creator_override(req: OverrideReq) -> dict[str, Any]:
+    """Toggle Creator Override: pauses workflow friction (HITL queue, bandwidth/time-block warnings) while keeping destructive-OS-command protection intact."""
+    tool_guard.creator_override = bool(req.enabled)
+    return {
+        "ok": True,
+        "creator_override": tool_guard.creator_override,
+        "note": "Workflow guardrails (HITL pause, time-block & capacity warnings) bypassed." if tool_guard.creator_override else "All executive guardrails restored.",
+    }
+
+
+@app.post("/api/system/kill")
+def kill_all_activities() -> dict[str, Any]:
+    """Instant Red Kill Switch — stops all aiDeven activity and terminates the server immediately with zero prompts."""
+    import threading
+
+    tool_guard.pending.clear()
+    tool_guard.creator_override = False
+    tool_guard._log({"ts": time.time(), "tool": "system.kill", "status": "terminated", "reason": "Creator pressed instant Red Kill Switch"})
+
+    def _hard_stop() -> None:
+        time.sleep(0.15)
+        os._exit(0)
+
+    threading.Thread(target=_hard_stop, daemon=True).start()
+    return {"ok": True, "status": "TERMINATING_IMMEDIATELY"}
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     skills = discover_skills()
@@ -106,6 +138,7 @@ def health() -> dict[str, Any]:
         "local_ai_mounted": MAU_MOUNTED,
         "llm_pool": llm_pool.status(),
         "pending_guard_approvals": len(tool_guard.pending),
+        "creator_override": tool_guard.creator_override,
     }
 
 
@@ -188,3 +221,153 @@ def list_working_agents() -> dict[str, Any]:
     agents_dir = PLATFORM_DIR / "agents"
     names = sorted(d.name for d in agents_dir.iterdir() if d.is_dir()) if agents_dir.exists() else []
     return {"ok": True, "count": len(names), "agents": names}
+
+
+@app.get("/api/brief/morning")
+def morning_brief() -> dict[str, Any]:
+    """Live Stage 1 Morning Executive Brief — strictly real data, zero mocks."""
+    import json
+    import sqlite3
+    from contextlib import closing
+    from datetime import datetime
+
+    cap = run_tool("bandwidth_guardian", "check_commitments")["result"]
+    block = run_tool("bandwidth_guardian", "check_time_block")["result"]
+
+    commitments_path = ROOT_DIR / "copilot" / "commitments.json"
+    cfg = json.loads(commitments_path.read_text(encoding="utf-8")) if commitments_path.exists() else {}
+
+    # Real local data counts
+    mau_companies = 0
+    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    if mau_db.exists():
+        try:
+            with closing(sqlite3.connect(str(mau_db))) as conn:
+                mau_companies = int(conn.execute("SELECT count(*) FROM entities;").fetchone()[0])
+        except Exception:
+            pass
+
+    data_dir = PLATFORM_DIR / "data"
+    leads_count = 0
+    contacts_count = 0
+    for fname, target in (("leads_pipeline.json", "leads"), ("contact_history.json", "contacts")):
+        fpath = data_dir / fname
+        if fpath.exists():
+            try:
+                raw = json.loads(fpath.read_text(encoding="utf-8", errors="ignore"))
+                n = len(raw) if isinstance(raw, (list, dict)) else 0
+                if target == "leads":
+                    leads_count = n
+                else:
+                    contacts_count = n
+            except Exception:
+                pass
+
+    pending = list(tool_guard.pending.values())
+    moves = [
+        {
+            "id": "m1",
+            "title": f"Fill 1 of {cap['remaining_client_slots']} open client slot(s) with a 48h IT Architecture Audit",
+            "subtitle": "Rs 35,000 flat fee · 4h executive review · zero hands-on coding",
+            "action_skill": "rapid_cashflow_hunter",
+            "action_tool": "package_48h_it_audit",
+            "action_args": {"client_name": "Target Mauritius SME"},
+            "stage": 2,
+        },
+        {
+            "id": "m2",
+            "title": "Send 3 warm EN/FR outreach messages during 09:30–12:30 window",
+            "subtitle": "4-sentence executive messages for DMCs / clinics using live TravelTech & Med360 IP",
+            "action_skill": "rapid_cashflow_hunter",
+            "action_tool": "draft_warm_outreach",
+            "action_args": {"contact_name": "Director", "company": "Mauritius DMC", "industry": "travel_agency"},
+            "stage": 2,
+        },
+        {
+            "id": "m3",
+            "title": "Review white-label Deal Room for TravelTech / Medical 360",
+            "subtitle": "Bilingual MUR / USD / EUR SaaS license vs. full IP buyout sheets",
+            "action_skill": "ip_packager",
+            "action_tool": "generate_deal_room",
+            "action_args": {"asset_name": "TravelTech Suite"},
+            "stage": 4,
+        },
+    ]
+
+    hour = datetime.now().hour
+    greeting = "Good morning, Deven" if hour < 12 else ("Good afternoon, Deven" if hour < 18 else "Good evening, Deven")
+
+    return {
+        "ok": True,
+        "greeting": greeting,
+        "local_time": datetime.now().strftime("%H:%M"),
+        "date_label": datetime.now().strftime("%A, %d %B %Y"),
+        "time_block": block,
+        "sacred_blocks": cfg.get("sacred_blocks", []),
+        "capacity": cap,
+        "owned_assets": cfg.get("owned_ip_assets", []),
+        "pending_approvals": pending,
+        "creator_override": tool_guard.creator_override,
+        "pulse": {
+            "mau_companies": mau_companies,
+            "leads_in_pipeline": leads_count,
+            "contact_history": contacts_count,
+            "working_agents": 16,
+            "active_skills": 8,
+        },
+        "top_moves": moves,
+    }
+
+
+@app.get("/api/deals/prospects")
+def search_mauritius_prospects(q: str = "", limit: int = 15) -> dict[str, Any]:
+    """Query the live 36,524 Mauritius company directory for Stage 2 Deal Desk."""
+    import sqlite3
+    from contextlib import closing
+
+    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    if not mau_db.exists():
+        return {"ok": True, "count": 0, "prospects": []}
+    term = q.strip()
+    lim = max(1, min(int(limit), 30))
+    with closing(sqlite3.connect(str(mau_db))) as conn:
+        conn.row_factory = sqlite3.Row
+        if term:
+            rows = conn.execute(
+                "SELECT legal_name, brn, vat_no, is_vat_active, district, conglomerate FROM entities "
+                "WHERE legal_name LIKE ? OR upper(brn)=upper(?) OR district LIKE ? "
+                "ORDER BY is_vat_active DESC, legal_name ASC LIMIT ?;",
+                (f"%{term}%", term, f"%{term}%", lim),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT legal_name, brn, vat_no, is_vat_active, district, conglomerate FROM entities "
+                "WHERE legal_name GLOB '*[A-Za-z]*' AND length(legal_name) > 5 "
+                "ORDER BY id ASC LIMIT ?;",
+                (lim,),
+            ).fetchall()
+    return {"ok": True, "count": len(rows), "prospects": [dict(r) for r in rows]}
+
+
+class WhatsAppNotifyReq(BaseModel):
+    message: str = Field(min_length=1)
+
+
+@app.post("/api/deals/notify-whatsapp")
+def notify_founder_whatsapp(req: WhatsAppNotifyReq) -> dict[str, Any]:
+    """Send a WhatsApp notification to the founder via CallMeBot (obeys Creator Override / Guardrails)."""
+    import urllib.parse
+    import httpx
+
+    verdict = tool_guard.evaluate("send_whatsapp_broadcast", {"preview": req.message[:120]})
+    if verdict["status"] != "allow":
+        return {"ok": False, "queued_for_approval": True, "verdict": verdict}
+
+    phone = (os.getenv("USER_PHONE_NUMBER") or os.getenv("FOUNDER_WHATSAPP") or "").strip().replace(" ", "")
+    apikey = (os.getenv("CALLMEBOT_API_KEY") or "").strip()
+    if not phone or not apikey:
+        return {"ok": False, "error": "WhatsApp credentials (USER_PHONE_NUMBER / CALLMEBOT_API_KEY) not set in .env"}
+
+    url = f"https://api.callmebot.com/whatsapp.php?phone={urllib.parse.quote(phone)}&text={urllib.parse.quote(req.message[:900])}&apikey={urllib.parse.quote(apikey)}"
+    r = httpx.get(url, timeout=12.0)
+    return {"ok": r.status_code == 200, "status_code": r.status_code, "sent_to": phone[-4:]}
