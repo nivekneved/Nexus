@@ -339,18 +339,26 @@ def search_mauritius_prospects(q: str = "", limit: int = 18, mode: str = "direct
     lim = max(1, min(int(limit), 30))
     with closing(sqlite3.connect(str(mau_db))) as conn:
         conn.row_factory = sqlite3.Row
-        if term:
+        if mode == "domains":
             rows = conn.execute(
                 "SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains FROM entities "
-                "WHERE legal_name LIKE ? OR upper(brn)=upper(?) OR district LIKE ? "
-                "ORDER BY (CASE WHEN phones IS NOT NULL AND length(phones)>2 THEN 0 ELSE 1 END), legal_name ASC LIMIT ?;",
-                (f"%{term}%", term, f"%{term}%", lim),
+                "WHERE domains IS NOT NULL AND length(domains) > 3 "
+                "AND (? = '' OR legal_name LIKE ? OR domains LIKE ? OR district LIKE ?) "
+                "ORDER BY legal_name ASC LIMIT ?;",
+                (term, f"%{term}%", f"%{term}%", f"%{term}%", lim),
+            ).fetchall()
+        elif term:
+            rows = conn.execute(
+                "SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains FROM entities "
+                "WHERE legal_name LIKE ? OR upper(brn)=upper(?) OR district LIKE ? OR domains LIKE ? "
+                "ORDER BY (CASE WHEN domains IS NOT NULL AND length(domains)>3 THEN 0 WHEN phones IS NOT NULL AND length(phones)>2 THEN 1 ELSE 2 END), legal_name ASC LIMIT ?;",
+                (f"%{term}%", term, f"%{term}%", f"%{term}%", lim),
             ).fetchall()
         else:
             rows = conn.execute(
                 "SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains FROM entities "
                 "WHERE legal_name GLOB '*[A-Za-z]*' AND length(legal_name) > 5 "
-                "ORDER BY (CASE WHEN phones IS NOT NULL AND length(phones)>2 THEN 0 ELSE 1 END), id ASC LIMIT ?;",
+                "ORDER BY (CASE WHEN domains IS NOT NULL AND length(domains)>3 THEN 0 WHEN phones IS NOT NULL AND length(phones)>2 THEN 1 ELSE 2 END), id ASC LIMIT ?;",
                 (lim,),
             ).fetchall()
     return {"ok": True, "count": len(rows), "prospects": [dict(r) for r in rows]}
@@ -405,6 +413,16 @@ def send_prospect_email(req: SendEmailReq) -> dict[str, Any]:
         verdict = tool_guard.evaluate("send_external_email", {"to": req.to_email, "subject": req.subject, "company": req.company})
         if verdict["status"] != "allow":
             return {"ok": False, "queued_for_approval": True, "verdict": verdict}
+
+    # Pre-send DNS MX Bounce Shield — blocks NXDOMAIN/dead domains BEFORE Gmail SMTP ever sees them
+    try:
+        import dns.resolver
+        rcpt_domain = req.to_email.strip().split("@", 1)[-1].lower()
+        dns.resolver.resolve(rcpt_domain, "MX", lifetime=4.0)
+    except Exception as mx_exc:
+        err = f"BLOCKED BEFORE SEND (Bounce Shield): Domain '{req.to_email.split('@')[-1]}' has no valid MX record ({type(mx_exc).__name__})."
+        rec = conversations_store.record_outbound(req.to_email, req.company, req.contact_name, req.sent_by, req.subject, req.body, req.lang, "failed", err)
+        return {"ok": False, "blocked_bounce": True, "error": err, "receipt": rec}
 
     user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
     pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()

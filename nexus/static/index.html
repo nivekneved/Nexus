@@ -575,7 +575,7 @@
           </div>
           <div class="chip-row">
             <button class="chip" style="border-color:var(--accent);color:var(--accent);font-weight:700;" id="convChip" onclick="loadConversationsList()">💬 Conversations</button>
-            <button class="chip" style="border-color:var(--emerald);color:var(--emerald);" onclick="loadWarmLeads()">Warm Leads (Emails)</button>
+            <button class="chip" style="border-color:var(--emerald);color:var(--emerald);" onclick="loadDomainCompanies()">🌐 Real Domains (306)</button>
             <button class="chip" onclick="quickSector('')">Top Directory</button>
             <button class="chip" onclick="quickSector('Ebene')">Ebene</button>
             <button class="chip" onclick="quickSector('Port Louis')">Port Louis</button>
@@ -1516,7 +1516,7 @@ Manual admin invoice fix | 1</textarea>
 
     // ---- STAGE 2: DEAL & CASHFLOW DESK LOGIC ----
     let prospectsLoaded = false;
-    let prospectMode = 'warm';
+    let prospectMode = 'domains';
     let activeDealTab = 'outreach';
     let dealDraftEn = '';
     let dealDraftFr = '';
@@ -1530,8 +1530,8 @@ Manual admin invoice fix | 1</textarea>
       generateDealDraft();
     }
 
-    function loadWarmLeads() {
-      prospectMode = 'warm';
+    function loadDomainCompanies() {
+      prospectMode = 'domains';
       searchProspects();
     }
 

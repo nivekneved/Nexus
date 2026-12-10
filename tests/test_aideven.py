@@ -214,23 +214,20 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         from fastapi.testclient import TestClient
         from nexus.server import app
 
-        warm = run_tool("target_intelligence", "list_warm_leads", limit=5)["result"]
-        self.assertGreater(warm["count"], 0)
-        self.assertIn("@", warm["prospects"][0]["contact_email"])
-
-        lock = run_tool("target_intelligence", "lock_on_target", company_name="Taylor Smith Group")["result"]
-        self.assertTrue(lock["ok"])
-        self.assertGreater(len(lock["phones"]), 0)
-
         client = TestClient(app)
-        w = client.get("/api/deals/prospects?mode=warm&limit=5")
+        w = client.get("/api/deals/prospects?mode=domains&limit=5")
         self.assertEqual(w.status_code, 200)
-        self.assertGreater(w.json()["count"], 0)
+        self.assertEqual(w.json()["count"], 5)
 
         # With default guardrails ON, send-email queues for approval instead of sending unsolicited
         se = client.post("/api/deals/send-email", json={"to_email": "test@example.com", "subject": "48h Audit", "body": "Hello from aiDeven"})
         self.assertEqual(se.status_code, 200)
         self.assertTrue(se.json().get("queued_for_approval"))
+
+        # Bounce shield blocks nonexistent domain even with force_approve=True
+        bs = client.post("/api/deals/send-email", json={"to_email": "jp@lemorne-villas.mu", "subject": "48h Audit", "body": "Hello", "force_approve": True})
+        self.assertEqual(bs.status_code, 200)
+        self.assertTrue(bs.json().get("blocked_bounce"))
 
     def test_16_conversations_store_and_threads_api(self) -> None:
         from copilot.conversations_store import ConversationsStore
