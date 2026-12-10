@@ -24,4 +24,4 @@ if __name__ == "__main__":
     host = os.getenv("AIDEVEN_HOST", "127.0.0.1")
     port = int(os.getenv("AIDEVEN_PORT", "8000"))
     print(f"Launching aiDeven Sovereign Command Center at http://{host}:{port}")
-    uvicorn.run("nexus.server:app", host=host, port=port, reload=False)
+    uvicorn.run("nexus.server:app", host=host, port=port, reload=True, reload_dirs=[str(ROOT / "nexus"), str(ROOT / "copilot"), str(ROOT / "skills")])

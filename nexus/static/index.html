@@ -1458,10 +1458,15 @@ Manual admin invoice fix | 1</textarea>
       const q = document.getElementById('prospectSearch').value.trim();
       const r = await fetch(`/api/deals/prospects?q=${encodeURIComponent(q)}&limit=18`);
       const d = await r.json();
-      document.getElementById('prospectCount').textContent = `${d.count} shown`;
+      const rows = Array.isArray(d.prospects) ? d.prospects : [];
+      document.getElementById('prospectCount').textContent = r.ok ? `${rows.length} shown` : 'Restart start.bat';
       const list = document.getElementById('prospectList');
       list.innerHTML = '';
-      for (const p of d.prospects) {
+      if (!r.ok) {
+        list.innerHTML = '<div class="prospect-row"><div class="prospect-name">Server needs 1-time restart</div><div class="prospect-meta">Close the old terminal window and run start.bat to load the new API routes.</div></div>';
+        return;
+      }
+      for (const p of rows) {
         const row = document.createElement('div');
         row.className = 'prospect-row';
         row.innerHTML = `<div class="prospect-name">${p.legal_name}</div><div class="prospect-meta">${p.district || 'Mauritius'} · BRN ${p.brn || '—'}${p.is_vat_active ? ' · VAT Active' : ''}</div>`;
