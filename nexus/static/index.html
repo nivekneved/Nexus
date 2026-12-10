@@ -156,6 +156,24 @@
     .log-list { display: grid; gap: 8px; max-height: 260px; overflow: auto; margin-top: 10px; }
     .log-row { font-size: 0.78rem; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: rgba(128,128,128,0.04); line-height: 1.45; }
 
+    /* Stage 2 Send Receipt & Chat-Style Conversations */
+    .receipt-card {
+      display: none; margin: 12px 0; padding: 13px 15px; border-radius: 12px;
+      border: 1px solid var(--emerald); background: var(--emerald-soft); font-size: 0.84rem; line-height: 1.5;
+    }
+    .receipt-card.open { display: block; }
+    .receipt-card.warn { border-color: var(--amber); background: var(--amber-soft); }
+    .receipt-card.err { border-color: var(--rose); background: rgba(244, 63, 94, 0.14); }
+    .chat-thread {
+      display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow: auto;
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(128,128,128,0.03);
+    }
+    .bubble { max-width: 86%; padding: 12px 14px; border-radius: 14px; font-size: 0.86rem; line-height: 1.5; white-space: pre-wrap; }
+    .bubble.out { align-self: flex-end; background: var(--accent-soft); border: 1px solid var(--accent); border-bottom-right-radius: 4px; }
+    .bubble.in { align-self: flex-start; background: var(--emerald-soft); border: 1px solid var(--emerald); border-bottom-left-radius: 4px; }
+    .bubble.fail { border-color: var(--rose); background: rgba(244,63,94,0.14); }
+    .bubble-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; display: flex; justify-content: space-between; gap: 12px; }
+
     .controls { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
       border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
@@ -556,22 +574,26 @@
             <button class="btn-primary" onclick="searchProspects()">Find</button>
           </div>
           <div class="chip-row">
+            <button class="chip" style="border-color:var(--accent);color:var(--accent);font-weight:700;" id="convChip" onclick="loadConversationsList()">💬 Conversations</button>
             <button class="chip" style="border-color:var(--emerald);color:var(--emerald);" onclick="loadWarmLeads()">Warm Leads (Emails)</button>
             <button class="chip" onclick="quickSector('')">Top Directory</button>
             <button class="chip" onclick="quickSector('Ebene')">Ebene</button>
             <button class="chip" onclick="quickSector('Port Louis')">Port Louis</button>
             <button class="chip" onclick="quickSector('Medical')">Medical</button>
-            <button class="chip" onclick="quickSector('Logistics')">Logistics</button>
           </div>
           <div class="prospect-list" id="prospectList"></div>
         </div>
 
-        <!-- Right: 1-Click Bilingual EN/FR Composer -->
+        <!-- Right: 1-Click Bilingual EN/FR Composer OR Client Conversation Thread -->
         <div class="card span-7">
-          <div class="card-head">
-            <span class="card-title">Bilingual Offer Composer (EN / FR)</span>
-            <span style="font-size:0.78rem;color:var(--muted);">Zero coding · Flat-fee MUR / EUR / USD</span>
-          </div>
+          <div id="dealComposerPanel">
+            <div class="card-head">
+              <span class="card-title">Bilingual Offer Composer (EN / FR)</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="chip" onclick="syncClientReplies()">🔄 Sync Replies</button>
+                <span style="font-size:0.78rem;color:var(--muted);">Zero coding · MUR / EUR / USD</span>
+              </div>
+            </div>
 
           <div class="tab-row">
             <button class="tab-btn active" id="tab-outreach" onclick="setDealTab('outreach', this)">4-Sentence Outreach</button>
@@ -608,6 +630,9 @@
             <span id="dealStatus" style="font-size:0.8rem;color:var(--muted);"></span>
           </div>
 
+          <!-- Instant Visible Send Receipt / Inline Approval Card -->
+          <div class="receipt-card" id="sendReceiptCard"></div>
+
           <div class="bilingual-grid">
             <div>
               <div class="pane-lbl"><span>English</span><button class="chip" onclick="copyText(dealDraftEn)">Copy EN</button></div>
@@ -616,6 +641,36 @@
             <div>
               <div class="pane-lbl"><span>Français</span><button class="chip" onclick="copyText(dealDraftFr)">Copy FR</button></div>
               <div class="draft-pane" id="draftFr">Sélectionnez une entreprise à gauche puis cliquez sur « Generate EN / FR Offer ».</div>
+            </div>
+          </div>
+          </div> <!-- /dealComposerPanel -->
+
+          <!-- Client Conversation Thread View (WhatsApp/Gmail Style) -->
+          <div id="dealThreadPanel" style="display:none;">
+            <div class="card-head">
+              <div>
+                <div class="card-title" id="thCompany" style="color:var(--accent);">Client Conversation</div>
+                <div id="thMeta" style="font-size:0.8rem;color:var(--muted);margin-top:2px;"></div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="chip" onclick="syncClientReplies()">🔄 Sync Replies</button>
+                <button class="chip" onclick="setThreadStatus('follow_up')">Follow-Up</button>
+                <button class="chip" style="border-color:var(--emerald);color:var(--emerald);" onclick="setThreadStatus('won')">✓ Mark Won</button>
+                <button class="chip" onclick="showComposerPanel()">← Composer</button>
+              </div>
+            </div>
+
+            <div class="chat-thread" id="chatThreadBox"></div>
+
+            <div style="margin-top:12px;">
+              <input class="field-input" id="replySubject" placeholder="Reply Subject" />
+              <textarea class="field-input" id="replyBody" rows="3" placeholder="Type your reply or click Draft EN/FR Follow-Up..."></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;">
+                <button class="btn-primary" style="background:var(--emerald);color:#fff;" onclick="sendThreadReply()">✉️ Send Reply Now</button>
+                <button class="btn-ghost" onclick="prefillFollowUp('en')">Draft EN Follow-Up</button>
+                <button class="btn-ghost" onclick="prefillFollowUp('fr')">Draft FR Follow-Up</button>
+                <span id="replyStatus" style="font-size:0.8rem;color:var(--muted);"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -1555,32 +1610,164 @@ Manual admin invoice fix | 1</textarea>
         `<strong>Sales Angle:</strong> ${res.recommended_sales_angle || ''}`;
     }
 
-    async function sendEmailToProspect(lang) {
+    let pendingEmailPayload = null;
+    let activeThreadEmail = '';
+    let activeThreadCompany = '';
+
+    function showComposerPanel() {
+      document.getElementById('dealComposerPanel').style.display = 'block';
+      document.getElementById('dealThreadPanel').style.display = 'none';
+    }
+
+    async function loadConversationsList() {
+      prospectMode = 'conversations';
+      const q = document.getElementById('prospectSearch').value.trim();
+      const r = await fetch(`/api/deals/conversations?q=${encodeURIComponent(q)}`);
+      const d = await r.json();
+      const threads = d.threads || [];
+      document.getElementById('prospectCount').textContent = `${threads.length} contacted`;
+      document.getElementById('convChip').textContent = `💬 Conversations (${threads.length})`;
+      const list = document.getElementById('prospectList');
+      list.innerHTML = '';
+      if (!threads.length) {
+        list.innerHTML = '<div class="prospect-row"><div class="prospect-name">No clients contacted yet</div><div class="prospect-meta">Select a Warm Lead and send your first EN/FR email to start a tracked conversation.</div></div>';
+        return;
+      }
+      for (const t of threads) {
+        const row = document.createElement('div');
+        row.className = 'prospect-row';
+        const pill = t.status === 'replied' ? '🔥 REPLIED' : (t.status === 'won' ? '✓ WON' : t.status.toUpperCase());
+        row.innerHTML = `<div class="prospect-name">${escHtml(t.company)} <span style="font-size:0.72rem;color:var(--accent);">[${pill}]</span></div><div class="prospect-meta">✉ ${escHtml(t.client_email)} · ${t.msg_count} msg(s) · ${escHtml(t.last_time)}</div><div class="prospect-meta" style="opacity:0.8;">${escHtml(t.last_preview)}</div>`;
+        row.onclick = () => {
+          document.querySelectorAll('.prospect-row').forEach(x => x.classList.remove('selected'));
+          row.classList.add('selected');
+          openConversationThread(t.client_email);
+        };
+        list.appendChild(row);
+      }
+    }
+
+    async function openConversationThread(emailAddr) {
+      activeThreadEmail = emailAddr;
+      document.getElementById('dealComposerPanel').style.display = 'none';
+      document.getElementById('dealThreadPanel').style.display = 'block';
+      const r = await fetch(`/api/deals/conversations/${encodeURIComponent(emailAddr)}`);
+      const d = await r.json();
+      const th = d.thread || {};
+      activeThreadCompany = th.company || emailAddr;
+      document.getElementById('thCompany').textContent = `${activeThreadCompany} · [${(th.status || 'sent').toUpperCase()}]`;
+      document.getElementById('thMeta').textContent = `${emailAddr} · Contact: ${th.contact_name || 'Director'}`;
+      const lastSubj = (d.messages || []).slice(-1)[0]?.subject || '48-Hour Executive IT Architecture Audit';
+      document.getElementById('replySubject').value = lastSubj.startsWith('Re:') ? lastSubj : `Re: ${lastSubj}`;
+
+      const box = document.getElementById('chatThreadBox');
+      box.innerHTML = '';
+      for (const m of (d.messages || [])) {
+        const b = document.createElement('div');
+        const isOut = m.direction === 'outbound';
+        b.className = `bubble ${isOut ? 'out' : 'in'}${m.delivery_status === 'failed' ? ' fail' : ''}`;
+        const statusTag = m.delivery_status === 'sent' ? '✓ Sent' : (m.delivery_status === 'failed' ? `✗ Failed (${m.error_detail})` : '⬇ Client Reply');
+        b.innerHTML = `<div class="bubble-meta"><strong>${escHtml(m.sender_label)}</strong><span>${escHtml(m.iso_time)} · ${escHtml(statusTag)}</span></div>` +
+                      `<div style="font-size:0.78rem;font-weight:600;margin-bottom:4px;opacity:0.85;">${escHtml(m.subject)}</div>` +
+                      `<div>${escHtml(m.body)}</div>`;
+        box.appendChild(b);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function syncClientReplies() {
+      document.getElementById('dealStatus').textContent = 'Syncing IMAP inbox for client replies...';
+      const r = await fetch('/api/deals/conversations/sync-replies', { method: 'POST' });
+      const d = await r.json();
+      const msg = d.ok ? `Inbox synced: ${d.new_replies} new reply(s) found.` : (d.error || 'Sync failed.');
+      document.getElementById('dealStatus').textContent = msg;
+      const rs = document.getElementById('replyStatus');
+      if (rs) rs.textContent = msg;
+      if (prospectMode === 'conversations') loadConversationsList();
+      if (activeThreadEmail && document.getElementById('dealThreadPanel').style.display === 'block') openConversationThread(activeThreadEmail);
+    }
+
+    async function setThreadStatus(status) {
+      if (!activeThreadEmail) return;
+      await fetch(`/api/deals/conversations/${encodeURIComponent(activeThreadEmail)}/status`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status })
+      });
+      openConversationThread(activeThreadEmail);
+      loadConversationsList();
+    }
+
+    function prefillFollowUp(lang) {
+      document.getElementById('replyBody').value = lang === 'fr'
+        ? `Bonjour,\n\nJe me permets un bref suivi suite à mon message concernant l'Audit Express 48h Architecture IT & Risques Prestataires pour ${activeThreadCompany}.\n\nUn échange de 15 minutes entre 09h30 et 12h30 cette semaine vous conviendrait-il ?\n\nCordialement,\nKaruna Deven Pawaray`
+        : `Hi,\n\nQuick follow-up on my note regarding the 48-Hour Executive IT Architecture & Vendor Risk Audit for ${activeThreadCompany}.\n\nWould a brief 15-minute call in my 09:30–12:30 MUT window this week be useful?\n\nBest regards,\nKaruna Deven Pawaray`;
+    }
+
+    async function sendThreadReply() {
+      const body = document.getElementById('replyBody').value.trim();
+      const subject = document.getElementById('replySubject').value.trim() || 'Follow-up';
+      if (!activeThreadEmail || !body) return;
+      document.getElementById('replyStatus').textContent = 'Sending reply...';
+      const r = await fetch('/api/deals/send-email', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to_email: activeThreadEmail, subject, body, company: activeThreadCompany, sent_by: 'Deven (Direct Reply)', force_approve: true })
+      });
+      const d = await r.json();
+      document.getElementById('replyStatus').textContent = d.ok ? `✓ Sent at ${d.sent_at}` : (d.error || 'Failed');
+      if (d.ok) document.getElementById('replyBody').value = '';
+      openConversationThread(activeThreadEmail);
+      loadConversationsList();
+    }
+
+    async function sendEmailToProspect(lang, forceApprove) {
+      showComposerPanel();
       const to_email = document.getElementById('dealEmail').value.trim();
       const subject = document.getElementById('dealSubject').value.trim() || '48-Hour Executive IT Architecture & Vendor Risk Audit';
       const company = document.getElementById('dealCompany').value.trim();
+      const contact_name = document.getElementById('dealContact').value.trim() || 'Director';
       const body = lang === 'fr' ? dealDraftFr : dealDraftEn;
+      const card = document.getElementById('sendReceiptCard');
+
       if (!to_email || !to_email.includes('@')) {
-        document.getElementById('dealStatus').textContent = 'Enter a recipient email or click 🎯 Lock On Target first.';
+        card.className = 'receipt-card open warn';
+        card.innerHTML = '<strong>⚠ Missing Email:</strong> Enter a recipient email or click <strong>🎯 Lock On Target</strong> first.';
         return;
       }
       if (!body) {
-        document.getElementById('dealStatus').textContent = 'Generate an offer draft first.';
+        card.className = 'receipt-card open warn';
+        card.innerHTML = '<strong>⚠ No Draft Yet:</strong> Click <strong>Generate EN / FR Offer</strong> first.';
         return;
       }
-      document.getElementById('dealStatus').textContent = `Sending ${lang.toUpperCase()} email to ${to_email}...`;
+
+      pendingEmailPayload = { to_email, subject, body, company, contact_name, lang, sent_by: 'Deven (Deal Desk)' };
+      card.className = 'receipt-card open';
+      card.innerHTML = `Sending ${lang.toUpperCase()} email to <strong>${escHtml(to_email)}</strong>...`;
+
       const r = await fetch('/api/deals/send-email', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ to_email, subject, body, company })
+        body: JSON.stringify({ ...pendingEmailPayload, force_approve: !!forceApprove })
       });
       const d = await r.json();
+
       if (d.queued_for_approval) {
-        document.getElementById('dealStatus').textContent = 'Paused in Approvals Waiting (Stage 1) — approve there or toggle ⚡ Creator Override for instant send.';
+        card.className = 'receipt-card open warn';
+        card.innerHTML =
+          `<strong>⏳ Guardrail Pause — Ready to Send to ${escHtml(to_email)}</strong><br>` +
+          `Subject: ${escHtml(subject)}<br>` +
+          `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">` +
+          `<button class="btn-primary" style="background:var(--emerald);color:#fff;" onclick="sendEmailToProspect('${lang}', true)">✓ Approve &amp; Send Now</button>` +
+          `<span style="font-size:0.78rem;color:var(--muted);align-self:center;">Or turn on ⚡ Creator Override in the top bar for instant 1-click sends.</span></div>`;
         loadMorningBrief();
       } else if (d.ok) {
-        document.getElementById('dealStatus').textContent = `✓ Sent to ${d.sent_to}!`;
+        card.className = 'receipt-card open';
+        card.innerHTML =
+          `<strong>✓ EMAIL SENT SUCCESSFULLY</strong> (${escHtml(d.sent_at)})<br>` +
+          `<strong>From:</strong> ${escHtml(d.from)} (${escHtml(d.sent_by)}) → <strong>To:</strong> ${escHtml(d.sent_to)}<br>` +
+          `<strong>Subject:</strong> ${escHtml(d.subject)}<br>` +
+          `<div style="margin-top:8px;"><button class="chip" onclick="openConversationThread('${escHtml(d.sent_to)}')">💬 Open Conversation Thread →</button></div>`;
+        loadConversationsList();
       } else {
-        document.getElementById('dealStatus').textContent = d.error || 'Email send failed.';
+        card.className = 'receipt-card open err';
+        card.innerHTML = `<strong>✗ SEND FAILED</strong><br>${escHtml(d.error || 'Unknown SMTP error')}<br><span style="font-size:0.78rem;">Logged in Conversations &amp; Self-Heal Error Journal.</span>`;
       }
     }
 

@@ -1,0 +1,272 @@
+"""
+aiDeven Client Conversations Ledger & Live IMAP Reply Sync
+----------------------------------------------------------
+SQLite-backed conversation history per contacted client:
+  - Tracks every outbound email (who sent it, EN/FR, delivery status, exact timestamp, SMTP receipt/error)
+  - Syncs real inbound client replies from IMAP inbox matched by contacted email address
+  - Deduplicates replies via RFC822 Message-ID
+"""
+
+from __future__ import annotations
+
+import email
+import imaplib
+import os
+import sqlite3
+import time
+from contextlib import closing
+from email.header import decode_header
+from email.utils import parseaddr
+from pathlib import Path
+from typing import Any
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_CONV_DB = ROOT_DIR / "nexus" / "data" / "conversations.db"
+
+
+class ConversationsStore:
+    def __init__(self, db_path: Path = DEFAULT_CONV_DB) -> None:
+        self.db_path = db_path
+        self._init_db()
+
+    def _init_db(self) -> None:
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(str(self.db_path))) as conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS threads (
+                    client_email TEXT PRIMARY KEY,
+                    company TEXT NOT NULL DEFAULT '',
+                    contact_name TEXT NOT NULL DEFAULT 'Director',
+                    status TEXT NOT NULL DEFAULT 'sent',
+                    last_activity_ts REAL NOT NULL DEFAULT 0,
+                    last_preview TEXT NOT NULL DEFAULT ''
+                );
+                CREATE TABLE IF NOT EXISTS messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    client_email TEXT NOT NULL,
+                    direction TEXT NOT NULL,
+                    sender_label TEXT NOT NULL,
+                    subject TEXT NOT NULL DEFAULT '',
+                    body TEXT NOT NULL DEFAULT '',
+                    lang TEXT NOT NULL DEFAULT 'en',
+                    delivery_status TEXT NOT NULL DEFAULT 'sent',
+                    error_detail TEXT NOT NULL DEFAULT '',
+                    message_id TEXT UNIQUE,
+                    ts REAL NOT NULL,
+                    iso_time TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_messages_email ON messages(client_email, ts);
+                """
+            )
+            conn.commit()
+
+    def record_outbound(
+        self,
+        client_email: str,
+        company: str,
+        contact_name: str,
+        sender_label: str,
+        subject: str,
+        body: str,
+        lang: str = "en",
+        delivery_status: str = "sent",
+        error_detail: str = "",
+    ) -> dict[str, Any]:
+        addr = client_email.strip().lower()
+        now = time.time()
+        iso = time.strftime("%Y-%m-%d %H:%M:%S")
+        preview = (body or subject).replace("\n", " ").strip()[:140]
+        thread_status = "sent" if delivery_status == "sent" else "failed"
+
+        with closing(sqlite3.connect(str(self.db_path))) as conn:
+            conn.execute(
+                """
+                INSERT INTO threads(client_email, company, contact_name, status, last_activity_ts, last_preview)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(client_email) DO UPDATE SET
+                    company = CASE WHEN excluded.company <> '' THEN excluded.company ELSE threads.company END,
+                    contact_name = CASE WHEN excluded.contact_name <> '' THEN excluded.contact_name ELSE threads.contact_name END,
+                    status = CASE WHEN threads.status = 'won' THEN 'won' ELSE excluded.status END,
+                    last_activity_ts = excluded.last_activity_ts,
+                    last_preview = excluded.last_preview;
+                """,
+                (addr, company or addr, contact_name or "Director", thread_status, now, preview),
+            )
+            cur = conn.execute(
+                """
+                INSERT INTO messages(client_email, direction, sender_label, subject, body, lang, delivery_status, error_detail, ts, iso_time)
+                VALUES (?, 'outbound', ?, ?, ?, ?, ?, ?, ?, ?);
+                """,
+                (addr, sender_label, subject, body, lang, delivery_status, error_detail, now, iso),
+            )
+            msg_id = cur.lastrowid
+            conn.commit()
+
+        return {
+            "id": msg_id,
+            "client_email": addr,
+            "company": company or addr,
+            "direction": "outbound",
+            "sender_label": sender_label,
+            "subject": subject,
+            "body": body,
+            "lang": lang,
+            "delivery_status": delivery_status,
+            "error_detail": error_detail,
+            "iso_time": iso,
+        }
+
+    def record_inbound(
+        self,
+        client_email: str,
+        sender_label: str,
+        subject: str,
+        body: str,
+        message_id: str | None = None,
+    ) -> bool:
+        addr = client_email.strip().lower()
+        now = time.time()
+        iso = time.strftime("%Y-%m-%d %H:%M:%S")
+        preview = (body or subject).replace("\n", " ").strip()[:140]
+
+        with closing(sqlite3.connect(str(self.db_path))) as conn:
+            if message_id:
+                exists = conn.execute("SELECT 1 FROM messages WHERE message_id = ?;", (message_id,)).fetchone()
+                if exists:
+                    return False
+            conn.execute(
+                """
+                INSERT INTO threads(client_email, company, contact_name, status, last_activity_ts, last_preview)
+                VALUES (?, ?, ?, 'replied', ?, ?)
+                ON CONFLICT(client_email) DO UPDATE SET
+                    status = CASE WHEN threads.status = 'won' THEN 'won' ELSE 'replied' END,
+                    last_activity_ts = excluded.last_activity_ts,
+                    last_preview = excluded.last_preview;
+                """,
+                (addr, addr, sender_label or addr, now, preview),
+            )
+            conn.execute(
+                """
+                INSERT INTO messages(client_email, direction, sender_label, subject, body, lang, delivery_status, error_detail, message_id, ts, iso_time)
+                VALUES (?, 'inbound', ?, ?, ?, '', 'received', '', ?, ?, ?);
+                """,
+                (addr, sender_label or addr, subject, body, message_id, now, iso),
+            )
+            conn.commit()
+        return True
+
+    def list_threads(self, query: str = "", status: str = "") -> list[dict[str, Any]]:
+        q = query.strip().lower()
+        st = status.strip().lower()
+        with closing(sqlite3.connect(str(self.db_path))) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                """
+                SELECT t.*,
+                       (SELECT count(*) FROM messages m WHERE m.client_email = t.client_email) AS msg_count,
+                       (SELECT count(*) FROM messages m WHERE m.client_email = t.client_email AND m.direction = 'inbound') AS reply_count
+                FROM threads t
+                ORDER BY t.last_activity_ts DESC
+                LIMIT 100;
+                """
+            ).fetchall()
+        out = []
+        for r in rows:
+            item = dict(r)
+            if st and item["status"].lower() != st:
+                continue
+            if q and q not in item["company"].lower() and q not in item["client_email"].lower() and q not in item["last_preview"].lower():
+                continue
+            item["last_time"] = time.strftime("%Y-%m-%d %H:%M", time.localtime(item["last_activity_ts"])) if item["last_activity_ts"] else ""
+            out.append(item)
+        return out
+
+    def get_thread(self, client_email: str) -> dict[str, Any]:
+        addr = client_email.strip().lower()
+        with closing(sqlite3.connect(str(self.db_path))) as conn:
+            conn.row_factory = sqlite3.Row
+            t = conn.execute("SELECT * FROM threads WHERE client_email = ?;", (addr,)).fetchone()
+            msgs = conn.execute(
+                "SELECT * FROM messages WHERE client_email = ? ORDER BY ts ASC, id ASC;",
+                (addr,),
+            ).fetchall()
+        return {
+            "ok": True,
+            "thread": dict(t) if t else {"client_email": addr, "company": addr, "contact_name": "Director", "status": "new"},
+            "messages": [dict(m) for m in msgs],
+        }
+
+    def update_status(self, client_email: str, status: str) -> dict[str, Any]:
+        allowed = {"sent", "replied", "follow_up", "won", "archived"}
+        st = status.strip().lower()
+        if st not in allowed:
+            raise ValueError(f"Invalid status '{status}'. Allowed: {sorted(allowed)}")
+        addr = client_email.strip().lower()
+        with closing(sqlite3.connect(str(self.db_path))) as conn:
+            conn.execute("UPDATE threads SET status = ? WHERE client_email = ?;", (st, addr))
+            conn.commit()
+        return {"ok": True, "client_email": addr, "status": st}
+
+    def sync_imap_replies(self, max_check: int = 40) -> dict[str, Any]:
+        """Check IMAP inbox for real replies from any contacted client email."""
+        user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
+        pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
+        host = (os.getenv("IMAP_SERVER") or "imap.gmail.com").strip()
+        if not user or not pwd:
+            return {"ok": False, "error": "IMAP credentials (EMAIL_USER / EMAIL_PASSWORD) not set in .env", "new_replies": 0}
+
+        known = {t["client_email"].lower() for t in self.list_threads()}
+        if not known:
+            return {"ok": True, "checked": 0, "new_replies": 0, "note": "No contacted clients yet."}
+
+        new_replies: list[dict[str, str]] = []
+        try:
+            with imaplib.IMAP4_SSL(host, 993) as imap:
+                imap.login(user, pwd)
+                imap.select("INBOX", readonly=True)
+                typ, data = imap.search(None, "ALL")
+                if typ != "OK" or not data or not data[0]:
+                    return {"ok": True, "checked": 0, "new_replies": 0}
+                ids = data[0].split()[-max_check:]
+                for num in reversed(ids):
+                    typ2, msg_data = imap.fetch(num, "(RFC822)")
+                    if typ2 != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
+                        continue
+                    msg = email.message_from_bytes(msg_data[0][1])
+                    sender_name, sender_addr = parseaddr(msg.get("From", ""))
+                    sender_addr = sender_addr.strip().lower()
+                    if sender_addr not in known:
+                        continue
+                    mid = (msg.get("Message-ID") or f"imap_{num.decode()}").strip()
+                    raw_subj = msg.get("Subject", "")
+                    subj_parts = decode_header(raw_subj)
+                    subj = "".join(
+                        p.decode(enc or "utf-8", errors="ignore") if isinstance(p, bytes) else str(p)
+                        for p, enc in subj_parts
+                    )
+                    body = ""
+                    if msg.is_multipart():
+                        for part in msg.walk():
+                            if part.get_content_type() == "text/plain" and "attachment" not in str(part.get("Content-Disposition", "")):
+                                payload = part.get_payload(decode=True)
+                                if payload:
+                                    body = payload.decode("utf-8", errors="ignore")
+                                    break
+                    else:
+                        payload = msg.get_payload(decode=True)
+                        if payload:
+                            body = payload.decode("utf-8", errors="ignore")
+
+                    inserted = self.record_inbound(
+                        client_email=sender_addr,
+                        sender_label=sender_name or sender_addr,
+                        subject=subj,
+                        body=body.strip()[:3000],
+                        message_id=mid,
+                    )
+                    if inserted:
+                        new_replies.append({"from": sender_addr, "subject": subj})
+            return {"ok": True, "checked": len(ids), "new_replies": len(new_replies), "replies": new_replies}
+        except Exception as exc:
+            return {"ok": False, "error": f"IMAP sync failed: {exc}", "new_replies": 0}

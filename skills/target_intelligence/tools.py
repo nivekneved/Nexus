@@ -76,6 +76,55 @@ def _check_mx(domain: str) -> tuple[bool, str]:
         return False, f"MX lookup unavailable ({type(exc).__name__})"
 
 
+def _passive_osint_dns_and_ct(domain: str) -> dict[str, Any]:
+    """Passive, ethical B2B OSINT: DNS TXT stack + DMARC security posture + Certificate Transparency subdomains."""
+    stack: list[str] = []
+    security_gaps: list[str] = []
+    subdomains: list[str] = []
+    try:
+        import dns.resolver
+        txt_records = [str(r).lower() for r in dns.resolver.resolve(domain, "TXT", lifetime=3.5)]
+        joined = " ".join(txt_records)
+        for label, needle in (
+            ("Google Workspace", "google-site-verification"),
+            ("Microsoft 365", "ms="),
+            ("SPF Configured", "v=spf1"),
+            ("HubSpot", "hubspot"),
+            ("Zoho", "zoho"),
+            ("Mailchimp", "mandrill"),
+        ):
+            if needle in joined:
+                stack.append(label)
+        if "v=spf1" not in joined:
+            security_gaps.append("Missing SPF email authentication record")
+        try:
+            dmarc = [str(r).lower() for r in dns.resolver.resolve(f"_dmarc.{domain}", "TXT", lifetime=3.0)]
+            if not any("v=dmarc1" in d for d in dmarc):
+                security_gaps.append("Missing DMARC anti-spoofing policy")
+        except Exception:
+            security_gaps.append("Missing DMARC anti-spoofing policy (prime 48h IT Security Audit finding)")
+    except Exception:
+        pass
+
+    try:
+        with httpx.Client(timeout=5.0, headers={"User-Agent": "aiDeven-B2B-OSINT/1.0"}) as client:
+            r = client.get(f"https://crt.sh/?q=%.{domain}&output=json")
+            if r.status_code == 200:
+                seen_sub: set[str] = set()
+                for entry in r.json()[:80]:
+                    for sub in str(entry.get("name_value", "")).splitlines():
+                        sub = sub.strip().lower()
+                        if sub and "*" not in sub and sub != domain and sub not in seen_sub:
+                            seen_sub.add(sub)
+                            subdomains.append(sub)
+                        if len(subdomains) >= 10:
+                            break
+    except Exception:
+        pass
+
+    return {"dns_stack": stack, "security_gaps": security_gaps, "subdomains": subdomains}
+
+
 def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
     """Lock onto a target company: pull all local records (mau.db + CRM + contact history), politely enrich public website & MX, and craft a sales angle."""
     comp = company_name.strip()
@@ -162,11 +211,19 @@ def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
                         tech_signals.append("No visible WhatsApp automation widget (strong 14-day WhatsApp Add-On angle)")
                     if "cookie" not in low_body and "privacy" not in low_body:
                         tech_signals.append("No visible Mauritius DPA 2017 / privacy notice (strong 48h Compliance Audit angle)")
+                    if not resp.headers.get("strict-transport-security"):
+                        tech_signals.append("Missing HSTS security header")
+                    if resp.headers.get("x-powered-by"):
+                        tech_signals.append(f"Exposes server stack header ({resp.headers.get('x-powered-by')})")
         except Exception:
             pass
 
-    # 5. Real DNS MX verification
+    # 5. Real DNS MX + Passive B2B OSINT (TXT stack, DMARC, Certificate Transparency subdomains)
     mx_ok, mx_note = _check_mx(clean_domain) if clean_domain else (False, "No domain found yet — enter email or website manually")
+    osint = _passive_osint_dns_and_ct(clean_domain) if clean_domain else {"dns_stack": [], "security_gaps": [], "subdomains": []}
+    for gap in osint["security_gaps"]:
+        if gap not in tech_signals:
+            tech_signals.append(gap)
 
     # Suggest fallback executive email pattern if domain has valid MX but no scraped email
     suggested_email = emails[0] if emails else (f"info@{clean_domain}" if clean_domain and mx_ok else "")
@@ -192,6 +249,8 @@ def lock_on_target(company_name: str, domain: str = "") -> dict[str, Any]:
         "mx_note": mx_note,
         "prior_contacts_found": prior_contacts,
         "tech_signals": tech_signals,
+        "dns_stack": osint["dns_stack"],
+        "subdomains": osint["subdomains"],
         "recommended_sales_angle": sales_angle,
     }
 

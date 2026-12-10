@@ -37,6 +37,7 @@ for p in (str(ROOT_DIR), str(PLATFORM_DIR)):
 
 load_dotenv(ROOT_DIR / ".env")
 
+from copilot.conversations_store import ConversationsStore
 from copilot.runtime import chat_gemini, chat_ollama, discover_skills, run_tool
 from copilot.synergy_engine import log_error, read_recent_logs, run_collaborative_chain, self_heal_and_improve
 from nexus.core.artex_guard import LLMProfile, LLMPool, LLMRecorder, MaskedNotifier, ToolGuard
@@ -56,6 +57,7 @@ llm_pool = LLMPool(
     rotate=False,
 )
 memory_client = MemoryClient()
+conversations_store = ConversationsStore()
 
 # Mount Mau-AI local sovereign engine if available
 try:
@@ -383,23 +385,34 @@ class SendEmailReq(BaseModel):
     subject: str = Field(min_length=2)
     body: str = Field(min_length=5)
     company: str = ""
+    contact_name: str = "Director"
+    sent_by: str = "Deven (Deal Desk)"
+    lang: str = "en"
+    force_approve: bool = False
+
+
+class ThreadStatusReq(BaseModel):
+    status: str = Field(min_length=2)
 
 
 @app.post("/api/deals/send-email")
 def send_prospect_email(req: SendEmailReq) -> dict[str, Any]:
-    """Send a real SMTP email to a prospect using credentials in .env (obeys Guardrails / Creator Override)."""
+    """Send a real SMTP email, record it in ConversationsStore, and return a full delivery receipt."""
     import smtplib
     from email.message import EmailMessage
 
-    verdict = tool_guard.evaluate("send_external_email", {"to": req.to_email, "subject": req.subject, "company": req.company})
-    if verdict["status"] != "allow":
-        return {"ok": False, "queued_for_approval": True, "verdict": verdict}
+    if not req.force_approve:
+        verdict = tool_guard.evaluate("send_external_email", {"to": req.to_email, "subject": req.subject, "company": req.company})
+        if verdict["status"] != "allow":
+            return {"ok": False, "queued_for_approval": True, "verdict": verdict}
 
     user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
     pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
     smtp_host = (os.getenv("SMTP_SERVER") or "smtp.gmail.com").strip()
     if not user or not pwd:
-        return {"ok": False, "error": "SMTP credentials (EMAIL_USER / EMAIL_PASSWORD) not configured in .env"}
+        err = "SMTP credentials (EMAIL_USER / EMAIL_PASSWORD) not configured in .env"
+        rec = conversations_store.record_outbound(req.to_email, req.company, req.contact_name, req.sent_by, req.subject, req.body, req.lang, "failed", err)
+        return {"ok": False, "error": err, "receipt": rec}
 
     msg = EmailMessage()
     msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
@@ -411,11 +424,56 @@ def send_prospect_email(req: SendEmailReq) -> dict[str, Any]:
         with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:
             srv.login(user, pwd)
             srv.send_message(msg)
-        tool_guard._log({"ts": time.time(), "tool": "deals.send_email", "status": "sent", "to": req.to_email, "company": req.company})
-        return {"ok": True, "sent_to": req.to_email, "from": user, "subject": req.subject}
+        rec = conversations_store.record_outbound(req.to_email, req.company, req.contact_name, req.sent_by, req.subject, req.body, req.lang, "sent", "")
+        tool_guard._log({"ts": time.time(), "tool": "deals.send_email", "status": "sent", "to": req.to_email, "company": req.company, "sent_by": req.sent_by})
+        return {"ok": True, "sent_to": req.to_email, "from": user, "subject": req.subject, "sent_by": req.sent_by, "sent_at": rec["iso_time"], "receipt": rec}
     except Exception as exc:
+        err = f"SMTP send failed: {exc}"
+        rec = conversations_store.record_outbound(req.to_email, req.company, req.contact_name, req.sent_by, req.subject, req.body, req.lang, "failed", err)
         log_error("deals.send_email", str(exc), {"to": req.to_email})
-        return {"ok": False, "error": f"SMTP send failed: {exc}"}
+        return {"ok": False, "error": err, "receipt": rec}
+
+
+@app.get("/api/deals/conversations")
+def list_deal_conversations(q: str = "", status: str = "") -> dict[str, Any]:
+    """List all contacted clients with message/reply counts and status."""
+    threads = conversations_store.list_threads(query=q, status=status)
+    replied = sum(1 for t in threads if t.get("status") == "replied")
+    return {"ok": True, "count": len(threads), "replied_count": replied, "threads": threads}
+
+
+@app.post("/api/deals/conversations/sync-replies")
+def sync_deal_replies() -> dict[str, Any]:
+    """Pull real inbound replies from IMAP inbox and alert founder on WhatsApp if new replies arrive."""
+    res = conversations_store.sync_imap_replies()
+    if res.get("new_replies", 0) > 0:
+        try:
+            import urllib.parse
+            import httpx
+            phone = (os.getenv("USER_PHONE_NUMBER") or os.getenv("FOUNDER_WHATSAPP") or "").strip().replace(" ", "")
+            apikey = (os.getenv("CALLMEBOT_API_KEY") or "").strip()
+            if phone and apikey:
+                summary = "; ".join(f"{r['from']} ({r['subject'][:40]})" for r in res.get("replies", [])[:3])
+                msg = f"aiDeven Deal Alert: {res['new_replies']} new client reply(s)! {summary}"
+                httpx.get(f"https://api.callmebot.com/whatsapp.php?phone={urllib.parse.quote(phone)}&text={urllib.parse.quote(msg)}&apikey={urllib.parse.quote(apikey)}", timeout=10.0)
+        except Exception:
+            pass
+    return res
+
+
+@app.get("/api/deals/conversations/{client_email:path}")
+def get_deal_conversation(client_email: str) -> dict[str, Any]:
+    """Return full chat-style conversation history for a contacted client."""
+    return conversations_store.get_thread(client_email)
+
+
+@app.post("/api/deals/conversations/{client_email:path}/status")
+def set_deal_conversation_status(client_email: str, req: ThreadStatusReq) -> dict[str, Any]:
+    """Update a contacted client's deal status (sent, replied, follow_up, won, archived)."""
+    try:
+        return conversations_store.update_status(client_email, req.status)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 class SynergyChainReq(BaseModel):

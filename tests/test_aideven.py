@@ -232,6 +232,23 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertEqual(se.status_code, 200)
         self.assertTrue(se.json().get("queued_for_approval"))
 
+    def test_16_conversations_store_and_threads_api(self) -> None:
+        from copilot.conversations_store import ConversationsStore
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = ConversationsStore(db_path=Path(tmp) / "conv.db")
+            rec = store.record_outbound("ceo@islanddmc.mu", "Island DMC", "Marc", "Deven (Deal Desk)", "48h Audit", "Hello Marc", "en", "sent")
+            self.assertEqual(rec["delivery_status"], "sent")
+            added = store.record_inbound("ceo@islanddmc.mu", "Marc", "Re: 48h Audit", "Interested, let's talk at 10:00", message_id="<m1@islanddmc.mu>")
+            self.assertTrue(added)
+            dup = store.record_inbound("ceo@islanddmc.mu", "Marc", "Re: 48h Audit", "Duplicate", message_id="<m1@islanddmc.mu>")
+            self.assertFalse(dup)
+            th = store.get_thread("ceo@islanddmc.mu")
+            self.assertEqual(th["thread"]["status"], "replied")
+            self.assertEqual(len(th["messages"]), 2)
+            store.update_status("ceo@islanddmc.mu", "won")
+            self.assertEqual(store.get_thread("ceo@islanddmc.mu")["thread"]["status"], "won")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
