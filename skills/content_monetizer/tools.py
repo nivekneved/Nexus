@@ -183,18 +183,23 @@ def generate_ebook_pdf(
     """
 
     story = pymupdf.Story(html=doc_html)
+    writer = pymupdf.DocumentWriter(str(target))
     mediabox = pymupdf.paper_rect("a4")
     where = mediabox + (54, 54, -54, -54)
-    doc = pymupdf.open()
     more = 1
     while more:
-        page = doc.new_page(width=mediabox.width, height=mediabox.height)
-        if dark:
-            page.draw_rect(mediabox, color=(11 / 255, 13 / 255, 18 / 255), fill=(11 / 255, 13 / 255, 18 / 255))
+        dev = writer.begin_page(mediabox)
         more, _ = story.place(where)
-        story.draw(page)
-    doc.save(str(target))
-    doc.close()
+        story.draw(dev)
+        writer.end_page()
+    writer.close()
+
+    if dark:
+        doc = pymupdf.open(str(target))
+        for page in doc:
+            page.draw_rect(page.rect, color=(11 / 255, 13 / 255, 18 / 255), fill=(11 / 255, 13 / 255, 18 / 255), overlay=False)
+        doc.saveIncr()
+        doc.close()
 
     return {
         "ok": True,
