@@ -53,8 +53,10 @@ llm_recorder = LLMRecorder(log_path=ROOT_DIR / "data" / "llm_calls.jsonl")
 notifier = MaskedNotifier()
 llm_pool = LLMPool(
     profiles=[
-        LLMProfile(name="gemini-pro", provider="gemini", model=os.getenv("GEMINI_MODEL", "gemini-2.5-pro"), api_key_env="GEMINI_API_KEY"),
-        LLMProfile(name="ollama-local", provider="ollama", model=os.getenv("OLLAMA_TOOL_MODEL", "qwen2.5:1.5b"), base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")),
+        LLMProfile(name="primary-fast", provider="gemini", model=os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash"), api_key_env="GEMINI_API_KEY"),
+        LLMProfile(name="primary-pro", provider="gemini", model=os.getenv("GEMINI_MODEL", "gemini-2.5-pro"), api_key_env="GEMINI_API_KEY"),
+        LLMProfile(name="local-tool", provider="ollama", model=os.getenv("OLLAMA_TOOL_MODEL", "qwen2.5:1.5b"), base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")),
+        LLMProfile(name="local-fast", provider="ollama", model=os.getenv("OLLAMA_FAST_MODEL", "qwen2.5:0.5b"), base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")),
     ],
     rotate=False,
 )
@@ -90,6 +92,13 @@ class MemoryStoreReq(BaseModel):
     key: str = Field(min_length=1)
     value: str = Field(min_length=1)
     namespace: str = "executive"
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    from fastapi.responses import Response
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#080b12"/><circle cx="32" cy="32" r="14" fill="#d4af37"/></svg>'
+    return Response(content=svg, media_type="image/svg+xml")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -180,25 +189,37 @@ def run_skill_tool(skill_name: str, tool_name: str, req: ToolRunReq) -> dict[str
 def copilot_chat(req: ChatReq) -> dict[str, Any]:
     t0 = time.perf_counter()
     prompt_to_send = req.prompt
+    kreol_hit = None
     if is_kreol_text(req.prompt):
         g = ground_kreol_context(req.prompt, limit=8)
+        kreol_hit = g
         if g.get("glossary_block"):
             prompt_to_send = (
                 f"{req.prompt}\n\n"
                 f"[Mauritian Kreol Dictionary Reference (reply naturally in authentic Kreol Morisien if user wrote in Kreol):\n"
                 f"{g['glossary_block']}]"
             )
-    if req.provider == "gemini":
-        res = chat_gemini(prompt_to_send, model=req.model)
-    elif req.provider == "ollama":
-        res = chat_ollama(prompt_to_send, model=req.model)
-    else:
-        def _invoke(prof: LLMProfile) -> dict[str, Any]:
-            r = chat_gemini(prompt_to_send, model=req.model or prof.model) if prof.provider == "gemini" else chat_ollama(prompt_to_send, model=req.model or prof.model)
-            if not r.get("ok"):
-                raise RuntimeError(r.get("error", "Provider failed"))
-            return r
-        _, res = llm_pool.execute(_invoke)
+    try:
+        if req.provider == "gemini":
+            res = chat_gemini(prompt_to_send, model=req.model)
+        elif req.provider == "ollama":
+            res = chat_ollama(prompt_to_send, model=req.model)
+        else:
+            def _invoke(prof: LLMProfile) -> dict[str, Any]:
+                r = chat_gemini(prompt_to_send, model=req.model or prof.model) if prof.provider == "gemini" else chat_ollama(prompt_to_send, model=req.model or prof.model)
+                if not r.get("ok"):
+                    raise RuntimeError(r.get("error", "Provider failed"))
+                return r
+            _, res = llm_pool.execute(_invoke)
+    except Exception as exc:
+        log_error("copilot_chat", str(exc), {"prompt": req.prompt[:160]})
+        fallback_lines = []
+        if kreol_hit and kreol_hit.get("glossary_block"):
+            fallback_lines.append("Bonzour Boss! (Offline Kreol Dictionary Match):\n" + kreol_hit["glossary_block"])
+        else:
+            fallback_lines.append("aiDeven local engines are ready (all 12 skills work deterministically without cloud). Cloud/local LLM returned an error:")
+        fallback_lines.append(f"\nDiagnostic: {str(exc)[:300]}")
+        res = {"ok": False, "provider": "offline_fallback", "model": "deterministic", "text": "\n".join(fallback_lines), "error": str(exc)[:300]}
 
     ms = (time.perf_counter() - t0) * 1000.0
     llm_recorder.record(res.get("provider", req.provider), res.get("model", ""), req.prompt, res.get("text", ""), ms)
