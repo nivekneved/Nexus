@@ -458,9 +458,21 @@ def mauritius_morning_paper(refresh: bool = False) -> dict[str, Any]:
         return _NEWS_CACHE["data"]
 
     sources = [
-        ("Le Mauricien", ["https://www.lemauricien.com/feed/", "https://www.lemauricien.com/"]),
-        ("L'Express", ["https://lexpress.mu/rss.xml", "https://lexpress.mu/feed", "https://lexpress.mu/"]),
-        ("Défi Média", ["https://defimedia.info/rss.xml", "https://defimedia.info/feed", "https://defimedia.info/"]),
+        ("Le Mauricien", [
+            "https://www.lemauricien.com/feed/",
+            "https://news.google.com/rss/search?q=site:lemauricien.com&hl=fr&gl=MU&ceid=MU:fr",
+            "https://www.lemauricien.com/",
+        ]),
+        ("L'Express", [
+            "https://lexpress.mu/rss.xml",
+            "https://news.google.com/rss/search?q=site:lexpress.mu&hl=fr&gl=MU&ceid=MU:fr",
+            "https://lexpress.mu/",
+        ]),
+        ("Défi Média", [
+            "https://defimedia.info/rss.xml",
+            "https://news.google.com/rss/search?q=site:defimedia.info&hl=fr&gl=MU&ceid=MU:fr",
+            "https://defimedia.info/",
+        ]),
     ]
 
     results: list[dict[str, Any]] = []
