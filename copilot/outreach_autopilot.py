@@ -182,7 +182,8 @@ class OutreachAutopilot:
         }
 
     def _get_uncontacted_candidates(self, scan_limit: int = 80) -> list[dict[str, str]]:
-        contacted = self.store.list_threads()
+        # Include archived threads so Autopilot NEVER re-emails a previously approached company
+        contacted = self.store.list_threads(include_archived=True)
         seen_companies = {t["company"].strip().lower() for t in contacted if t.get("company")}
         seen_domains = {t["client_email"].split("@", 1)[-1].lower() for t in contacted if "@" in t.get("client_email", "")}
 

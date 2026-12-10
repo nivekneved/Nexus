@@ -1871,7 +1871,7 @@ Manual admin invoice fix | 1</textarea>
         const badgeHtml = st
           ? `<span class="badge${st === 'failed' ? ' warn' : ''}" style="font-size:0.68rem;padding:2px 8px;">${st === 'replied' ? '🔥 REPLIED' : (st === 'won' ? '✓ WON' : (st === 'sent' ? '✓ SENT' : st.toUpperCase()))}</span>`
           : '';
-        row.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="prospect-name">${escHtml(p.legal_name)}</div>${badgeHtml}</div><div class="prospect-meta">${escHtml(sub)}${p.contacted_at ? ' · Sent ' + escHtml(p.contacted_at) : ''}</div>`;
+        row.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="prospect-name">${escHtml(p.legal_name)}</div>${badgeHtml}</div><div class="prospect-meta">${escHtml(sub)}${p.approached_for ? ' · For: ' + escHtml(p.approached_for) : ''}${p.contacted_at ? ' (' + escHtml(p.contacted_at) + ')' : ''}</div>`;
         row.onclick = () => {
           document.querySelectorAll('.prospect-row').forEach(x => x.classList.remove('selected'));
           row.classList.add('selected');
@@ -2031,7 +2031,7 @@ Manual admin invoice fix | 1</textarea>
       document.getElementById('replyStatus').textContent = 'Sending reply...';
       const r = await fetch('/api/deals/send-email', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ to_email: activeThreadEmail, subject, body, company: activeThreadCompany, sent_by: 'Deven (Direct Reply)', force_approve: true })
+        body: JSON.stringify({ to_email: activeThreadEmail, subject, body, company: activeThreadCompany, sent_by: 'Deven (Direct Reply)', campaign_reason: 'direct_reply', is_direct_reply: true, force_approve: true })
       });
       const d = await r.json();
       document.getElementById('replyStatus').textContent = d.ok ? `✓ Sent at ${d.sent_at}` : (d.error || 'Failed');
@@ -2060,7 +2060,8 @@ Manual admin invoice fix | 1</textarea>
         return;
       }
 
-      pendingEmailPayload = { to_email, subject, body, company, contact_name, lang, sent_by: 'Deven (Deal Desk)' };
+      const campaign_reason = activeDealTab === 'audit' ? '48h_audit' : (activeDealTab === 'license' ? ('whitelabel_' + document.getElementById('dealAsset').value) : 'warm_outreach');
+      pendingEmailPayload = { to_email, subject, body, company, contact_name, lang, campaign_reason, sent_by: 'Deven (Deal Desk)' };
       card.className = 'receipt-card open';
       card.innerHTML = `Sending ${lang.toUpperCase()} email to <strong>${escHtml(to_email)}</strong>...`;
 

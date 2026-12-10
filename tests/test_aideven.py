@@ -329,6 +329,20 @@ class TestAiDevenEndToEnd(unittest.TestCase):
             self.assertEqual(len(st.list_threads(include_archived=False)), 0)
             self.assertEqual(len(st.list_threads(include_archived=True)), 2)
 
+    def test_22_anti_duplicate_outreach_guard(self) -> None:
+        from copilot.conversations_store import ConversationsStore
+
+        with tempfile.TemporaryDirectory() as tmp:
+            st = ConversationsStore(db_path=Path(tmp) / "dup.db")
+            st.record_outbound("ceo@abcmotors.mu", "ABC Motors", "CEO", "Deven", "48h Audit", "Hello", "en", "sent", campaign_reason="48h_audit")
+            st.archive_many(["ceo@abcmotors.mu"])  # Even after archiving, same reason must STILL be blocked!
+            same = st.check_duplicate_outreach("ceo@abcmotors.mu", campaign_reason="48h_audit", subject="48h Audit")
+            self.assertTrue(same["blocked"])
+            diff = st.check_duplicate_outreach("ceo@abcmotors.mu", campaign_reason="whitelabel_travellounge", subject="14-Day TravelTech Platform")
+            self.assertFalse(diff["blocked"])
+            self.assertTrue(diff["already_contacted"])
+            self.assertIn("48h_audit", diff["prior_reasons"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

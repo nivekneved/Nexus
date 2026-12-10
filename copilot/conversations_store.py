@@ -52,6 +52,7 @@ class ConversationsStore:
                     lang TEXT NOT NULL DEFAULT 'en',
                     delivery_status TEXT NOT NULL DEFAULT 'sent',
                     error_detail TEXT NOT NULL DEFAULT '',
+                    campaign_reason TEXT NOT NULL DEFAULT 'general_outreach',
                     message_id TEXT UNIQUE,
                     ts REAL NOT NULL,
                     iso_time TEXT NOT NULL
@@ -59,6 +60,9 @@ class ConversationsStore:
                 CREATE INDEX IF NOT EXISTS idx_messages_email ON messages(client_email, ts);
                 """
             )
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(messages);").fetchall()}
+            if "campaign_reason" not in cols:
+                conn.execute("ALTER TABLE messages ADD COLUMN campaign_reason TEXT NOT NULL DEFAULT 'general_outreach';")
             conn.commit()
 
     def record_outbound(
@@ -72,6 +76,7 @@ class ConversationsStore:
         lang: str = "en",
         delivery_status: str = "sent",
         error_detail: str = "",
+        campaign_reason: str = "48h_audit",
     ) -> dict[str, Any]:
         addr = client_email.strip().lower()
         now = time.time()
@@ -95,10 +100,10 @@ class ConversationsStore:
             )
             cur = conn.execute(
                 """
-                INSERT INTO messages(client_email, direction, sender_label, subject, body, lang, delivery_status, error_detail, ts, iso_time)
-                VALUES (?, 'outbound', ?, ?, ?, ?, ?, ?, ?, ?);
+                INSERT INTO messages(client_email, direction, sender_label, subject, body, lang, delivery_status, error_detail, campaign_reason, ts, iso_time)
+                VALUES (?, 'outbound', ?, ?, ?, ?, ?, ?, ?, ?, ?);
                 """,
-                (addr, sender_label, subject, body, lang, delivery_status, error_detail, now, iso),
+                (addr, sender_label, subject, body, lang, delivery_status, error_detail, campaign_reason, now, iso),
             )
             msg_id = cur.lastrowid
             conn.commit()
@@ -112,9 +117,60 @@ class ConversationsStore:
             "subject": subject,
             "body": body,
             "lang": lang,
+            "campaign_reason": campaign_reason,
             "delivery_status": delivery_status,
             "error_detail": error_detail,
             "iso_time": iso,
+        }
+
+    def check_duplicate_outreach(
+        self,
+        client_email: str,
+        campaign_reason: str = "48h_audit",
+        subject: str = "",
+    ) -> dict[str, Any]:
+        """Check if this exact person has already been emailed (even if archived) and for what reason."""
+        addr = client_email.strip().lower()
+        reason_l = (campaign_reason or "general_outreach").strip().lower()
+        subj_l = (subject or "").strip().lower()
+
+        with closing(sqlite3.connect(str(self.db_path))) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                """
+                SELECT subject, campaign_reason, iso_time, delivery_status
+                FROM messages
+                WHERE client_email = ? AND direction = 'outbound' AND delivery_status = 'sent'
+                ORDER BY ts DESC;
+                """,
+                (addr,),
+            ).fetchall()
+
+        history = [dict(r) for r in rows]
+        prior_reasons = sorted({h["campaign_reason"] for h in history if h.get("campaign_reason")})
+        same_reason = next((h for h in history if (h.get("campaign_reason") or "").lower() == reason_l), None)
+        same_subject = next((h for h in history if subj_l and (h.get("subject") or "").strip().lower() == subj_l), None)
+
+        if same_reason or same_subject:
+            hit = same_reason or same_subject
+            return {
+                "blocked": True,
+                "already_contacted": True,
+                "prior_reasons": prior_reasons,
+                "matched_reason": hit.get("campaign_reason"),
+                "matched_subject": hit.get("subject"),
+                "matched_date": hit.get("iso_time"),
+                "message": (
+                    f"ALREADY APPROACHED: We already sent '{hit.get('campaign_reason')}' to {addr} "
+                    f"on {hit.get('iso_time')} (Subject: '{hit.get('subject')}'). "
+                    f"Switch to a different reason/offer or reply inside their existing thread."
+                ),
+            }
+        return {
+            "blocked": False,
+            "already_contacted": len(history) > 0,
+            "prior_reasons": prior_reasons,
+            "message": f"Previously contacted for: {', '.join(prior_reasons)}" if prior_reasons else "Fresh prospect — never approached.",
         }
 
     def record_inbound(
@@ -165,7 +221,8 @@ class ConversationsStore:
                 """
                 SELECT t.*,
                        (SELECT count(*) FROM messages m WHERE m.client_email = t.client_email) AS msg_count,
-                       (SELECT count(*) FROM messages m WHERE m.client_email = t.client_email AND m.direction = 'inbound') AS reply_count
+                       (SELECT count(*) FROM messages m WHERE m.client_email = t.client_email AND m.direction = 'inbound') AS reply_count,
+                       (SELECT group_concat(DISTINCT m.campaign_reason) FROM messages m WHERE m.client_email = t.client_email AND m.direction = 'outbound' AND m.delivery_status = 'sent') AS approached_for
                 FROM threads t
                 ORDER BY t.last_activity_ts DESC
                 LIMIT 150;

@@ -423,7 +423,7 @@ def search_mauritius_prospects(q: str = "", limit: int = 18, mode: str = "direct
                 "ORDER BY (CASE WHEN domains IS NOT NULL AND length(domains)>3 THEN 0 WHEN phones IS NOT NULL AND length(phones)>2 THEN 1 ELSE 2 END), id ASC LIMIT ?;",
                 (lim,),
             ).fetchall()
-    threads = conversations_store.list_threads()
+    threads = conversations_store.list_threads(include_archived=True)
     by_company = {t["company"].strip().lower(): t for t in threads if t.get("company")}
     by_domain = {}
     for t in threads:
@@ -441,6 +441,7 @@ def search_mauritius_prospects(q: str = "", limit: int = 18, mode: str = "direct
         item["contacted_status"] = match["status"] if match else ""
         item["contacted_at"] = match.get("last_time", "") if match else ""
         item["contacted_email"] = match["client_email"] if match else ""
+        item["approached_for"] = match.get("approached_for", "") if match else ""
         enriched.append(item)
 
     return {"ok": True, "count": len(enriched), "prospects": enriched}
@@ -478,6 +479,8 @@ class SendEmailReq(BaseModel):
     contact_name: str = "Director"
     sent_by: str = "Deven (Deal Desk)"
     lang: str = "en"
+    campaign_reason: str = "48h_audit"
+    is_direct_reply: bool = False
     force_approve: bool = False
 
 
@@ -487,9 +490,15 @@ class ThreadStatusReq(BaseModel):
 
 @app.post("/api/deals/send-email")
 def send_prospect_email(req: SendEmailReq) -> dict[str, Any]:
-    """Send a real SMTP email, record it in ConversationsStore, and return a full delivery receipt."""
+    """Send a real SMTP email with Anti-Duplicate Reason Guard, DNS MX Bounce Shield, and full delivery receipt."""
     import smtplib
     from email.message import EmailMessage
+
+    # Hard Anti-Duplicate Guard (never send the same offer/email twice to the same person, even if archived)
+    if not req.is_direct_reply:
+        dup = conversations_store.check_duplicate_outreach(req.to_email, campaign_reason=req.campaign_reason, subject=req.subject)
+        if dup["blocked"]:
+            return {"ok": False, "blocked_duplicate": True, "error": dup["message"], "duplicate_info": dup}
 
     if not req.force_approve:
         verdict = tool_guard.evaluate("send_external_email", {"to": req.to_email, "subject": req.subject, "company": req.company})
@@ -524,7 +533,7 @@ def send_prospect_email(req: SendEmailReq) -> dict[str, Any]:
         with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:
             srv.login(user, pwd)
             srv.send_message(msg)
-        rec = conversations_store.record_outbound(req.to_email, req.company, req.contact_name, req.sent_by, req.subject, req.body, req.lang, "sent", "")
+        rec = conversations_store.record_outbound(req.to_email, req.company, req.contact_name, req.sent_by, req.subject, req.body, req.lang, "sent", "", campaign_reason=req.campaign_reason)
         tool_guard._log({"ts": time.time(), "tool": "deals.send_email", "status": "sent", "to": req.to_email, "company": req.company, "sent_by": req.sent_by})
         return {"ok": True, "sent_to": req.to_email, "from": user, "subject": req.subject, "sent_by": req.sent_by, "sent_at": rec["iso_time"], "receipt": rec}
     except Exception as exc:
