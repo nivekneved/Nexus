@@ -386,9 +386,10 @@
       <div class="controls">
         <button class="kill-btn" onclick="killAllNow()" title="Instant Red Kill Switch — terminates all aiDeven activity immediately without asking">⛔ KILL ALL</button>
         <button class="panic-btn" id="panicBtn" onclick="toggleCreatorOverride()" title="Creator Override: pause workflow guardrails (HITL, time-blocks, capacity caps)">⚡ Creator Override</button>
-        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">Morning Paper</button>
+        <button class="icon-btn" id="paperBtn" onclick="openMorningPaper()" title="Today's Mauritius Headlines: Le Mauricien, L'Express & Défi Média">📰 Morning Paper</button>
         <button class="icon-btn" onclick="speakBrief()">Speak Brief</button>
         <a class="icon-btn" href="/local-ai/" target="_blank" style="text-decoration:none;">Voice Studio</a>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Switch Dark / Light Theme">☀️</button>
       </div>
     </div>
     <div class="override-banner" id="overrideBanner">
@@ -1625,7 +1626,26 @@ Manual admin invoice fix | 1</textarea>
       const html = document.documentElement;
       const next = html.dataset.theme === 'midnight' ? 'paper' : 'midnight';
       html.dataset.theme = next;
-      document.getElementById('themeBtn').textContent = next === 'midnight' ? 'Morning Paper' : 'Midnight Executive';
+      document.getElementById('themeBtn').textContent = next === 'midnight' ? '☀️' : '🌙';
+    }
+
+    async function openMorningPaper() {
+      showStage(1, document.querySelectorAll('.step-btn')[0]);
+      openDossier('📰 Mauritius Morning Paper — Le Mauricien · L\'Express · Défi Média', 'Fetching today\'s live Mauritius headlines...');
+      try {
+        const r = await fetch('/api/news/mauritius');
+        const d = await r.json();
+        const sections = (d.sources || []).map(s => {
+          const lines = (s.headlines || []).length
+            ? s.headlines.map((h, i) => `  ${i + 1}. ${h.title}\n     ${h.url}`).join('\n')
+            : '  (Feed unreachable right now — check internet connection)';
+          return `━━ ${s.source.toUpperCase()} (${s.count} headlines) ━━\n${lines}`;
+        });
+        const summary = `MAURITIUS EXECUTIVE PRESS RÉSUMÉ · ${d.fetched_at} (${d.total_headlines} headlines)\n\n${sections.join('\n\n')}`;
+        openDossier('📰 Mauritius Morning Paper — Le Mauricien · L\'Express · Défi Média', summary);
+      } catch (e) {
+        openDossier('📰 Mauritius Morning Paper', 'Could not load headlines: ' + e.message);
+      }
     }
 
     function formatResult(obj) {

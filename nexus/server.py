@@ -440,3 +440,82 @@ def api_synergy_self_heal() -> dict[str, Any]:
 def api_synergy_logs(limit: int = 25) -> dict[str, Any]:
     """Return recent synergy, self-improvement, and error journal logs."""
     return read_recent_logs(limit=max(1, min(int(limit), 100)))
+
+
+_NEWS_CACHE: dict[str, Any] = {"ts": 0.0, "data": None}
+
+
+@app.get("/api/news/mauritius")
+def mauritius_morning_paper(refresh: bool = False) -> dict[str, Any]:
+    """Fetch today's live Mauritius headlines from Le Mauricien, L'Express, and Défi Média (RSS + HTML fallback)."""
+    import html as html_mod
+    import re
+    import xml.etree.ElementTree as ET
+    import httpx
+
+    now = time.time()
+    if not refresh and _NEWS_CACHE["data"] and (now - _NEWS_CACHE["ts"]) < 600:
+        return _NEWS_CACHE["data"]
+
+    sources = [
+        ("Le Mauricien", ["https://www.lemauricien.com/feed/", "https://www.lemauricien.com/"]),
+        ("L'Express", ["https://lexpress.mu/rss.xml", "https://lexpress.mu/feed", "https://lexpress.mu/"]),
+        ("Défi Média", ["https://defimedia.info/rss.xml", "https://defimedia.info/feed", "https://defimedia.info/"]),
+    ]
+
+    results: list[dict[str, Any]] = []
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) aiDeven-MorningPaper/1.0"}
+
+    with httpx.Client(timeout=8.0, follow_redirects=True, headers=headers) as client:
+        for name, urls in sources:
+            items: list[dict[str, str]] = []
+            used_url = ""
+            for u in urls:
+                try:
+                    r = client.get(u)
+                    if r.status_code != 200 or not r.text:
+                        continue
+                    body = r.text
+                    # Try RSS / Atom XML first
+                    if "<item" in body or "<entry" in body:
+                        try:
+                            root = ET.fromstring(body.encode("utf-8", errors="ignore"))
+                            for el in root.findall(".//item")[:6]:
+                                t = html_mod.unescape((el.findtext("title") or "").strip())
+                                link = (el.findtext("link") or u).strip()
+                                if t and len(t) > 12:
+                                    items.append({"title": t, "url": link})
+                        except Exception:
+                            pass
+                    # HTML headline fallback if RSS empty
+                    if not items:
+                        seen_t: set[str] = set()
+                        for m in re.finditer(r"<h[23][^>]*>\s*(?:<a[^>]*href=[\"']([^\"']+)[\"'][^>]*>)?([^<]{18,160})", body, re.I):
+                            href = (m.group(1) or u).strip()
+                            if href.startswith("/"):
+                                base = "/".join(u.split("/")[:3])
+                                href = base + href
+                            t = html_mod.unescape(re.sub(r"\s+", " ", m.group(2)).strip())
+                            if t and t.lower() not in seen_t:
+                                seen_t.add(t.lower())
+                                items.append({"title": t, "url": href})
+                            if len(items) >= 6:
+                                break
+                    if items:
+                        used_url = u
+                        break
+                except Exception:
+                    continue
+            results.append({"source": name, "url": used_url or urls[-1], "count": len(items), "headlines": items[:6]})
+
+    total = sum(s["count"] for s in results)
+    payload = {
+        "ok": True,
+        "fetched_at": time.strftime("%Y-%m-%d %H:%M MUT"),
+        "total_headlines": total,
+        "sources": results,
+    }
+    if total > 0:
+        _NEWS_CACHE["ts"] = now
+        _NEWS_CACHE["data"] = payload
+    return payload
