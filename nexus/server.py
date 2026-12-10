@@ -38,7 +38,7 @@ for p in (str(ROOT_DIR), str(PLATFORM_DIR)):
 load_dotenv(ROOT_DIR / ".env")
 
 from copilot.conversations_store import ConversationsStore
-from copilot.outreach_autopilot import OutreachAutopilot
+from copilot.outreach_autopilot import OutreachAutopilot, extract_mu_mobile, send_prospect_whatsapp
 from copilot.runtime import chat_gemini, chat_ollama, discover_skills, run_tool
 from copilot.synergy_engine import log_error, read_recent_logs, run_collaborative_chain, self_heal_and_improve
 from skills.kreol_morisien.tools import ground_kreol_context, is_kreol_text, kreol_stats, lookup_kreol
@@ -512,6 +512,26 @@ def send_prospect_email(req: SendEmailReq) -> dict[str, Any]:
         rec = conversations_store.record_outbound(req.to_email, req.company, req.contact_name, req.sent_by, req.subject, req.body, req.lang, "failed", err)
         log_error("deals.send_email", str(exc), {"to": req.to_email})
         return {"ok": False, "error": err, "receipt": rec}
+
+
+class ProspectWhatsAppReq(BaseModel):
+    mobile: str = Field(min_length=8)
+    company: str = ""
+    message: str = Field(min_length=5)
+    lang: str = "en"
+
+
+@app.post("/api/deals/send-whatsapp-prospect")
+def api_send_whatsapp_prospect(req: ProspectWhatsAppReq) -> dict[str, Any]:
+    """Send WhatsApp to a prospect's Mauritius mobile (+230 5xxx xxxx) via OpenWA or 1-click wa.me fallback, logged in Conversations DB."""
+    return send_prospect_whatsapp(
+        mobile_digits=req.mobile,
+        company=req.company,
+        message=req.message,
+        store=conversations_store,
+        sender_label="Deven (WhatsApp Prospect)",
+        lang=req.lang,
+    )
 
 
 @app.get("/api/deals/conversations")

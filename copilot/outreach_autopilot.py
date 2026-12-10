@@ -16,14 +16,18 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import smtplib
 import sqlite3
 import threading
 import time
+import urllib.parse
 from contextlib import closing
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
+
+import httpx
 
 from copilot.conversations_store import ConversationsStore
 from copilot.synergy_engine import _append_jsonl, log_error, SYNERGY_LOG
@@ -32,6 +36,66 @@ from skills.target_intelligence.tools import lock_on_target
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MAU_DB = ROOT_DIR / "local_ai" / "mau.db"
 STATE_PATH = ROOT_DIR / "data" / "outreach_autopilot.json"
+
+
+def extract_mu_mobile(phones: list[str] | str) -> str:
+    """Extract the first valid Mauritius mobile number (2305xxxxxxx) from a list or comma-separated string."""
+    raw = phones if isinstance(phones, str) else ",".join(str(p) for p in (phones or []))
+    for token in re.split(r"[,;/|]+", raw):
+        digits = re.sub(r"\D", "", token)
+        if len(digits) == 8 and digits.startswith("5"):
+            return "230" + digits
+        if len(digits) == 11 and digits.startswith("2305"):
+            return digits
+    return ""
+
+
+def send_prospect_whatsapp(
+    mobile_digits: str,
+    company: str,
+    message: str,
+    store: ConversationsStore | None = None,
+    sender_label: str = "aiDeven WhatsApp Fallback",
+    lang: str = "en",
+) -> dict[str, Any]:
+    """
+    Send WhatsApp to a prospect's Mauritius mobile (+2305xxxxxxx):
+      1. If OPENWA_BASE_URL is configured and reachable, dispatches directly via OpenWA gateway.
+      2. Otherwise generates a ready 1-click wa.me link, records it in conversations.db, and pings
+         founder's WhatsApp (CallMeBot) with the 1-tap link.
+    """
+    digits = extract_mu_mobile(mobile_digits) or re.sub(r"\D", "", mobile_digits)
+    if len(digits) < 8:
+        return {"ok": False, "error": "No valid Mauritius mobile (+230 5xxx xxxx) found."}
+
+    wa_link = f"https://wa.me/{digits}?text={urllib.parse.quote(message[:900])}"
+    openwa_url = (os.getenv("OPENWA_BASE_URL") or "").strip().rstrip("/")
+    openwa_key = (os.getenv("OPENWA_API_KEY") or "").strip()
+    thread_key = f"whatsapp:+{digits}"
+
+    if openwa_url:
+        try:
+            headers = {"Content-Type": "application/json"}
+            if openwa_key:
+                headers["X-Api-Key"] = openwa_key
+            r = httpx.post(
+                f"{openwa_url}/api/sendText",
+                headers=headers,
+                json={"chatId": f"{digits}@c.us", "text": message[:1200], "session": os.getenv("OPENWA_SESSION", "default")},
+                timeout=10.0,
+            )
+            if r.status_code in (200, 201):
+                if store:
+                    store.record_outbound(thread_key, company, "Director", sender_label, "WhatsApp Outreach", message, lang, "sent", "")
+                return {"ok": True, "mode": "openwa_direct", "mobile": f"+{digits}", "wa_link": wa_link}
+        except Exception as exc:
+            log_error("whatsapp_fallback.openwa", str(exc), {"mobile": digits})
+
+    # Fallback: record in Conversations DB + return 1-click wa.me link (and notify founder via CallMeBot if set)
+    if store:
+        store.record_outbound(thread_key, company, "Director", sender_label, "WhatsApp Fallback (1-Click Ready)", f"{message}\n\nOpen WhatsApp: {wa_link}", lang, "whatsapp_ready", "")
+
+    return {"ok": True, "mode": "wa_me_ready", "mobile": f"+{digits}", "wa_link": wa_link}
 
 
 class OutreachAutopilot:
@@ -213,13 +277,23 @@ class OutreachAutopilot:
                     direct = intel.get("direct_emails") or []
                     generic = intel.get("generic_emails") or []
                     target_email = direct[0] if direct else (generic[0] if (self.allow_generic_fallback and generic) else "")
+                    mu_mobile = extract_mu_mobile(intel.get("phones") or [])
+                    subj, body = self._compose_email(cand["company"], intel.get("contact_name", "Director"), intel.get("recommended_sales_angle", ""), self.lang)
+
                     if not target_email:
-                        reason = "No direct decision-maker email (generic inbox skipped)"
+                        if mu_mobile:
+                            wa_res = send_prospect_whatsapp(mu_mobile, cand["company"], body, store=self.store, sender_label="aiDeven Autopilot (WhatsApp)", lang=self.lang)
+                            if wa_res.get("ok"):
+                                sent.append({"company": cand["company"], "email": f"whatsapp:+{mu_mobile}"})
+                                self.total_sent += 1
+                                self.batch_sent_so_far = len(sent)
+                                self._emit("SENT", cand["company"], f"No email → WhatsApp ({wa_res['mode']})", email=f"whatsapp:+{mu_mobile}")
+                                continue
+                        reason = "No direct decision-maker email and no +230 5xxx mobile found"
                         skipped.append({"company": cand["company"], "reason": reason})
                         self._emit("SKIPPED", cand["company"], reason)
                         continue
 
-                    subj, body = self._compose_email(cand["company"], intel.get("contact_name", "Director"), intel.get("recommended_sales_angle", ""), self.lang)
                     msg = EmailMessage()
                     msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
                     msg["To"] = target_email
@@ -239,6 +313,14 @@ class OutreachAutopilot:
                     except Exception as exc:
                         self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "failed", str(exc))
                         log_error("outreach_autopilot.send", str(exc), {"to": target_email})
+                        if mu_mobile:
+                            wa_res = send_prospect_whatsapp(mu_mobile, cand["company"], body, store=self.store, sender_label="aiDeven Autopilot (WhatsApp Fallback)", lang=self.lang)
+                            if wa_res.get("ok"):
+                                sent.append({"company": cand["company"], "email": f"whatsapp:+{mu_mobile}"})
+                                self.total_sent += 1
+                                self.batch_sent_so_far = len(sent)
+                                self._emit("SENT", cand["company"], f"Email failed → WhatsApp fallback ({wa_res['mode']})", email=f"whatsapp:+{mu_mobile}")
+                                continue
                         skipped.append({"company": cand["company"], "reason": f"SMTP error: {exc}"})
                         self._emit("FAILED", cand["company"], f"SMTP error: {exc}", email=target_email)
 

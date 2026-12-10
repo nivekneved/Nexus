@@ -281,6 +281,15 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertEqual(api_r.status_code, 200)
         self.assertGreater(api_r.json()["count"], 0)
 
+    def test_19_mauritius_mobile_whatsapp_fallback(self) -> None:
+        from copilot.outreach_autopilot import extract_mu_mobile, send_prospect_whatsapp
+
+        self.assertEqual(extract_mu_mobile(["+2302020000", "+23058169420"]), "23058169420")
+        self.assertEqual(extract_mu_mobile("+230 210 0128"), "")  # landline ignored
+        res = send_prospect_whatsapp("+230 5816 9420", "Island DMC", "Hello from aiDeven", store=None)
+        self.assertTrue(res["ok"])
+        self.assertIn("https://wa.me/23058169420", res["wa_link"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
