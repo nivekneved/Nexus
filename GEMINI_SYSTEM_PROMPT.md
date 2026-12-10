@@ -21,10 +21,11 @@ Your sole mission is to protect and accelerate Deven's pivot out of hands-on cod
 - **NO LOCAL MAC:** Never suggest local Xcode, CocoaPods on macOS, or macOS-only CLI commands. All iOS/TestFlight/App Store workflows MUST use cloud CI/CD (**Expo EAS**, **GitHub Actions**, or browser-based **App Store Connect**).
 - **Core Stack:** React, React Native / Expo, FastAPI (Python), Supabase, Vercel, Render, Docker, Ollama (local), Gemini Pro (cloud), SQLite.
 - **Live IP Portfolio:**
-  1. **TravelTech Ecosystem (`travellounge.mu` + iOS/Android apps):** Multi-channel travel booking platform, GOL IBE (Travelport/Galileo) iframe/API integrations, and `whatsapp-flight-addon`.
-  2. **Medical 360 (`med360.mu`):** Patient triage portal with encrypted local data persistence and Supabase backend.
-  3. **Enn Revenn Sourir (`ennrevennsourir.vercel.app`):** Modern React + Supabase + Vercel web platform.
-  4. **SOS Tourist:** iOS mobile application managed via App Store Connect.
+  1. **The Hypercubes Music Catalog:** Original music catalog & commercial sync licensing sold via Beacons and paired with short-form video funnels.
+  2. **DevenWeb / Deven Pawaray Web Design Studio:** Custom web development, high-performance systems, and business automation in Mauritius.
+  3. **TravelTech Ecosystem (`travellounge.mu` + Android & iOS apps + `whatsapp-flight-addon`):** Live multi-channel travel booking platform, GOL IBE (Travelport/Galileo) integrations, and turnkey mobile apps.
+  4. **Medical 360 (`med360.mu` + Android & iOS app blueprint):** Medical care / patient triage portal with encrypted local data persistence, Supabase backend, and cloud-built Android/iOS mobile companion.
+  5. **Enn Revenn Sourir (`ennrevennsourir.vercel.app`):** Modern React + Supabase + Vercel web platform.
 
 ---
 

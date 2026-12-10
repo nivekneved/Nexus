@@ -798,7 +798,7 @@
         <div class="card span-5">
           <div class="card-head">
             <span class="card-title">Owned IP Portfolio</span>
-            <span class="badge">4 Live Assets</span>
+            <span class="badge" id="assetCountBadge">5 Live Assets</span>
           </div>
           <div class="prospect-list" id="assetPortfolioList"></div>
         </div>
@@ -852,8 +852,8 @@
           <!-- Sub-tab 4: Cloud iOS EAS & ROI Copy -->
           <div id="st-ios" style="display:none;">
             <div class="field-grid">
-              <input class="field-input" id="stIosApp" value="SOS Tourist" placeholder="App Name" />
-              <input class="field-input" id="stIosBundle" value="mu.aideven.sostourist" placeholder="Bundle ID" />
+              <input class="field-input" id="stIosApp" value="Medical 360 Mobile" placeholder="App Name (e.g. TravelTech / Med360)" />
+              <input class="field-input" id="stIosBundle" value="mu.aideven.med360" placeholder="Bundle ID" />
             </div>
             <input class="field-input" id="stTechFeature" placeholder="Technical feature to translate into ROI copy (e.g. Automated flight quote WhatsApp webhook)" />
             <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
@@ -1148,7 +1148,7 @@ Manual admin invoice fix | 1</textarea>
     const STAGE_META = {
       2: ['Stage 2 · 09:30–10:45', 'Deal & Cashflow Desk', 'Search 36,524 Mauritius companies, trigger real scouting, generate EN/FR 4-sentence warm outreach, 48h IT Audits, and 14-day white-label pitches — then approve & dispatch via Email or WhatsApp.'],
       3: ['Stage 3 · 10:45–11:45', 'Advisory & Delegation Desk', 'Paste any client message, PR, or vendor quote -> instant Anti-Coding Delegation Spec, blunt DPA 2017/GDPR Vendor Risk Scorecard, and EN/FR Fractional CTO SOW.'],
-      4: ['Stage 4 · 11:45–12:30', 'IP & Asset Studio', 'Visual portfolio of TravelTech, Medical 360, Enn Revenn Sourir, and SOS Tourist -> 1-click ARCHITECTURE.md, white-label tenant.config.json, EN/FR Deal Room, Micro-SaaS MVP specs, and Cloud EAS iOS checklists.'],
+      4: ['Stage 4 · 11:45–12:30', 'IP & Asset Studio', 'Visual portfolio of The Hypercubes, DevenWeb, TravelTech (+ Android/iOS), Medical 360 (+ Android/iOS), and Enn Revenn Sourir -> 1-click ARCHITECTURE.md, white-label tenant.config.json, EN/FR Deal Room, Micro-SaaS MVP specs, and Cloud EAS mobile checklists.'],
       5: ['Stage 5 · Afternoon / Friday', 'Local Quant Lab & Weekly Leverage Audit', 'Private non-custodial yfinance/pandas/ta screener, backtest Sharpe & drawdown, hard 1–2% stop-loss position calculator, and Weekly Leverage Audit.']
     };
 
@@ -1457,8 +1457,8 @@ Manual admin invoice fix | 1</textarea>
     }
     function runIosPlan() {
       callStudio('workflow_productizer', 'generate_cloud_ios_eas_plan', {
-        app_name: document.getElementById('stIosApp').value.trim() || 'SOS Tourist',
-        bundle_id: document.getElementById('stIosBundle').value.trim() || 'mu.aideven.sostourist'
+        app_name: document.getElementById('stIosApp').value.trim() || 'Medical 360 Mobile',
+        bundle_id: document.getElementById('stIosBundle').value.trim() || 'mu.aideven.med360'
       });
     }
     function runRoiTranslate() {

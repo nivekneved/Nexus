@@ -60,7 +60,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
             scaf = run_tool("workflow_productizer", "scaffold_blueprint", blueprint_type="whatsapp_webhook", target_dir=tmp)["result"]
             self.assertTrue(scaf["ok"])
             self.assertTrue((Path(tmp) / "main.py").exists())
-        eas = run_tool("workflow_productizer", "generate_cloud_ios_eas_plan", app_name="SOS Tourist", bundle_id="mu.aideven.sostourist")["result"]
+        eas = run_tool("workflow_productizer", "generate_cloud_ios_eas_plan", app_name="Medical 360 Mobile", bundle_id="mu.aideven.med360")["result"]
         self.assertIn("eas_json", eas)
         roi = run_tool("workflow_productizer", "translate_to_roi_copy", technical_feature="Node webhook on Render")["result"]
         self.assertIn("roi_copy_en", roi)

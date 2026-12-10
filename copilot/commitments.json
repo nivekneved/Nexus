@@ -35,15 +35,27 @@
   ],
   "owned_ip_assets": [
     {
+      "id": "hypercubes",
+      "name": "The Hypercubes — Original Music Catalog & Sync Licensing",
+      "stack": ["Original Audio Catalog", "Beacons Storefront", "9:16 Video Soundtracks", "Royalty-Free Commercial Sync"],
+      "monetization_stage": "ready_for_beacons_and_sync_sales"
+    },
+    {
+      "id": "devenweb",
+      "name": "DevenWeb / Deven Pawaray — Custom Web Design & Automation Studio",
+      "stack": ["React", "Next.js", "Supabase", "Vercel", "Business Process Automation"],
+      "monetization_stage": "ready_for_sme_packages"
+    },
+    {
       "id": "travellounge",
-      "name": "TravelTech Ecosystem (travellounge.mu + iOS/Android + whatsapp-flight-addon)",
-      "stack": ["React", "React Native", "GOL IBE / Travelport Galileo", "WhatsApp Business API", "Render", "Supabase"],
+      "name": "TravelTech Ecosystem (travellounge.mu + Android & iOS Apps + whatsapp-flight-addon)",
+      "stack": ["React", "React Native / Expo EAS (Android & iOS)", "GOL IBE / Galileo", "WhatsApp Business API", "Render", "Supabase"],
       "monetization_stage": "ready_for_white_label_licensing"
     },
     {
       "id": "med360",
-      "name": "Medical 360 (med360.mu)",
-      "stack": ["React", "Encrypted Local Persistence", "Supabase", "Vercel"],
+      "name": "Medical 360 (med360.mu + Android & iOS App Blueprint)",
+      "stack": ["React", "React Native / Expo EAS (Android & iOS)", "Encrypted Local Persistence", "Supabase", "Vercel"],
       "monetization_stage": "ready_for_clinic_licensing"
     },
     {
@@ -51,12 +63,6 @@
       "name": "Enn Revenn Sourir (ennrevennsourir.vercel.app)",
       "stack": ["React", "Supabase", "Vercel"],
       "monetization_stage": "reference_portal_blueprint"
-    },
-    {
-      "id": "sostourist",
-      "name": "SOS Tourist (iOS App Store Connect)",
-      "stack": ["React Native / Expo EAS", "App Store Connect"],
-      "monetization_stage": "cloud_ios_asset"
     }
   ],
   "active_engagements": [

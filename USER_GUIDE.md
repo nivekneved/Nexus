@@ -37,7 +37,7 @@ A plain-English map of every screen and control in **aiDeven** (`http://127.0.0.
 - **Fractional CTO SOW (EN / FR)**: Generates bilingual monthly retainer agreements excluding hands-on coding.
 
 ### 4. `IP Studio` (11:45–12:30 · Package & Sell Your Assets)
-- **Owned IP Portfolio**: Your 4 live assets (*TravelTech*, *Medical 360*, *Enn Revenn Sourir*, *SOS Tourist*).
+- **Owned IP Portfolio**: Your 5 live assets (*The Hypercubes Music*, *DevenWeb Studio*, *TravelTech + Android/iOS*, *Medical 360 + Android/iOS*, *Enn Revenn Sourir*).
 - **4-Tab Workbench**:
   1. **EN/FR Deal Room**: 1-page commercial pitch + MUR / USD / EUR SaaS license & IP buyout pricing + demo script.
   2. **Repo Scanner & Sanitizer**: Scans any local folder → generates `ARCHITECTURE.md` (with Mermaid + cloud cost) or white-label `.env.example` + `tenant.config.json`.
