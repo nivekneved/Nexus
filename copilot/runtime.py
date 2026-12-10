@@ -39,6 +39,7 @@ SKILL_NAMES = [
     "micro_saas_factory",
     "digital_ip_monetizer",
     "content_studio",
+    "content_monetizer",
 ]
 
 

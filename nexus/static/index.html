@@ -879,6 +879,7 @@ Manual admin invoice fix | 1</textarea>
             <button class="tab-btn" onclick="setContentTab('video', this)">9:16 Video Storyboard</button>
             <button class="tab-btn" onclick="setContentTab('repurpose', this)">Hooks &amp; 5-Day Repurpose</button>
             <button class="tab-btn" onclick="setContentTab('brief', this)">Shared Brand Brief</button>
+            <button class="tab-btn" onclick="setContentTab('monetize', this)">Beacons &amp; Monetizer</button>
           </div>
 
           <!-- Tab 1: Post Writer & 0-100 Grader -->
@@ -947,7 +948,25 @@ Manual admin invoice fix | 1</textarea>
             <div style="margin:10px 0 12px;">
               <button class="btn-primary" onclick="saveBrandBrief()">Load / Save Shared Brand Brief</button>
             </div>
-            <div class="draft-pane" id="bbOut" style="min-height:170px;">Shared automatically with all 9 aiDeven skills.</div>
+            <div class="draft-pane" id="bbOut" style="min-height:170px;">Shared automatically with all 10 aiDeven skills.</div>
+          </div>
+
+          <!-- Tab 5: Zero-Budget Beacons & Hypercubes Monetizer -->
+          <div id="ct-monetize" style="display:none;">
+            <div class="field-grid">
+              <input class="field-input" id="cmTitle" value="Zero-Coding Executive AI Playbook" placeholder="Ebook / Video Title" />
+              <input class="field-input" id="cmTrack" value="The Hypercubes — Neon Pulse" placeholder="The Hypercubes Track Name" />
+              <input class="field-input" id="cmKeyword" value="HYPER" placeholder="DM Trigger Keyword (e.g. HYPER)" />
+              <input class="field-input" id="cmBeacons" value="https://beacons.ai/yourhandle" placeholder="Beacons Storefront URL" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <button class="btn-primary" onclick="runCm('write_video_script',{topic:val('cmTitle'),track_name:val('cmTrack')})">/video-script</button>
+              <button class="btn-ghost" onclick="runCm('render_local_video',{title:val('cmTitle'),caption_text:'Comment '+val('cmKeyword')+' for link'})">/render-video (9:16)</button>
+              <button class="btn-primary" onclick="runCm('generate_ebook_pdf',{title:val('cmTitle')})">/write-ebook (PDF)</button>
+              <button class="btn-ghost" onclick="runCm('package_whitelabel_skill_pack',{})">/whitelabel-skills (ZIP)</button>
+              <button class="btn-ghost" onclick="runCm('build_dm_funnel',{keyword:val('cmKeyword'),beacons_url:val('cmBeacons')})">/dm-funnel</button>
+            </div>
+            <div class="draft-pane" id="cmOut" style="min-height:200px;">Zero-budget local asset factory: writes EN/FR scripts for The Hypercubes tracks, renders 9:16 MP4s via local FFmpeg, builds ready-to-sell PDF ebooks &amp; white-label Skill Pack ZIPs in output/.</div>
           </div>
         </div>
 
@@ -1050,10 +1069,19 @@ Manual admin invoice fix | 1</textarea>
     function setContentTab(tab, btn) {
       btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      for (const k of ['post', 'video', 'repurpose', 'brief']) {
+      for (const k of ['post', 'video', 'repurpose', 'brief', 'monetize']) {
         document.getElementById('ct-' + k).style.display = k === tab ? 'block' : 'none';
       }
       if (tab === 'brief') saveBrandBrief();
+    }
+
+    function val(id) { return (document.getElementById(id)?.value || '').trim(); }
+    async function runCm(tool, args) {
+      document.getElementById('cmOut').textContent = `Executing ${tool} locally...`;
+      const r = await fetch(`/api/copilot/run/content_monetizer/${tool}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ args })
+      });
+      document.getElementById('cmOut').textContent = formatResult(await r.json());
     }
 
     async function runPostGrade() {

@@ -35,7 +35,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertIn("NO LOCAL MAC", prompt)
         skills = discover_skills()
         self.assertEqual(sorted(skills.keys()), sorted(SKILL_NAMES))
-        self.assertEqual(len(skills), 9)
+        self.assertEqual(len(skills), 10)
 
     def test_02_skill_ip_packager(self) -> None:
         arch = run_tool("ip_packager", "scan_repo_architecture", repo_path=str(ROOT / "local_ai"))["result"]
@@ -155,7 +155,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         h = client.get("/api/health")
         self.assertEqual(h.status_code, 200)
         body = h.json()
-        self.assertEqual(body["skills_count"], 9)
+        self.assertEqual(body["skills_count"], 10)
         self.assertEqual(body["working_agents_count"], 16)
 
         r = client.post("/api/copilot/run/bandwidth_guardian/check_commitments", json={"args": {}})
@@ -188,6 +188,27 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         logs = client.get("/api/synergy/logs")
         self.assertEqual(logs.status_code, 200)
         self.assertGreaterEqual(len(logs.json()["synergy_log"]), 2)
+
+    def test_14_content_monetizer_pdf_zip_and_funnel(self) -> None:
+        sc = run_tool("content_monetizer", "write_video_script", topic="Executive AI")["result"]
+        self.assertIn("script_en", sc)
+        self.assertIn("script_fr", sc)
+
+        dm = run_tool("content_monetizer", "build_dm_funnel", keyword="HYPER")["result"]
+        self.assertEqual(dm["keyword"], "HYPER")
+        self.assertIn("flow_fr", dm)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf_out = str(Path(tmp) / "test_ebook.pdf")
+            eb = run_tool("content_monetizer", "generate_ebook_pdf", title="Executive AI Field Guide", output_pdf=pdf_out)["result"]
+            self.assertTrue(eb["ok"])
+            self.assertGreater(Path(pdf_out).stat().st_size, 1000)
+
+            zip_out = str(Path(tmp) / "skill_pack.zip")
+            zp = run_tool("content_monetizer", "package_whitelabel_skill_pack", output_zip=zip_out)["result"]
+            self.assertTrue(zp["ok"])
+            self.assertGreater(zp["files_bundled"], 15)
+            self.assertGreater(Path(zip_out).stat().st_size, 2000)
 
 
 if __name__ == "__main__":
