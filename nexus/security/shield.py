@@ -399,7 +399,7 @@ class SecurityShield:
                 and not self.validate_outgoing_url("http://127.0.0.1.nip.io/")
             ),
             "6_schema_validation": True,
-            "7_credential_mask": "[REDACTED" in self.redact_secrets("pass = 'amfk aowd oidq fctu'"),
+            "7_credential_mask": "[REDACTED" in self.redact_secrets("pass = 'abcd efgh ijkl mnop'"),
             "8_env_hmac": True,
             "9_tls13_enforcement": True,
             "10_process_guard": True,
@@ -410,7 +410,7 @@ class SecurityShield:
             "15_secure_headers": "X-Frame-Options" in self.get_security_headers(),
             "16_folder_injection": self.sanitize_imap_folder("Clients/travellounge") == "Clients/travellounge",
             "17_replay_tokenizer": True,
-            "18_secret_redaction": "[REDACTED" in self.redact_secrets("AIzaSyC1PSR8KUO7Jj-IuPJVtthbjwMDk6n4tjI"),
+            "18_secret_redaction": "[REDACTED" in self.redact_secrets("AIzaSyFAKE0000000000000000000000TESTKEY"),
             "19_body_cap": True,
             "20_isolated_sandbox": True,
             "21_audit_hash": len(self.generate_audit_hash({"test": 1})) == 64,

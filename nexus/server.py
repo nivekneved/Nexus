@@ -55,6 +55,38 @@ from services.memory_mcp.client import MemoryClient
 
 app = FastAPI(title="aiDeven — Unified Sovereign AI Executive Platform", version="1.0.0")
 
+# ---------------------------------------------------------------------------
+# Localhost Shield: blocks malicious websites from controlling aiDeven through
+# your browser (DNS-rebinding + cross-site request forgery protection).
+# Only requests addressed to this machine, from aiDeven's own pages, are accepted.
+# ---------------------------------------------------------------------------
+from urllib.parse import urlparse as _urlparse
+
+from fastapi import Request as _Request
+from fastapi.responses import JSONResponse as _JSONResponse
+
+_ALLOWED_HOSTS = {"127.0.0.1", "localhost", "::1", "testserver"} | {
+    h.strip().lower() for h in os.getenv("AIDEVEN_ALLOWED_HOSTS", "").split(",") if h.strip()
+}
+
+
+@app.middleware("http")
+async def _localhost_shield(request: _Request, call_next):
+    host = (request.headers.get("host") or "").rsplit(":", 1)[0].strip("[]").lower()
+    if host not in _ALLOWED_HOSTS:
+        return _JSONResponse({"ok": False, "error": "Forbidden host"}, status_code=403)
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        origin = request.headers.get("origin") or request.headers.get("referer") or ""
+        if origin:
+            o_host = (_urlparse(origin).hostname or "").lower()
+            if o_host not in _ALLOWED_HOSTS:
+                return _JSONResponse({"ok": False, "error": "Cross-site request blocked"}, status_code=403)
+    response = await call_next(request)
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
+
 # Initialize aiDeven Guard Python defensive subsystems
 tool_guard = ToolGuard(audit_log_path=ROOT_DIR / "data" / "tool_guard_audit.jsonl")
 llm_recorder = LLMRecorder(log_path=ROOT_DIR / "data" / "llm_calls.jsonl")

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Unified end-to-end automated verification suite for aiDeven."""
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertIn("NO LOCAL MAC", prompt)
         skills = discover_skills()
         self.assertEqual(sorted(skills.keys()), sorted(SKILL_NAMES))
-        self.assertEqual(len(skills), 13)
+        self.assertEqual(len(skills), 14)
 
     def test_02_skill_ip_packager(self) -> None:
         arch = run_tool("ip_packager", "scan_repo_architecture", repo_path=str(ROOT / "local_ai"))["result"]
@@ -155,7 +155,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         h = client.get("/api/health")
         self.assertEqual(h.status_code, 200)
         body = h.json()
-        self.assertEqual(body["skills_count"], 13)
+        self.assertEqual(body["skills_count"], 14)
         self.assertEqual(body["working_agents_count"], 16)
 
         r = client.post("/api/copilot/run/bandwidth_guardian/check_commitments", json={"args": {}})
@@ -360,6 +360,45 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertIn("Karuna Deven Pawaray", fr)
         self.assertIn("Data Protection Act 2017 (Maurice)", fr)
 
+    def test_24_storefront_cro_optimizer(self) -> None:
+        from skills.storefront_cro_optimizer.tools import (
+            audit_button_contrast,
+            generate_high_converting_offer,
+            render_product_cover,
+        )
+
+        bad = audit_button_contrast("#FFFFFF", "#F1F5F9")
+        self.assertFalse(bad["passes_aa"])
+        good = audit_button_contrast("#D4AF37", "#080B12")
+        self.assertTrue(good["passes_aaa"])
+        offer = generate_high_converting_offer("Test Pack", 19.0)
+        self.assertIn("copy_en", offer)
+        self.assertIn("copy_fr", offer)
+        with tempfile.TemporaryDirectory() as td:
+            res = render_product_cover("aiDeven Skill Pack", "13 Modular Skills", "$39", output_png=str(Path(td) / "cover.png"))
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["dimensions"], "1200x1200")
+            self.assertTrue(Path(res["cover_png"]).exists())
+
+
+    def test_25_localhost_shield_blocks_malicious_sites(self) -> None:
+        from fastapi.testclient import TestClient
+        from nexus.server import app
+
+        c = TestClient(app)
+        # Own UI still works
+        self.assertEqual(c.get("/api/health").status_code, 200)
+        ok = c.post("/api/creator/override", json={"enabled": False}, headers={"Origin": "http://127.0.0.1:8000"})
+        self.assertEqual(ok.status_code, 200)
+        # Malicious website trying to flip guardrails or kill the server via the browser
+        evil = c.post("/api/creator/override", json={"enabled": True}, headers={"Origin": "https://evil.example"})
+        self.assertEqual(evil.status_code, 403)
+        evil_kill = c.post("/api/system/kill", headers={"Origin": "https://evil.example"})
+        self.assertEqual(evil_kill.status_code, 403)
+        # DNS-rebinding attempt with a foreign Host header
+        rebind = c.get("/api/health", headers={"Host": "attacker.example"})
+        self.assertEqual(rebind.status_code, 403)
+        self.assertEqual(c.get("/").headers.get("X-Frame-Options"), "DENY")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

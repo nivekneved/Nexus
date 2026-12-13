@@ -30,7 +30,7 @@ class EmailOsintService:
         self.base_url = "https://emailosint.org/api"
 
     def get_api_key(self) -> str:
-        return os.getenv("EMAIL_OSINT_API_KEY", "eo_UnrzwnF6dkgdVJWbyIgcBqObC3yrHTyHJUavYQSjiP8").strip()
+        return os.getenv("EMAIL_OSINT_API_KEY", "").strip()
 
     def _lookup_dns_txt_security(self, domain: str) -> Dict[str, Any]:
         """Inspects live DNS TXT records for SPF and DMARC corporate email security posture."""

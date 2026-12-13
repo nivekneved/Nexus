@@ -44,6 +44,7 @@ SKILL_NAMES = [
     "target_intelligence",
     "kreol_morisien",
     "job_application_desk",
+    "storefront_cro_optimizer",
 ]
 
 
