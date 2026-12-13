@@ -1,0 +1,82 @@
+{
+  "artist": "The Hypercubes",
+  "label": "Ad Lib Records",
+  "creators": "Karuna Deven Pawaray & Brother (Mauritius)",
+  "distributor": "CD Baby",
+  "spotify_artist_id": "7nAu9MXbHlEBlquRebr75I",
+  "spotify_artist_url": "https://open.spotify.com/artist/7nAu9MXbHlEBlquRebr75I",
+  "apple_music_artist_id": "6018240",
+  "social_video_monetization": "Opted In (Meta, TikTok, YouTube)",
+  "sync_exclusivity": "Non-exclusive (100% direct commercial sync licensing rights retained)",
+  "all_time_earnings_usd": 235.88,
+  "current_balance_usd": 3.0,
+  "last_audit_date": "2026-12-13",
+  "live_albums": [
+    {
+      "title": "Vibgyor",
+      "year": 2004,
+      "genre": "Electronic / House",
+      "upc": "634479688126",
+      "platforms": 25,
+      "earnings_usd": 185.59,
+      "tracks": [
+        "Poem to the World",
+        "Hell Dark",
+        "What A.. (Up to You !)",
+        "My Funk",
+        "Inia Neon",
+        "Whoop",
+        "Roller Coaster",
+        "Normalised Nation",
+        "Innerside",
+        "Probe",
+        "Simply",
+        "In a Moment of Sleeplessness",
+        "Love Arrow"
+      ]
+    },
+    {
+      "title": "Krafted",
+      "year": 2005,
+      "genre": "Electronic / Ambient",
+      "upc": "634479137747",
+      "platforms": 23,
+      "earnings_usd": 50.29,
+      "tracks": [
+        "Laughters On The Beach",
+        "Those Days Are Gone",
+        "Not A Bad Day Afterall",
+        "A Mid-Summer Night Dream",
+        "Roberto",
+        "Farewell",
+        "What",
+        "Cowboys and Cowgirls",
+        "Hara-Kiri",
+        "Les Trésors Du Ciel",
+        "Unknown Man E",
+        "Scarlet Needle",
+        "Hollywood Villain",
+        "Sappy Morning"
+      ]
+    }
+  ],
+  "pending_releases": [
+    {
+      "title": "Kenny's Blues",
+      "artist": "The Hypercubes feat Tiny Kenny",
+      "year": 2010,
+      "genre": "Blues / Electric Blues",
+      "upc": "885767757097",
+      "status": "In Review (since Aug 7, 2010)"
+    }
+  ],
+  "draft_albums": [
+    { "title": "In between the lights", "artist": "The Hypercubes", "tracks_count": 13, "year": 2008 },
+    { "title": "Out of the cube", "artist": "The Hypercubes", "year": 2009 },
+    { "title": "Retro Electro", "artist": "Nicky C", "tracks_count": 12, "year": 2008 },
+    { "title": "Genetics", "artist": "Neo", "year": 2003 },
+    { "title": "Technology", "artist": "Various Artists", "year": 2008 }
+  ],
+  "modern_bio_en": "Born in Mauritius in 2004, The Hypercubes is the electronic, house, and ambient studio project of two brothers creating raw, timeless soundscapes under Ad Lib Records — long before bedroom electronics went mainstream. Spanning the kinetic house grooves of Vibgyor (2004) and the hypnotic ambient textures of Krafted (2005), the 27-track catalog continues to draw listeners across Europe, Asia, and the Americas over two decades later. Co-founded by Karuna Deven Pawaray — today an IT leader and creator of aiDeven, the first 100% Mauritian-first sovereign AI — The Hypercubes bridges early-2000s Indian Ocean underground electronica with modern creator soundtracks, sync licensing, and AI-era visual storytelling.",
+  "modern_bio_fr": "Né à l'Île Maurice en 2004, The Hypercubes est le projet électro, house et ambient de deux frères sous le label Ad Lib Records — né d'une pure passion créative bien avant la vague électro actuelle. Entre l'énergie house de Vibgyor (2004) et les nappes ambient envoûtantes de Krafted (2005), ce catalogue de 27 titres continue de séduire des auditeurs en Europe, en Asie et aux Amériques plus de vingt ans plus tard. Co-fondé par Karuna Deven Pawaray — créateur d'aiDeven, la première IA souveraine 100 % mauricienne — The Hypercubes relie l'électro pionnière de l'océan Indien aux univers créatifs, licences sync et productions visuelles d'aujourd'hui."
+}
