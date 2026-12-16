@@ -11,16 +11,16 @@ BRAND_BRIEF_PATH = Path(__file__).resolve().parent.parent.parent / "copilot" / "
 
 DEFAULT_BRAND_BRIEF = {
     "owner": "Karuna Deven Pawaray",
-    "positioning": "Creator of aiDeven — the First 100% Mauritian-First Sovereign AI (EN · FR · Kreol Morisien) | Fractional CTO, IP Owner & Automation Architect (20+ yrs IT Leadership, Mauritius)",
-    "audience": "CEOs, Directors & Founders of SMEs, DMCs, Travel Agencies, Hospitality & Medical Clinics in Mauritius and the Indian Ocean",
-    "voice": "Direct, calm, executive, commercially sharp, trilingual EN / FR / Kreol Morisien, zero fluff",
+    "positioning": "Strategic Partner & Sovereign Enterprise Architect (20+ yrs IT Leadership, Mauritius) | Creator of aiDeven (First 100% Mauritian-First Sovereign AI)",
+    "audience": "Boards of Directors, CEOs, and Operations Directors of Top-Tier Enterprises, DMCs, and Medical Groups in Mauritius and the Indian Ocean",
+    "voice": "Authoritative, consultative, highly analytical, boardroom-ready, zero-fluff, bilingual (EN/FR) with native Kreol grounding",
     "core_offers": [
-        "aiDeven — First 100% Mauritian-First Sovereign AI Deployment (EN / FR / Kreol Morisien)",
-        "48-Hour IT Architecture & Vendor Risk Audit (Rs 35,000 flat fee)",
-        "14-Day White-Label Deployments (TravelTech, WhatsApp Automation, Medical 360)",
-        "Fractional CTO Advisory Retainer (Max 3 active clients)",
+        "Enterprise Sovereign AI Deployment & Custom Agentic Workflows (Rs 1M+)",
+        "Fractional CTO Retainer & Board-Level Advisory (Rs 60,000/mo)",
+        "Turnkey Commercial Asset Buyouts (TravelTech, Med360, Automation IPs)",
+        "Executive IT Architecture & Vendor Risk Audits (Rs 35,000 flat fee)",
     ],
-    "default_cta": "Reply 'AUDIT' or WhatsApp +230 5816 9420 to book a 15-min slot in my 09:30–12:30 MUT executive window.",
+    "default_cta": "Contact me directly via LinkedIn or WhatsApp (+230 5816 9420) to arrange a confidential Board Briefing or Executive Sync.",
 }
 
 
@@ -110,6 +110,18 @@ def _grade_post_text(text: str) -> dict[str, Any]:
     else:
         notes.append(f"Current length is {words} words; sweet spot is 60–180 words.")
 
+    # Enforce Deven's short-paragraph rule (no walls of text)
+    long_paras = [p for p in text.split("\n\n") if len(p.split()) > 35]
+    if long_paras:
+        score -= 10
+        notes.append("Break long blocks into crisp 1–2 sentence paragraphs (Deven's minimalist rule).")
+
+    # Enforce 100% aiDeven brand rule (zero third-party AI leaks)
+    third_party = re.findall(r"(?i)\b(gemini|ollama|claude|openai|chatgpt|blotato|ruflo|artex|mau-ai|kingsley)\b", text)
+    if third_party:
+        score -= 25
+        notes.append(f"Remove third-party/legacy brand mentions: {', '.join(sorted(set(third_party)))}.")
+
     fluff = re.findall(r"(?i)\b(delve|synergy|game-changer|revolutionary|unleash|tapestry|in today's fast-paced)\b", text)
     if fluff:
         score -= 10 * len(fluff)
@@ -130,19 +142,19 @@ def write_and_grade_post(
     brief = get_or_update_brand_brief()["brand_brief"]
     post_en = draft.strip() or (
         f"Most Mauritius SMEs overpay by 40%+ on {topic}.\n\n"
-        f"After 20+ years leading IT operations, here is the 3-step executive playbook I use instead of 6-month custom builds:\n"
-        f"1. Own your repo, domain, and cloud bill from Day 1.\n"
-        f"2. Audit vendor quotes for lock-in and Mauritius DPA 2017 compliance in 48 hours.\n"
-        f"3. Deploy proven white-label modules in 14 days.\n\n"
+        f"After 20+ years in IT leadership — and building aiDeven, the first 100% Mauritian-first AI — here is my 3-step fix:\n\n"
+        f"1. Own your code, domain, and cloud bill from Day 1.\n"
+        f"2. Audit vendor quotes and Mauritius DPA 2017 risks in 48 hours.\n"
+        f"3. Deploy proven white-label systems in 14 days.\n\n"
         f"{brief['default_cta']}"
     )
     post_fr = (
-        f"La plupart des PME à Maurice paient 40 % trop cher pour {topic}.\n\n"
-        f"Après 20+ ans en direction IT, voici la méthode en 3 étapes qui remplace les projets de 6 mois :\n"
+        f"La plupart des PME à Maurice paient 40 % trop cher sur {topic}.\n\n"
+        f"Après 20+ ans en direction IT — et comme créateur d'aiDeven, la première IA 100 % mauricienne — voici la méthode :\n\n"
         f"1. Gardez 100 % la propriété du code, du domaine et du cloud dès le Jour 1.\n"
-        f"2. Auditez les devis prestataires et la conformité DPA 2017 en 48 heures.\n"
-        f"3. Déployez une solution éprouvée en marque blanche sous 14 jours.\n\n"
-        f"Répondez « AUDIT » pour réserver 15 min dans ma fenêtre exécutive 09h30–12h30 (MUT)."
+        f"2. Auditez vos prestataires et la conformité DPA 2017 en 48 heures.\n"
+        f"3. Déployez une architecture marque blanche éprouvée en 14 jours.\n\n"
+        f"Répondez « AUDIT » ou WhatsApp +230 5816 9420 (fenêtre 09h30–12h30 MUT)."
     )
     evaluation = _grade_post_text(post_en)
     out: dict[str, Any] = {"topic": topic, "platform": platform, "evaluation": evaluation}

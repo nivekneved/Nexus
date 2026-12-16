@@ -73,12 +73,35 @@
     }
   ],
   "draft_albums": [
-    { "title": "In between the lights", "artist": "The Hypercubes", "tracks_count": 13, "year": 2008 },
-    { "title": "Out of the cube", "artist": "The Hypercubes", "year": 2009 },
-    { "title": "Retro Electro", "artist": "Nicky C", "tracks_count": 12, "year": 2008 },
-    { "title": "Genetics", "artist": "Neo", "year": 2003 },
-    { "title": "Technology", "artist": "Various Artists", "year": 2008 }
+    {
+      "title": "In between the lights",
+      "artist": "The Hypercubes",
+      "tracks_count": 13,
+      "year": 2008
+    },
+    {
+      "title": "Out of the cube",
+      "artist": "The Hypercubes",
+      "year": 2009
+    },
+    {
+      "title": "Retro Electro",
+      "artist": "Nicky C",
+      "tracks_count": 12,
+      "year": 2008
+    },
+    {
+      "title": "Genetics",
+      "artist": "Neo",
+      "year": 2003
+    },
+    {
+      "title": "Technology",
+      "artist": "Various Artists",
+      "year": 2008
+    }
   ],
-  "modern_bio_en": "Born in Mauritius in 2004, The Hypercubes is the electronic, house, and ambient studio project of two brothers creating raw, timeless soundscapes under Ad Lib Records — long before bedroom electronics went mainstream. Spanning the kinetic house grooves of Vibgyor (2004) and the hypnotic ambient textures of Krafted (2005), the 27-track catalog continues to draw listeners across Europe, Asia, and the Americas over two decades later. Co-founded by Karuna Deven Pawaray — today an IT leader and creator of aiDeven, the first 100% Mauritian-first sovereign AI — The Hypercubes bridges early-2000s Indian Ocean underground electronica with modern creator soundtracks, sync licensing, and AI-era visual storytelling.",
-  "modern_bio_fr": "Né à l'Île Maurice en 2004, The Hypercubes est le projet électro, house et ambient de deux frères sous le label Ad Lib Records — né d'une pure passion créative bien avant la vague électro actuelle. Entre l'énergie house de Vibgyor (2004) et les nappes ambient envoûtantes de Krafted (2005), ce catalogue de 27 titres continue de séduire des auditeurs en Europe, en Asie et aux Amériques plus de vingt ans plus tard. Co-fondé par Karuna Deven Pawaray — créateur d'aiDeven, la première IA souveraine 100 % mauricienne — The Hypercubes relie l'électro pionnière de l'océan Indien aux univers créatifs, licences sync et productions visuelles d'aujourd'hui."
+  "modern_bio_en": "Two brothers. One island. 2004.\n\nThe Hypercubes began in Mauritius as a studio project made for fun — electronic, house and ambient, released on Ad Lib Records.\n\nVibgyor (2004) brought the grooves. Krafted (2005) brought the calm.\n\nTwenty years later, listeners in Europe, Asia and the Americas still find it.\n\nCo-founded by Karuna Deven Pawaray, creator of aiDeven — the first 100% Mauritian-first AI.\n\nSync licensing open.",
+  "modern_bio_fr": "Deux frères. Une île. 2004.\n\nThe Hypercubes est né à Maurice, un projet studio fait pour le plaisir — électro, house et ambient, sorti sur Ad Lib Records.\n\nVibgyor (2004) pour le groove. Krafted (2005) pour le calme.\n\nVingt ans plus tard, on l'écoute encore en Europe, en Asie et aux Amériques.\n\nCo-fondé par Karuna Deven Pawaray, créateur d'aiDeven — la première IA 100 % mauricienne.\n\nLicences sync disponibles.",
+  "pricing_fix_needed": "Beacons Hypercubes price was live at $519 on 2026-12-13; corrected target $19"
 }
