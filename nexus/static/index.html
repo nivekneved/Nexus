@@ -4,137 +4,170 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>aiDeven — First 100% Mauritian-First Sovereign AI · Karuna Deven Pawaray</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #080b12;
-      --bg-elev: rgba(18, 24, 38, 0.72);
-      --bg-card: rgba(20, 27, 43, 0.78);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #f5f7fb;
-      --muted: #94a3b8;
-      --subtle: #64748b;
-      --accent: #d4af37;       /* warm executive gold */
-      --accent-soft: rgba(212, 175, 55, 0.14);
-      --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --bg: #050506;
+      --bg-elev: rgba(10, 10, 12, 0.88);
+      --bg-card: rgba(15, 15, 18, 0.84);
+      --bg-well: rgba(8, 8, 10, 0.75);
+      --border: rgba(255, 255, 255, 0.068);
+      --border-strong: rgba(226, 184, 87, 0.24);
+      --text: #f4f1ea;
+      --muted: #938f86;
+      --subtle: #646059;
+      --accent: #e2b857;
+      --accent-soft: rgba(226, 184, 87, 0.12);
+      --emerald: #22c55e;
+      --emerald-soft: rgba(34, 197, 94, 0.12);
       --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-soft: rgba(245, 158, 11, 0.12);
       --rose: #f43f5e;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      --radius: 18px;
-      --radius-sm: 12px;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, system-ui, sans-serif;
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+      --radius: 16px;
+      --radius-sm: 11px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-display: "Space Grotesk", "Inter", -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     html[data-theme="paper"] {
-      --bg: #f6f4ef;
-      --bg-elev: rgba(255, 255, 255, 0.85);
-      --bg-card: rgba(255, 255, 255, 0.92);
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.16);
-      --text: #0f172a;
-      --muted: #475569;
-      --subtle: #64748b;
-      --accent: #9a6b16;
-      --accent-soft: rgba(154, 107, 22, 0.10);
-      --emerald: #059669;
-      --emerald-soft: rgba(5, 150, 105, 0.10);
-      --amber: #d97706;
-      --amber-soft: rgba(217, 119, 6, 0.10);
-      --shadow: 0 14px 36px rgba(15, 23, 42, 0.07);
+      --bg: #f4efe6;
+      --bg-elev: rgba(250, 247, 240, 0.94);
+      --bg-card: rgba(255, 253, 249, 0.94);
+      --bg-well: rgba(240, 234, 224, 0.72);
+      --border: rgba(20, 19, 17, 0.085);
+      --border-strong: rgba(154, 107, 24, 0.28);
+      --text: #141311;
+      --muted: #5c5851;
+      --subtle: #837e75;
+      --accent: #9a6b18;
+      --accent-soft: rgba(154, 107, 24, 0.10);
+      --emerald: #15803d;
+      --emerald-soft: rgba(21, 128, 61, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.10);
+      --shadow: 0 16px 36px rgba(20, 19, 17, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; -ms-overflow-style: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
     body {
       margin: 0;
       font-family: var(--font);
-      background:
-        radial-gradient(900px 500px at 12% -10%, rgba(212, 175, 55, 0.09), transparent 60%),
-        radial-gradient(800px 500px at 90% 0%, rgba(16, 185, 129, 0.07), transparent 60%),
-        var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(960px 460px at 14% -8%, rgba(226, 184, 87, 0.085), transparent 62%),
+        radial-gradient(760px 420px at 90% 4%, rgba(34, 197, 94, 0.05), transparent 60%),
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: auto, auto, 24px 24px;
       color: var(--text);
       height: 100vh;
-      overflow: hidden; /* Prevent body level scrollbar */
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
-      transition: background 240ms ease, color 240ms ease;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+    html[data-theme="paper"] body {
+      background-image:
+        radial-gradient(960px 460px at 14% -8%, rgba(154, 107, 24, 0.07), transparent 62%),
+        radial-gradient(760px 420px at 90% 4%, rgba(21, 128, 61, 0.045), transparent 60%),
+        radial-gradient(rgba(20, 19, 17, 0.045) 1px, transparent 0);
     }
 
     /* App Layout */
     .app-container { display: flex; height: 100vh; overflow: hidden; }
 
-    /* Sidebar */
+    /* Architectural Floating Rail Sidebar */
     .sidebar {
-      width: 260px;
+      width: 246px;
       background: var(--bg-elev);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      transition: transform 0.3s ease, margin-left 0.3s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       position: sticky;
       top: 0;
       height: 100vh;
       z-index: 50;
       flex-shrink: 0;
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
     }
-    .sidebar.closed { margin-left: -260px; }
+    .sidebar.closed { margin-left: -246px; }
 
     .sidebar-header {
-      padding: 16px;
+      padding: 18px 16px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; font-size: 1rem; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
-    .sidebar-toggle-btn {
-      background: transparent; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; padding: 4px;
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--font-display); font-weight: 700; letter-spacing: -0.025em; font-size: 1.08rem;
     }
-    .sidebar-toggle-btn:hover { color: var(--text); }
+    .brand-tag {
+      font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em;
+      color: var(--accent); text-transform: uppercase;
+      padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 14px rgba(226, 184, 87, 0.7);
+      flex-shrink: 0;
+    }
+    .sidebar-toggle-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      font-size: 1rem; cursor: pointer; padding: 4px 7px; border-radius: 8px;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .sidebar-toggle-btn:hover { color: var(--text); border-color: var(--border); }
 
-        
-    
-    .sidebar-menu { flex: 1; overflow-y: auto; padding: 12px 0; }
+    .sidebar-menu { flex: 1; overflow-y: auto; padding: 12px 10px 18px; display: flex; flex-direction: column; gap: 2px; }
     .menu-group { margin-bottom: 2px; }
     .menu-title {
-      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;
-      color: var(--text); padding: 10px 16px; cursor: pointer;
-      display: flex; align-items: center; /* No space-between */
-      user-select: none; text-align: left; background: var(--bg-card);
-      font-weight: 600; border-radius: 6px; margin: 0 8px 4px 8px;
-      transition: background 150ms ease;
+      font-family: var(--font-mono);
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--subtle); padding: 8px 12px; cursor: pointer;
+      display: flex; align-items: center;
+      user-select: none; text-align: left; background: transparent;
+      font-weight: 600; border-radius: 8px; margin: 4px 0 2px;
+      transition: color 150ms ease, background 150ms ease;
     }
-    .menu-title .grp-icon { margin-left: auto; font-size: 0.7rem; opacity: 0.7; }
-    .menu-title:hover { background: rgba(128,128,128,0.1); }
+    .menu-title .grp-icon { margin-left: auto; font-size: 0.65rem; opacity: 0.65; }
+    .menu-title:hover { color: var(--text); background: rgba(255,255,255,0.03); }
 
-    
-    
     .menu-items {
       display: flex; flex-direction: column; overflow: hidden;
-      max-height: 1000px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      max-height: 1000px; transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       opacity: 1;
     }
     .menu-group.collapsed .menu-items {
       max-height: 0 !important; opacity: 0 !important; margin: 0 !important; padding: 0 !important; border: none !important;
     }
 
-
-
     .menu-link {
-      padding: 8px 16px 8px 24px; color: var(--subtle);
-      text-decoration: none; font-size: 0.85rem; font-weight: 500;
-      cursor: pointer; transition: background 150ms ease, color 150ms ease;
-      display: flex; align-items: center; border: 0; background: transparent; text-align: left; width: 100%;
+      padding: 8px 12px; color: var(--muted);
+      text-decoration: none; font-size: 0.82rem; font-weight: 500;
+      cursor: pointer; border-radius: 10px;
+      transition: background 150ms ease, color 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; align-items: center; gap: 9px;
+      border: 1px solid transparent; background: transparent; text-align: left; width: 100%;
     }
-    .menu-link:hover { color: var(--text); background: rgba(128,128,128,0.04); }
+    .menu-link:hover { color: var(--text); background: rgba(255, 255, 255, 0.035); transform: translateX(2px); }
+    html[data-theme="paper"] .menu-link:hover { background: rgba(20, 19, 17, 0.045); }
     .menu-link.active {
-      color: var(--accent); background: rgba(128,128,128,0.06); font-weight: 600;
-      border-left: 3px solid var(--accent); padding-left: 21px;
+      color: var(--text); background: var(--accent-soft);
+      border-color: var(--border-strong); font-weight: 600;
+      box-shadow: inset 2.5px 0 0 var(--accent);
     }
-
- background: var(--accent); color: #0b0e14; }
+    .nav-idx {
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--subtle);
+      width: 18px; flex-shrink: 0; font-variant-numeric: tabular-nums;
+    }
+    .menu-link.active .nav-idx { color: var(--accent); }
 
     .sidebar-footer {
       padding: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;
@@ -187,19 +220,23 @@
     .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .field-input, .field-select {
       width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border-strong); background: rgba(128,128,128,0.06);
-      color: var(--text); font-family: var(--font); font-size: 0.88rem; outline: none;
+      border: 1px solid var(--border); background: var(--bg-well);
+      color: var(--text); font-family: var(--font); font-size: 0.86rem; outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
     }
     .field-select option {
-      background-color: #0f172a;
-      color: #f5f7fb;
+      background-color: #0e0e11;
+      color: #f4f1ea;
       padding: 8px 12px;
     }
     html[data-theme="paper"] .field-select option {
-      background-color: #ffffff;
-      color: #0f172a;
+      background-color: #fbf9f4;
+      color: #141311;
     }
-    .field-input:focus, .field-select:focus { border-color: var(--accent); }
+    .field-input:focus, .field-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(226, 184, 87, 0.14);
+    }
     .tab-row { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn {
       border: 1px solid var(--border); background: transparent; color: var(--muted);
@@ -671,8 +708,64 @@
       }
     }
     .hero h1 {
-      margin: 0; font-size: clamp(1.75rem, 3vw, 2.35rem);
-      font-weight: 600; letter-spacing: -0.03em; line-height: 1.15;
+      margin: 0; font-family: var(--font-display); font-size: clamp(1.85rem, 3.1vw, 2.45rem);
+      font-weight: 700; letter-spacing: -0.035em; line-height: 1.12;
+    }
+    #stage-1 #dateLabel {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.11em;
+      color: var(--accent); font-weight: 600; margin-bottom: 6px;
+    }
+    section {
+      animation: stageGlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--muted); font-weight: 600;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: var(--emerald-soft); color: var(--emerald);
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-primary {
+      border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer;
+      background: var(--accent); color: #0a0a0c; font-weight: 700; font-size: 0.82rem;
+      letter-spacing: -0.01em; white-space: nowrap;
+      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), filter 150ms ease, box-shadow 150ms ease;
+    }
+    .btn-primary:hover { filter: brightness(1.06); box-shadow: 0 8px 22px rgba(226, 184, 87, 0.24); }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-ghost {
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.02); color: var(--text); font-weight: 500; font-size: 0.82rem;
+      transition: transform 110ms ease-out, border-color 150ms ease, background 150ms ease;
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); background: var(--accent-soft); }
+    .btn-ghost:active { transform: scale(0.96); }
+    table th {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    table td {
+      border-bottom: 1px solid var(--border);
+    }
+    table tbody tr:hover {
+      background: rgba(226, 184, 87, 0.045);
     }
     .hero-sub { margin: 8px 0 0; color: var(--muted); font-size: 0.96rem; max-width: 600px; line-height: 1.5; }
 
@@ -838,7 +931,7 @@
   
     .hero-sub, .shield-pill { display: none !important; }
 
-    main { max-width: 1380px; margin: 0 auto; padding: 24px 32px 60px; width: 100%; box-sizing: border-box; }
+    main { max-width: 1420px; margin: 0 auto; padding: 18px 28px 36px; width: 100%; box-sizing: border-box; }
     section { width: 100%; box-sizing: border-box; }
 
     @media print {
@@ -856,67 +949,63 @@
       <div class="brand" title="aiDeven — First 100% Mauritian-First Sovereign AI">
         <span class="brand-dot"></span>
         <span>aiDeven</span>
+        <span class="brand-tag">MU</span>
       </div>
       <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Close Sidebar">◂</button>
     </div>
 
-    
-    
-    
-    
-    
     <div class="sidebar-menu">
-      <button class="menu-link active" onclick="showStage(1, this)" style="background:var(--bg-card); margin: 0 8px 6px 8px; border-radius: 6px; border-left: 3px solid var(--emerald); font-weight: 600;">
-        1. Morning Brief
+      <button class="menu-link active" onclick="showStage(1, this)">
+        <span class="nav-idx">01</span><span>Morning Brief</span>
       </button>
 
-      <button class="menu-link" onclick="showStage(2, this)" style="background:var(--bg-card); margin: 0 8px 6px 8px; border-radius: 6px; font-weight: 600;">
-        2. Client Status (Intake Hub)
+      <button class="menu-link" onclick="showStage(2, this)">
+        <span class="nav-idx">02</span><span>Client Status</span>
       </button>
 
-      <button class="menu-link" onclick="showStage(9, this)" style="background:var(--bg-card); margin: 0 8px 6px 8px; border-radius: 6px; font-weight: 600;">
-        3. Target Intelligence (OSINT)
+      <button class="menu-link" onclick="showStage(9, this)">
+        <span class="nav-idx">03</span><span>Target Intel (OSINT)</span>
       </button>
 
-      <button class="menu-link" onclick="showStage(4, this)" style="background:var(--bg-card); margin: 0 8px 6px 8px; border-radius: 6px; font-weight: 600;">
-        4. Client Detail Sheet
+      <button class="menu-link" onclick="showStage(4, this)">
+        <span class="nav-idx">04</span><span>Client Detail Sheet</span>
       </button>
 
-      <button class="menu-link" onclick="showStage(6, this)" style="background:var(--bg-card); margin: 0 8px 6px 8px; border-radius: 6px; font-weight: 600;">
-        5. Value Pitch &amp; Proposals
+      <button class="menu-link" onclick="showStage(6, this)">
+        <span class="nav-idx">05</span><span>Value Pitch &amp; Studio</span>
       </button>
 
-      <button class="menu-link" onclick="showStage(3, this)" style="background:var(--bg-card); margin: 0 8px 6px 8px; border-radius: 6px; font-weight: 600;">
-        6. Advisory &amp; Contracts (SOW/MSA)
+      <button class="menu-link" onclick="showStage(3, this)">
+        <span class="nav-idx">06</span><span>Advisory &amp; Contracts</span>
       </button>
 
-      <button class="menu-link" onclick="showStage(5, this)" style="background:var(--bg-card); margin: 0 8px 6px 8px; border-radius: 6px; font-weight: 600;">
-        7. Quant &amp; Risk Stewardship
+      <button class="menu-link" onclick="showStage(5, this)">
+        <span class="nav-idx">07</span><span>Binance Quant Lab</span>
       </button>
 
-      <button class="menu-link" onclick="showStage(7, this)" style="background:var(--bg-card); margin: 0 8px 6px 8px; border-radius: 6px; font-weight: 600;">
-        8. Job Applications
+      <button class="menu-link" onclick="showStage(7, this)">
+        <span class="nav-idx">08</span><span>Job Applications</span>
       </button>
 
-      <button class="menu-link" onclick="showStage(8, this)" style="background:var(--bg-card); margin: 0 8px 6px 8px; border-radius: 6px; font-weight: 600;">
-        9. Skills &amp; Task Launcher
+      <button class="menu-link" onclick="showStage(8, this)">
+        <span class="nav-idx">09</span><span>Skills &amp; Launcher</span>
       </button>
 
-      <div class="menu-group" id="grp-sys" style="margin-top:20px;">
-        <div class="menu-title" onclick="toggleMenuGroup('grp-sys')" style="background:rgba(212, 175, 55, 0.15); color:var(--accent);">
-          System Controls <span class="grp-icon">▼</span>
+      <div class="menu-group" id="grp-sys" style="margin-top:16px; padding-top:10px; border-top:1px solid var(--border);">
+        <div class="menu-title" onclick="toggleMenuGroup('grp-sys')">
+          System Controls <span class="grp-icon">▾</span>
         </div>
         <div class="menu-items">
           <button class="menu-link" id="paperBtn" onclick="openMorningPaper()">Morning Paper</button>
           <button class="menu-link" onclick="speakBrief()">Speak Brief</button>
           <a class="menu-link" href="/local-ai/" target="_blank">Voice Studio</a>
-          <button class="menu-link" id="themeBtn" onclick="toggleTheme()">Toggle Theme</button>
+          <button class="menu-link" id="themeBtn" onclick="toggleTheme()">Obsidian / Linen</button>
         </div>
       </div>
 
-      <div class="menu-group" id="grp-danger" style="margin-top:16px;">
-        <div class="menu-title" onclick="toggleMenuGroup('grp-danger')" style="background:rgba(244, 63, 94, 0.15); color:var(--rose);">
-          Danger Zone <span class="grp-icon">▼</span>
+      <div class="menu-group" id="grp-danger" style="margin-top:6px;">
+        <div class="menu-title" onclick="toggleMenuGroup('grp-danger')" style="color:var(--rose);">
+          Guardrails <span class="grp-icon">▾</span>
         </div>
         <div class="menu-items">
           <button class="menu-link" style="color:var(--amber);" id="panicBtn" onclick="toggleCreatorOverride()">Creator Override Active</button>
