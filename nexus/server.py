@@ -1439,3 +1439,46 @@ def mauritius_morning_paper(refresh: bool = False) -> dict[str, Any]:
 def quant_binance_portfolio() -> dict[str, Any]:
     """Strictly Read-Only Binance Spot Portfolio Tracker (zero trade/withdrawal calls)."""
     return run_tool("local_quant_lab", "get_binance_portfolio")["result"]
+
+
+@app.get("/api/quant/binance/screen")
+def quant_binance_screen(symbols: str = "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT", interval: str = "1d") -> dict[str, Any]:
+    """1-Click Public Binance Spot Screener with sparklines, RSI14, SMA20/50 & 2xATR stops."""
+    return run_tool("local_quant_lab", "screen_binance_spot", symbols=symbols, interval=interval)["result"]
+
+
+@app.get("/api/quant/binance/backtest")
+def quant_binance_backtest(symbol: str = "BTCUSDT", fast: int = 10, slow: int = 30, limit: int = 180) -> dict[str, Any]:
+    """1-Click Spot-Only, Long-Only Binance Backtester with SVG equity curves."""
+    return run_tool("local_quant_lab", "backtest_binance_spot", symbol=symbol, fast_window=fast, slow_window=slow, limit=limit)["result"]
+
+
+@app.get("/api/quant/binance/paper")
+def quant_binance_paper_list() -> dict[str, Any]:
+    """List Deven & Kevin's 20-Trade Paper-Trading Gate progress."""
+    return run_tool("local_quant_lab", "paper_trade_log", action="list")["result"]
+
+
+class PaperTradeReq(BaseModel):
+    symbol: str = "BTCUSDT"
+    entry_price: float
+    stop_loss: float
+    risk_pct: float = 1.0
+    equity_usd: float = 1000.0
+    notes: str = ""
+
+
+@app.post("/api/quant/binance/paper")
+def quant_binance_paper_open(req: PaperTradeReq) -> dict[str, Any]:
+    """Log a zero-money paper trade toward the mandatory 20-trade validation gate."""
+    return run_tool(
+        "local_quant_lab",
+        "paper_trade_log",
+        action="open",
+        symbol=req.symbol,
+        entry_price=req.entry_price,
+        stop_loss=req.stop_loss,
+        risk_pct=req.risk_pct,
+        equity_usd=req.equity_usd,
+        notes=req.notes,
+    )["result"]

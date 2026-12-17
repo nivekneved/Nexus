@@ -425,5 +425,19 @@ class TestAiDevenEndToEnd(unittest.TestCase):
             if old_s is not None:
                 os.environ["BINANCE_API_SECRET"] = old_s
 
+    def test_27_binance_visual_math_and_paper_gate(self) -> None:
+        from skills.local_quant_lab.tools import _compute_rsi, _compute_atr, paper_trade_log
+
+        closes = [100 + i * 1.5 for i in range(25)]
+        self.assertGreater(_compute_rsi(closes, 14), 70.0)
+        self.assertGreater(_compute_atr([c + 2 for c in closes], [c - 2 for c in closes], closes, 14), 0.0)
+        with tempfile.TemporaryDirectory() as td:
+            pdb = Path(td) / "paper.db"
+            r1 = paper_trade_log("open", "BTCUSDT", 90000, 87000, 3.5, 1000, "test", db_path=pdb)
+            self.assertTrue(r1["ok"])
+            self.assertEqual(r1["total_paper_trades"], 1)
+            self.assertEqual(r1["trades"][0]["risk_pct"], 2.0)  # Hard 2% clamp enforced
+            self.assertFalse(r1["gate_unlocked"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

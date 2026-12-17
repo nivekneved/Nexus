@@ -1026,100 +1026,116 @@
     </div>
 
 
-    <!-- STAGE 5: LOCAL QUANT LAB & WEEKLY LEVERAGE AUDIT -->
+    <!-- STAGE 5: BINANCE VISUAL QUANT LAB & WEEKLY LEVERAGE AUDIT -->
     <section id="stage-5" style="display:none;">
       <div class="hero">
         <div>
-          <div class="eyebrow">Stage 5 · Quiet Afternoon &amp; Friday Review</div>
-          <h1>Local Quant Lab &amp; Weekly Audit</h1>
-          <p class="hero-sub">Private, strictly non-custodial market research with a hard 2% capital-preservation guardrail — paired with your weekly High-Leverage vs. Low-Leverage audit.</p>
+          <div class="eyebrow">Stage 5 · Binance Spot Math &amp; Zero-Risk Research Lab</div>
+          <h1>Visual Binance Quant Lab &amp; Audit</h1>
+          <p class="hero-sub">Strictly Spot-only &amp; non-custodial. Zero leverage, zero Futures, zero bots. Scan live coins with sparklines, plot SVG equity curves, and pass the 20-trade paper gate first.</p>
         </div>
         <div class="controls">
+          <button class="btn-primary" onclick="runBinanceVisualScan()">⚡ 1-Click Scan BTC · ETH · SOL</button>
+          <button class="btn-ghost" onclick="loadBinancePortfolio()">🔄 My Spot Wallet</button>
           <button class="btn-ghost" onclick="showStage(4, document.querySelectorAll('.menu-link')[3])">&larr; IP Studio</button>
         </div>
       </div>
 
       <div class="bento">
-        <!-- Left: Local Quant Lab -->
-        <div class="card span-7" id="quantLabCard">
+        <!-- Top Full-Width: Visual Binance Spot Market Board (SVG Sparklines) -->
+        <div class="card span-12" id="binanceVisualBoard">
           <div class="card-head">
-            <span class="card-title">Local Quant Lab (Non-Custodial)</span>
-            <span class="badge warn">Analytics Only · Max 2% Risk</span>
-          </div>
-
-          
-
-          <!-- Quant Tab 1: Risk Calculator -->
-          <div id="q-risk">
-            <div class="field-grid">
-              <input class="field-input" id="qEquity" type="number" value="25000" placeholder="Account Equity (USD)" />
-              <input class="field-input" id="qRiskPct" type="number" step="0.25" value="1.5" placeholder="Risk % (max 2.0%)" />
-              <input class="field-input" id="qEntry" type="number" step="0.01" value="100" placeholder="Entry Price ($)" />
-              <input class="field-input" id="qStop" type="number" step="0.01" value="95" placeholder="Stop-Loss Price ($)" />
+            <span class="card-title">Live Binance Spot Board (Spot-Only · Zero Leverage)</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input class="field-input" id="bnSymbols" value="BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT" style="width:280px;padding:6px 10px;font-size:0.8rem;" />
+              <button class="btn-primary" onclick="runBinanceVisualScan()" style="padding:6px 14px;font-size:0.8rem;">⚡ Scan Now</button>
+              <span class="badge" id="bnScanBadge">1-Click Ready</span>
             </div>
-            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:var(--muted);margin-bottom:10px;cursor:pointer;">
-              <input type="checkbox" id="qPaperOk" /> Strategy completed &ge; 20 paper-trading validation trades
-            </label>
-            <button class="btn-primary" onclick="runQuantRisk()">Calculate Exact Position Size</button>
           </div>
-
-          <!-- Quant Tab 2: Market Screener -->
-          <div id="q-screen" style="display:none;">
-            <div class="field-grid">
-              <input class="field-input" id="qTickers" value="SPY,QQQ,NVDA,MSFT,GLD" placeholder="Tickers (comma-separated)" />
-              <select class="field-select" id="qScreenPeriod">
-                <option value="6mo">6 Months</option>
-                <option value="1y">1 Year</option>
-              </select>
+          <div id="bnCoinCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:8px;">
+            <div class="pulse-tile" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px;">
+              Click <strong>⚡ Scan Now</strong> to pull live Binance Spot prices, 30-day SVG sparklines, RSI14 gauges, and 2×ATR stop-loss levels.
             </div>
-            <button class="btn-primary" onclick="runQuantScreen()">Run Local Technical Screener</button>
           </div>
-
-          <!-- Quant Tab 3: Backtester -->
-          <div id="q-backtest" style="display:none;">
-            <div class="field-grid">
-              <input class="field-input" id="qBtTicker" value="SPY" placeholder="Ticker (e.g. SPY)" />
-              <select class="field-select" id="qBtPeriod">
-                <option value="2y">2 Years</option>
-                <option value="5y">5 Years</option>
-              </select>
-              <input class="field-input" id="qBtFast" type="number" value="20" placeholder="Fast SMA (20)" />
-              <input class="field-input" id="qBtSlow" type="number" value="50" placeholder="Slow SMA (50)" />
-            </div>
-            <button class="btn-primary" onclick="runQuantBacktest()">Run Historical Backtest (Net of Slippage)</button>
-          </div>
-
-          <div class="draft-pane" id="quantOutput" style="margin-top:14px;min-height:220px;">Run the Risk Calculator, Local Screener, or SMA Backtester above. No live orders are ever executed automatically.</div>
         </div>
 
-        <!-- Right: Weekly Leverage & Energy Audit -->
+        <!-- Middle Left: Visual SVG Equity Curve Backtester -->
+        <div class="card span-7" id="quantLabCard">
+          <div class="card-head">
+            <span class="card-title">Visual Binance Backtester (SVG Equity Curve)</span>
+            <span class="badge warn">Long-Only Spot · Net of Slippage</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+            <button class="btn-ghost" onclick="runBinanceVisualBacktest('BTCUSDT')" style="padding:5px 12px;font-size:0.8rem;">BTC 180d</button>
+            <button class="btn-ghost" onclick="runBinanceVisualBacktest('ETHUSDT')" style="padding:5px 12px;font-size:0.8rem;">ETH 180d</button>
+            <button class="btn-ghost" onclick="runBinanceVisualBacktest('SOLUSDT')" style="padding:5px 12px;font-size:0.8rem;">SOL 180d</button>
+            <input class="field-input" id="bnBtFast" type="number" value="10" style="width:74px;padding:5px 8px;font-size:0.8rem;" title="Fast SMA" />
+            <input class="field-input" id="bnBtSlow" type="number" value="30" style="width:74px;padding:5px 8px;font-size:0.8rem;" title="Slow SMA" />
+            <span style="font-size:0.76rem;color:var(--muted);">Fast / Slow SMA</span>
+          </div>
+          <div id="bnEquitySvgBox" style="background:rgba(128,128,128,0.05);border:1px solid var(--border);border-radius:12px;padding:12px;min-height:205px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.86rem;">
+            Click <strong>BTC 180d</strong>, <strong>ETH 180d</strong>, or <strong>SOL 180d</strong> (or any coin card above) to plot Strategy vs. Buy &amp; Hold.
+          </div>
+          <div id="bnBtKpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;"></div>
+        </div>
+
+        <!-- Middle Right: Hard 2% Risk Visual Guardrail & 20-Trade Paper Gate -->
+        <div class="card span-5" id="riskGateCard">
+          <div class="card-head">
+            <span class="card-title">Hard 2% Risk &amp; 20-Paper-Trade Gate</span>
+            <span class="badge" id="paperGateBadge">0 / 20 Paper</span>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">
+              <span>Mandatory Paper-Trading Validation</span>
+              <span id="paperGatePct">0%</span>
+            </div>
+            <div style="height:8px;border-radius:999px;background:rgba(128,128,128,0.18);overflow:hidden;">
+              <div id="paperGateBar" style="height:100%;width:0%;background:var(--emerald);transition:width 240ms ease;"></div>
+            </div>
+          </div>
+          <div class="field-grid">
+            <input class="field-input" id="qSymbol" value="BTCUSDT" placeholder="Symbol (BTCUSDT)" />
+            <input class="field-input" id="qEquity" type="number" value="1000" placeholder="Equity (USDT)" />
+            <input class="field-input" id="qRiskPct" type="number" step="0.25" value="1.0" placeholder="Risk % (max 2%)" />
+            <input class="field-input" id="qEntry" type="number" step="0.01" value="100" placeholder="Entry ($)" />
+            <input class="field-input" id="qStop" type="number" step="0.01" value="95" placeholder="2xATR Stop ($)" />
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted);margin:6px 0 10px;cursor:pointer;">
+            <input type="checkbox" id="qPaperOk" /> Strategy passed &ge; 20 paper trades
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="runQuantRisk()">Calculate Exact Size</button>
+            <button class="btn-ghost" onclick="logPaperTradeNow()">📝 Log Paper Trade ($0)</button>
+          </div>
+          <div class="draft-pane" id="quantOutput" style="margin-top:10px;min-height:110px;font-size:0.82rem;">Click <strong>Size</strong> on any coin card above to auto-fill Entry &amp; 2×ATR Stop-Loss with hard 2% max risk.</div>
+        </div>
+
+        <!-- Bottom Left: Live Read-Only Binance Spot Wallet + Binance Pay ID -->
+        <div class="card span-7" id="binanceCard">
+          <div class="card-head">
+            <span class="card-title">My Binance Spot Wallet (Read-Only · Pay ID 1281989020)</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge" id="binanceBadge">Read-Only · Connected</span>
+              <button class="btn-ghost" onclick="loadBinancePortfolio()" style="padding:5px 12px;font-size:0.8rem;">🔄 Refresh</button>
+            </div>
+          </div>
+          <div id="binanceOutput" class="draft-pane" style="min-height:140px;">Click <strong>🔄 Refresh</strong> to check live Binance Spot balances (USDT / MUR) &amp; open orders. Zero trade or withdrawal permissions.</div>
+        </div>
+
+        <!-- Bottom Right: Weekly Leverage & Energy Audit -->
         <div class="card span-5" id="weeklyAuditCard">
           <div class="card-head">
             <span class="card-title">Weekly Leverage &amp; Energy Audit</span>
             <span class="badge" id="levBadge">Ready</span>
           </div>
-          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">Enter this week's tasks (one per line: <code>Task description | hours</code>):</div>
-          <textarea class="field-input" id="weeklyTasks" rows="6">TravelTech white-label pitch | 3
-Vendor quote & DPA audit | 2
-Fractional CTO strategy call | 2
-CSS padding debug | 1.5
-Manual admin invoice fix | 1</textarea>
-          <div style="margin:10px 0 12px;">
+          <textarea class="field-input" id="weeklyTasks" rows="4">TravelTech white-label pitch | 3
+Vendor quote &amp; DPA audit | 2
+CSS padding debug | 1.5</textarea>
+          <div style="margin:8px 0 10px;">
             <button class="btn-primary" onclick="runWeeklyAudit()">Run Leverage Audit</button>
           </div>
-          <div class="draft-pane" id="levOutput" style="min-height:190px;">Classifies your week into High-Leverage Ownership (IP, Strategy, Sales) vs. Low-Leverage Execution to automate, delegate, or drop.</div>
-        </div>
-
-        <!-- Bottom Full-Width: Strictly Read-Only Binance Portfolio Tracker -->
-        <div class="card span-12" id="binanceCard">
-          <div class="card-head">
-            <span class="card-title">Binance Spot Portfolio (Strictly Read-Only)</span>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <span class="badge" id="binanceBadge">Read-Only · Non-Custodial</span>
-              <button class="btn-ghost" onclick="loadBinancePortfolio()" style="padding:5px 12px;font-size:0.8rem;">🔄 Refresh Balances</button>
-            </div>
-          </div>
-          <div id="binanceOutput" class="draft-pane" style="min-height:110px;">Click <strong>Refresh Balances</strong> to load live Binance Spot holdings (USDT / MUR), 24h change, and open orders. Requires Read-Only <code>BINANCE_API_KEY</code> &amp; <code>BINANCE_API_SECRET</code> in local <code>.env</code> (zero trade or withdrawal calls).</div>
+          <div class="draft-pane" id="levOutput" style="min-height:90px;">Scores High-Leverage Ownership vs. Low-Leverage tasks to automate or drop.</div>
         </div>
       </div>
     </section>
@@ -2006,12 +2022,136 @@ Manual admin invoice fix | 1</textarea>
 
     function runQuantRisk() {
       callQuant('calculate_position_size', {
-        account_equity_usd: parseFloat(document.getElementById('qEquity').value || '25000'),
+        account_equity_usd: parseFloat(document.getElementById('qEquity').value || '1000'),
         entry_price: parseFloat(document.getElementById('qEntry').value || '100'),
         stop_loss_price: parseFloat(document.getElementById('qStop').value || '95'),
-        risk_pct: parseFloat(document.getElementById('qRiskPct').value || '1.5'),
+        risk_pct: parseFloat(document.getElementById('qRiskPct').value || '1.0'),
         paper_validated: document.getElementById('qPaperOk').checked
       });
+    }
+
+    function _sparkSvg(vals, stroke) {
+      if (!vals || vals.length < 2) return '';
+      const min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+      const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * 180},${44 - ((v - min) / span) * 38}`).join(' ');
+      return `<svg viewBox="0 0 180 48" style="width:100%;height:46px;display:block;margin:6px 0;"><polyline fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
+    }
+
+    function fillCoinRisk(sym, price, stop) {
+      document.getElementById('qSymbol').value = sym;
+      document.getElementById('qEntry').value = price;
+      document.getElementById('qStop').value = stop;
+      runQuantRisk();
+    }
+
+    async function runBinanceVisualScan() {
+      const box = document.getElementById('bnCoinCards');
+      const badge = document.getElementById('bnScanBadge');
+      const syms = encodeURIComponent(document.getElementById('bnSymbols').value.trim() || 'BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT');
+      badge.textContent = 'Scanning...';
+      box.innerHTML = '<div class="pulse-tile" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px;">Pulling live Binance Spot candles &amp; computing RSI14 / SMA20 / 2×ATR...</div>';
+      try {
+        const d = await (await fetch(`/api/quant/binance/screen?symbols=${syms}`)).json();
+        badge.textContent = d.checked_at || 'Live';
+        box.innerHTML = (d.results || []).map(c => {
+          if (c.error) return `<div class="pulse-tile"><strong>${c.symbol}</strong><div style="color:var(--rose);font-size:0.8rem;">${c.error}</div></div>`;
+          const up = c.change_24h_pct >= 0;
+          const col = c.trend === 'BULLISH' ? '#10b981' : (c.trend === 'BEARISH' ? '#f43f5e' : '#d4af37');
+          const rsiPct = Math.max(0, Math.min(100, c.rsi14 || 50));
+          return `
+            <div class="pulse-tile" style="display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.95rem;">${c.symbol.replace('USDT','')}</strong>
+                <span class="badge" style="color:${col};border-color:${col};font-size:0.7rem;">${c.trend}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:1.2rem;font-weight:700;">$${c.price.toLocaleString()}</span>
+                <span style="font-size:0.8rem;font-weight:600;color:${up ? '#10b981' : '#f43f5e'};">${up ? '+' : ''}${c.change_24h_pct}%</span>
+              </div>
+              ${_sparkSvg(c.sparkline, col)}
+              <div style="font-size:0.74rem;color:var(--muted);display:flex;justify-content:space-between;">
+                <span>RSI14: <strong>${c.rsi14}</strong></span>
+                <span>2×ATR Stop: <strong>$${c.suggested_stop_2atr}</strong></span>
+              </div>
+              <div style="height:5px;border-radius:999px;background:rgba(128,128,128,0.18);overflow:hidden;margin:2px 0 6px;">
+                <div style="height:100%;width:${rsiPct}%;background:${rsiPct > 70 ? '#f43f5e' : (rsiPct < 30 ? '#10b981' : '#d4af37')};"></div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-ghost" onclick="runBinanceVisualBacktest('${c.symbol}')" style="flex:1;padding:4px 6px;font-size:0.74rem;">📈 Backtest</button>
+                <button class="btn-ghost" onclick="fillCoinRisk('${c.symbol}', ${c.price}, ${c.suggested_stop_2atr})" style="flex:1;padding:4px 6px;font-size:0.74rem;">⚖️ Size</button>
+              </div>
+            </div>`;
+        }).join('');
+        loadPaperGate();
+      } catch (e) {
+        badge.textContent = 'Error';
+        box.innerHTML = `<div class="pulse-tile" style="grid-column:1/-1;color:var(--rose);">Scan error: ${e}</div>`;
+      }
+    }
+
+    async function runBinanceVisualBacktest(sym) {
+      const box = document.getElementById('bnEquitySvgBox');
+      const kpis = document.getElementById('bnBtKpis');
+      const fw = parseInt(document.getElementById('bnBtFast').value || '10', 10);
+      const sw = parseInt(document.getElementById('bnBtSlow').value || '30', 10);
+      box.innerHTML = `Backtesting ${sym} Spot (SMA ${fw}/${sw}, zero leverage)...`;
+      try {
+        const d = await (await fetch(`/api/quant/binance/backtest?symbol=${encodeURIComponent(sym)}&fast=${fw}&slow=${sw}&limit=180`)).json();
+        if (!d.ok) { box.textContent = d.error || 'Backtest failed'; return; }
+        const all = [...d.strategy_curve, ...d.buy_hold_curve];
+        const min = Math.min(...all), max = Math.max(...all), span = (max - min) || 1;
+        const mapPts = arr => arr.map((v, i) => `${20 + (i / Math.max(1, arr.length - 1)) * 560},${168 - ((v - min) / span) * 144}`).join(' ');
+        box.innerHTML = `
+          <div style="width:100%;">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:6px;">
+              <strong>${d.symbol} · ${d.candles}d Spot Backtest (SMA ${d.fast_window}/${d.slow_window})</strong>
+              <span><span style="color:#d4af37;">━━ Strategy (${d.strategy_return_pct >= 0 ? '+' : ''}${d.strategy_return_pct}%)</span> &nbsp; <span style="color:#94a3b8;">┄┄ Hold (${d.buy_hold_return_pct >= 0 ? '+' : ''}${d.buy_hold_return_pct}%)</span></span>
+            </div>
+            <svg viewBox="0 0 600 185" style="width:100%;height:175px;display:block;">
+              <line x1="20" y1="168" x2="580" y2="168" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
+              <polyline fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 4" points="${mapPts(d.buy_hold_curve)}" />
+              <polyline fill="none" stroke="#d4af37" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${mapPts(d.strategy_curve)}" />
+            </svg>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">${d.verdict}</div>
+          </div>`;
+        kpis.innerHTML = [
+          ['Strategy', `${d.strategy_return_pct >= 0 ? '+' : ''}${d.strategy_return_pct}%`],
+          ['Sharpe', d.sharpe_ratio],
+          ['Max DD', `${d.max_drawdown_pct}%`],
+          ['Win Rate', `${d.win_rate_pct}%`],
+        ].map(([k, v]) => `<div class="pulse-tile" style="padding:8px 10px;"><div class="pulse-val" style="font-size:1rem;">${v}</div><div class="pulse-lbl">${k}</div></div>`).join('');
+      } catch (e) {
+        box.textContent = 'Backtest error: ' + e;
+      }
+    }
+
+    async function loadPaperGate() {
+      try {
+        const d = await (await fetch('/api/quant/binance/paper')).json();
+        if (!d.ok) return;
+        document.getElementById('paperGateBadge').textContent = `${d.total_paper_trades} / ${d.gate_target} Paper`;
+        document.getElementById('paperGatePct').textContent = `${d.gate_pct}%`;
+        document.getElementById('paperGateBar').style.width = `${d.gate_pct}%`;
+        document.getElementById('qPaperOk').checked = !!d.gate_unlocked;
+      } catch (_) {}
+    }
+
+    async function logPaperTradeNow() {
+      const payload = {
+        symbol: (document.getElementById('qSymbol').value || 'BTCUSDT').trim().toUpperCase(),
+        entry_price: parseFloat(document.getElementById('qEntry').value || '0'),
+        stop_loss: parseFloat(document.getElementById('qStop').value || '0'),
+        risk_pct: parseFloat(document.getElementById('qRiskPct').value || '1.0'),
+        equity_usd: parseFloat(document.getElementById('qEquity').value || '1000'),
+        notes: 'Logged from Stage 5 Visual Lab ($0 real risk)'
+      };
+      const d = await (await fetch('/api/quant/binance/paper', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })).json();
+      if (d.ok) {
+        await loadPaperGate();
+        document.getElementById('quantOutput').textContent = `✓ Paper trade logged (${d.total_paper_trades}/${d.gate_target}) for ${payload.symbol} @ $${payload.entry_price} (Stop $${payload.stop_loss}, Risk ${Math.min(payload.risk_pct, 2.0)}%). Zero real capital risked.`;
+      } else {
+        document.getElementById('quantOutput').textContent = d.error || 'Could not log paper trade.';
+      }
     }
     async function loadBinancePortfolio() {
       const box = document.getElementById('binanceOutput');

@@ -6,10 +6,14 @@ import hashlib
 import hmac
 import math
 import os
+import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
+
+PAPER_DB_PATH = Path(__file__).resolve().parent.parent.parent / "nexus" / "data" / "paper_trades.db"
 
 
 def calculate_position_size(
@@ -308,9 +312,261 @@ def get_binance_portfolio(usd_to_mur: float = 46.0) -> dict[str, Any]:
     }
 
 
+def _compute_rsi(closes: list[float], period: int = 14) -> float:
+    if len(closes) <= period:
+        return 50.0
+    gains, losses = [], []
+    for i in range(1, len(closes)):
+        diff = closes[i] - closes[i - 1]
+        gains.append(max(diff, 0.0))
+        losses.append(max(-diff, 0.0))
+    avg_g = sum(gains[-period:]) / period
+    avg_l = sum(losses[-period:]) / period
+    if avg_l <= 1e-12:
+        return 100.0
+    rs = avg_g / avg_l
+    return round(100.0 - (100.0 / (1.0 + rs)), 2)
+
+
+def _compute_atr(highs: list[float], lows: list[float], closes: list[float], period: int = 14) -> float:
+    if len(closes) <= period:
+        return 0.0
+    trs = []
+    for i in range(1, len(closes)):
+        tr = max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1]))
+        trs.append(tr)
+    return sum(trs[-period:]) / period
+
+
+def screen_binance_spot(
+    symbols: str = "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT",
+    interval: str = "1d",
+    limit: int = 60,
+) -> dict[str, Any]:
+    """1-Click Public Binance Spot Screener (Spot-Only, Zero Leverage): returns Price, 24h%, SMA20/50, RSI14, ATR14, 2xATR Stop, Trend & 30-pt Sparkline."""
+    import httpx
+
+    base_url = (os.getenv("BINANCE_BASE_URL") or "https://api.binance.com").rstrip("/")
+    sym_list = [s.strip().upper() for s in symbols.split(",") if s.strip()]
+    lim = max(55, min(int(limit), 180))
+    rows: list[dict[str, Any]] = []
+
+    with httpx.Client(timeout=12.0) as client:
+        for sym in sym_list[:10]:
+            try:
+                r = client.get(f"{base_url}/api/v3/klines", params={"symbol": sym, "interval": interval, "limit": lim})
+                if r.status_code != 200:
+                    rows.append({"symbol": sym, "error": f"HTTP {r.status_code}"})
+                    continue
+                kl = r.json()
+                highs = [float(k[2]) for k in kl]
+                lows = [float(k[3]) for k in kl]
+                closes = [float(k[4]) for k in kl]
+                if len(closes) < 50:
+                    rows.append({"symbol": sym, "error": "Not enough candles"})
+                    continue
+                last = closes[-1]
+                prev = closes[-2]
+                chg_24h = round(((last - prev) / prev) * 100.0, 2) if prev > 0 else 0.0
+                sma20 = sum(closes[-20:]) / 20.0
+                sma50 = sum(closes[-50:]) / 50.0
+                rsi14 = _compute_rsi(closes, 14)
+                atr14 = _compute_atr(highs, lows, closes, 14)
+                trend = "BULLISH" if (last > sma20 and sma20 > sma50) else ("BEARISH" if last < sma50 else "NEUTRAL")
+                stop_2atr = max(0.0, last - 2.0 * atr14)
+                dec = 2 if last >= 10 else 4
+                rows.append({
+                    "symbol": sym,
+                    "price": round(last, dec),
+                    "change_24h_pct": chg_24h,
+                    "sma20": round(sma20, dec),
+                    "sma50": round(sma50, dec),
+                    "rsi14": rsi14,
+                    "atr14": round(atr14, dec),
+                    "suggested_stop_2atr": round(stop_2atr, dec),
+                    "trend": trend,
+                    "sparkline": [round(c, dec) for c in closes[-30:]],
+                })
+            except Exception as exc:
+                rows.append({"symbol": sym, "error": str(exc)[:120]})
+
+    return {
+        "ok": True,
+        "mode": "SPOT_ONLY_NON_CUSTODIAL",
+        "interval": interval,
+        "checked_at": time.strftime("%Y-%m-%d %H:%M:%S MUT"),
+        "results": rows,
+    }
+
+
+def backtest_binance_spot(
+    symbol: str = "BTCUSDT",
+    fast_window: int = 10,
+    slow_window: int = 30,
+    interval: str = "1d",
+    limit: int = 180,
+    slippage_bps: float = 10.0,
+) -> dict[str, Any]:
+    """Spot-Only, Long-Only Binance SMA Crossover Backtester returning Sharpe, Max Drawdown, Win Rate, and SVG-ready Equity Curves."""
+    import httpx
+
+    base_url = (os.getenv("BINANCE_BASE_URL") or "https://api.binance.com").rstrip("/")
+    sym = symbol.strip().upper()
+    fw = max(2, int(fast_window))
+    sw = max(fw + 2, int(slow_window))
+    lim = max(sw + 20, min(int(limit), 365))
+
+    with httpx.Client(timeout=15.0) as client:
+        r = client.get(f"{base_url}/api/v3/klines", params={"symbol": sym, "interval": interval, "limit": lim})
+        if r.status_code != 200:
+            return {"ok": False, "symbol": sym, "error": f"Binance HTTP {r.status_code}"}
+        kl = r.json()
+
+    closes = [float(k[4]) for k in kl]
+    dates = [time.strftime("%m-%d", time.gmtime(int(k[0]) / 1000)) for k in kl]
+    if len(closes) <= sw + 5:
+        return {"ok": False, "symbol": sym, "error": "Insufficient Binance history"}
+
+    eq = [100.0]
+    bh = [100.0]
+    strat_rets: list[float] = []
+    pos = 0
+    flips = 0
+    active_wins = 0
+    active_days = 0
+    slip_rate = float(slippage_bps) / 10000.0
+
+    for i in range(1, len(closes)):
+        ret = (closes[i] - closes[i - 1]) / closes[i - 1]
+        bh.append(round(bh[-1] * (1.0 + ret), 2))
+        if i >= sw:
+            fast_ma = sum(closes[i - fw:i]) / fw
+            slow_ma = sum(closes[i - sw:i]) / sw
+            new_pos = 1 if fast_ma > slow_ma else 0
+        else:
+            new_pos = 0
+        fee = slip_rate if new_pos != pos else 0.0
+        if new_pos != pos:
+            flips += 1
+        s_ret = (pos * ret) - fee
+        if pos == 1:
+            active_days += 1
+            if s_ret > 0:
+                active_wins += 1
+        strat_rets.append(s_ret)
+        eq.append(round(eq[-1] * (1.0 + s_ret), 2))
+        pos = new_pos
+
+    peak = 100.0
+    max_dd = 0.0
+    for v in eq:
+        peak = max(peak, v)
+        dd = ((v / peak) - 1.0) * 100.0
+        if dd < max_dd:
+            max_dd = dd
+
+    mean_r = sum(strat_rets) / len(strat_rets) if strat_rets else 0.0
+    var_r = sum((x - mean_r) ** 2 for x in strat_rets) / max(1, len(strat_rets) - 1)
+    std_r = math.sqrt(var_r)
+    sharpe = round((mean_r / std_r) * math.sqrt(365), 2) if std_r > 1e-9 else 0.0
+    win_rate = round((active_wins / active_days) * 100.0, 1) if active_days else 0.0
+
+    # Downsample curves to <= 60 points for ultra-crisp SVG rendering
+    step = max(1, len(eq) // 60)
+    return {
+        "ok": True,
+        "mode": "SPOT_ONLY_LONG_ONLY_ZERO_LEVERAGE",
+        "symbol": sym,
+        "interval": interval,
+        "candles": len(closes),
+        "fast_window": fw,
+        "slow_window": sw,
+        "slippage_bps": float(slippage_bps),
+        "strategy_return_pct": round(eq[-1] - 100.0, 2),
+        "buy_hold_return_pct": round(bh[-1] - 100.0, 2),
+        "sharpe_ratio": sharpe,
+        "max_drawdown_pct": round(max_dd, 2),
+        "win_rate_pct": win_rate,
+        "signal_flips": flips,
+        "curve_dates": dates[::step],
+        "strategy_curve": eq[::step],
+        "buy_hold_curve": bh[::step],
+        "verdict": (
+            "PROMISING — Log >= 20 paper trades before risking real Spot capital."
+            if (sharpe >= 0.8 and max_dd > -20.0)
+            else "CAUTION — Weak risk-adjusted edge; refine parameters on paper only."
+        ),
+    }
+
+
+def _init_paper_db(db_path: Path = PAPER_DB_PATH) -> None:
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(str(db_path))) as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS paper_trades (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                symbol TEXT NOT NULL,
+                entry_price REAL NOT NULL,
+                stop_loss REAL NOT NULL,
+                risk_pct REAL NOT NULL,
+                equity_usd REAL NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'OPEN',
+                exit_price REAL,
+                pnl_r REAL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.commit()
+
+
+def paper_trade_log(
+    action: str = "list",
+    symbol: str = "BTCUSDT",
+    entry_price: float = 0.0,
+    stop_loss: float = 0.0,
+    risk_pct: float = 1.0,
+    equity_usd: float = 1000.0,
+    notes: str = "",
+    db_path: Path = PAPER_DB_PATH,
+) -> dict[str, Any]:
+    """Track Deven & Kevin's mandatory 20-Trade Paper-Trading Gate (Spot-Only, max 2% risk, zero real money)."""
+    _init_paper_db(db_path)
+    act = (action or "list").strip().lower()
+    if act == "open":
+        if entry_price <= 0 or stop_loss <= 0:
+            return {"ok": False, "error": "entry_price and stop_loss must be positive."}
+        safe_risk = min(float(risk_pct), 2.0)
+        with closing(sqlite3.connect(str(db_path))) as conn:
+            conn.execute(
+                "INSERT INTO paper_trades(symbol, entry_price, stop_loss, risk_pct, equity_usd, notes, created_at) VALUES (?,?,?,?,?,?,?)",
+                (symbol.strip().upper(), float(entry_price), float(stop_loss), safe_risk, float(equity_usd), notes.strip()[:200], time.strftime("%Y-%m-%d %H:%M")),
+            )
+            conn.commit()
+
+    with closing(sqlite3.connect(str(db_path))) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = [dict(r) for r in conn.execute("SELECT * FROM paper_trades ORDER BY id DESC LIMIT 30").fetchall()]
+        total = conn.execute("SELECT COUNT(*) FROM paper_trades").fetchone()[0]
+
+    return {
+        "ok": True,
+        "total_paper_trades": total,
+        "gate_target": 20,
+        "gate_pct": min(100, round((total / 20.0) * 100)),
+        "gate_unlocked": total >= 20,
+        "trades": rows,
+    }
+
+
 TOOLS = {
     "screen_market": screen_market,
     "backtest_sma_crossover": backtest_sma_crossover,
     "calculate_position_size": calculate_position_size,
     "get_binance_portfolio": get_binance_portfolio,
+    "screen_binance_spot": screen_binance_spot,
+    "backtest_binance_spot": backtest_binance_spot,
+    "paper_trade_log": paper_trade_log,
 }
