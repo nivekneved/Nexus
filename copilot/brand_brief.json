@@ -13,7 +13,9 @@
   "communication_rules": {
     "salutation_style": "Formal, respectful, and dignified (Dear Mr./Ms. [LastName] / Monsieur/Madame [LastName])",
     "tone": "Plainspoken, humble, unpretentious, zero corporate jargon, zero 'high nose' buzzwords",
-    "strategy": "Socratic consultative validation ('The Professor Model') — seeking guidance to co-create solutions",
+    "strategy": "Soft on the outside, very money-minded inside — Socratic consultative validation ('The Professor Model'): never sell, ask for their expert advice",
+    "paragraph_style": "Short, scannable little paragraphs (1–2 sentences max) — never long walls of text",
+    "visual_style": "Minimalist hand-drawn stickman ink illustrations, crisp thin lines, generous negative space — NEVER glossy 3D sci-fi CGI",
     "ui_style": "Clean, full-width, zero clutter, single-column page isolation"
   },
   "human_operating_manual": {

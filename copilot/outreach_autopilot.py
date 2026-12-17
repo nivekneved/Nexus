@@ -211,26 +211,48 @@ class OutreachAutopilot:
         return out
 
     def _compose_email(self, company: str, contact_name: str, angle: str, lang: str) -> tuple[str, str]:
+        # STRICT GUARDRAIL: Do not hallucinate contact names. Default to "Director" if missing or empty.
+        # Follows Rules #5, #6 & #7 (SYSTEM_PROMPT.md) + The Human Operating Manual:
+        #   - Soft on the outside, very money-minded inside (zero hard-sell)
+        #   - The Professor Frame: ask for 2 minutes of their expert advice (Questions Over Statements)
+        #   - Short, scannable 1–2 sentence paragraphs + 100% aiDeven sovereign branding
+        safe_contact = contact_name.strip() if contact_name and contact_name.strip() else "Director"
+        safe_company = company.strip() if company and company.strip() else "[COMPANY_MISSING]"
+        clean_angle = (angle or "").strip().rstrip(".")
+
         if lang == "fr":
-            subj = f"Audit Express 48h Architecture IT & Sécurité — {company}"
+            fr_greeting = "Madame, Monsieur" if safe_contact.lower() == "director" else f"Bonjour {safe_contact}"
+            safe_angle_fr = (
+                clean_angle
+                if clean_angle
+                else "la simplification des opérations numériques et des flux clients sans alourdir la dépendance prestataire"
+            )
+            subj = f"2 minutes de votre avis d'expert — {safe_company}"
             body = (
-                f"Bonjour {contact_name},\n\n"
-                f"Après plus de 20 ans en direction informatique à Maurice, j'accompagne au maximum 3 équipes dirigeantes à la fois sur l'audit technique et l'automatisation clé en main.\n\n"
-                f"En consultant l'empreinte publique de {company}, j'ai noté un point rapide d'amélioration : {angle}.\n\n"
-                f"Je propose un Audit Express 48h Architecture IT & Risques Prestataires à tarif fixe (Rs 25,000 – 35,000, sans engagement de développement). "
-                f"Un échange de 15 minutes entre 09h30 et 12h30 cette semaine vous conviendrait-il ?\n\n"
-                f"Cordialement,\nKaruna Deven Pawaray\nFractional CTO & Technical Director (Maurice)"
+                f"{fr_greeting},\n\n"
+                f"J'espère que votre semaine se déroule bien. Je suis Karuna Deven Pawaray, créateur d'aiDeven — La Première IA Souveraine 100 % Mauricienne — avec plus de 20 ans d'expérience en direction informatique à Maurice.\n\n"
+                f"Je ne vous écris pas pour vous vendre quoi que ce soit. En parcourant la présence publique de {safe_company}, j'ai relevé un point concret : {safe_angle_fr}.\n\n"
+                f"J'affine actuellement une approche simple pour les équipes dirigeantes à Maurice, et j'apprécierais sincèrement 2 minutes de votre avis d'expert.\n\n"
+                f"Selon votre expérience chez {safe_company}, est-ce un sujet qui mérite d'être simplifié cette année, ou est-il déjà maîtrisé en interne ?\n\n"
+                f"Même une réponse d'une seule ligne me serait très précieuse.\n\n"
+                f"Bien cordialement,\nKaruna Deven Pawaray\nCréateur d'aiDeven — La Première IA Souveraine 100 % Mauricienne"
             )
             return subj, body
 
-        subj = f"48-Hour Executive IT Architecture & Security Audit — {company}"
+        safe_angle_en = (
+            clean_angle
+            if clean_angle
+            else "streamlining day-to-day digital operations and client workflows without adding vendor complexity"
+        )
+        subj = f"2 minutes of your expert advice — {safe_company}"
         body = (
-            f"Hi {contact_name},\n\n"
-            f"After 20+ years leading IT operations in Mauritius, I now work exclusively with a maximum of 3 leadership teams at a time on high-leverage technical oversight and turnkey automation.\n\n"
-            f"Reviewing {company}'s public web footprint, I noticed an actionable quick win: {angle}.\n\n"
-            f"I offer a flat-fee 48-Hour Executive IT Architecture & Vendor Risk Audit (Rs 25,000 – 35,000, zero long agency retainers). "
-            f"Would a brief 15-minute call during my 09:30–12:30 MUT window this week make sense?\n\n"
-            f"Best regards,\nKaruna Deven Pawaray\nFractional CTO & Technical Director (Mauritius)"
+            f"Dear {safe_contact},\n\n"
+            f"I hope your week is going well. I am Karuna Deven Pawaray, creator of aiDeven — the First 100% Mauritian-First Sovereign AI — with 20+ years leading IT operations in Mauritius.\n\n"
+            f"I am not writing to sell you anything. While reviewing {safe_company}'s public footprint, I noticed something practical: {safe_angle_en}.\n\n"
+            f"I am refining a simple, low-friction framework for Mauritian leadership teams, and I would genuinely value 2 minutes of your expert advice.\n\n"
+            f"From your perspective at {safe_company}, is this something worth simplifying this year, or is it already handled internally?\n\n"
+            f"Even a one-line reply would be deeply appreciated.\n\n"
+            f"Warm regards,\nKaruna Deven Pawaray\nCreator of aiDeven — The First 100% Mauritian-First Sovereign AI"
         )
         return subj, body
 
