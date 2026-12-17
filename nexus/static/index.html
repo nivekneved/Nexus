@@ -288,7 +288,7 @@
     .killed-overlay.open { display: flex; }
 
     /* Main Container */
-    main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 28px; }
+    main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 28px; }
 
     /* Hero Greeting + Sacred Time Shield */
     .hero {
@@ -406,6 +406,101 @@
     @keyframes tickerScroll {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
+    }
+    /* Stage 1 Main + Right-Side AI Client Emails Split */
+    .stage1-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 14px;
+      align-items: start;
+      margin-top: 14px;
+    }
+    @media (max-width: 1060px) {
+      .stage1-split { grid-template-columns: 1fr; }
+    }
+    .ai-email-col {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 205px);
+      min-height: 410px;
+      padding: 16px;
+    }
+    .ai-email-filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .ai-email-filter {
+      border: 1px solid var(--border);
+      background: rgba(128,128,128,0.06);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .ai-email-filter:hover { border-color: var(--accent); color: var(--text); }
+    .ai-email-filter.active { background: var(--accent); color: #0b0e14; border-color: var(--accent); }
+    .ai-email-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .ai-email-list::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .ai-email-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(128,128,128,0.04);
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease, transform 100ms ease;
+    }
+    .ai-email-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .ai-email-item.priority {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .ai-email-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .ai-email-name {
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ai-email-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .ai-email-preview {
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .hero h1 {
       margin: 0; font-size: clamp(1.75rem, 3vw, 2.35rem);
@@ -705,36 +800,80 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- 2. Active Projects & Cloud Infrastructure Telemetry -->
-        <div class="card span-12" style="grid-column: span 12; padding:16px 18px;">
-          <div class="card-head" style="margin-bottom:12px;">
-            <span class="card-title">Active Projects &amp; Infrastructure Telemetry (TravelLounge, Med360, Enn Revenn Sourir)</span>
-            <span class="badge" style="background:var(--emerald-soft);color:var(--emerald);">3 Core Projects Online</span>
+      <!-- Main Stage 1 Split: Left Workspace + Right AI Client Emails Column -->
+      <div class="stage1-split">
+        <!-- LEFT COLUMN: Active Projects + Side-by-Side Inbound & Approvals -->
+        <div class="bento" style="gap:14px;">
+          <!-- 2. Active Projects & Cloud Infrastructure Telemetry -->
+          <div class="card span-12" style="grid-column: span 12; padding:16px 18px;">
+            <div class="card-head" style="margin-bottom:12px;">
+              <span class="card-title">Active Projects &amp; Infrastructure Telemetry (TravelLounge, Med360, Enn Revenn Sourir)</span>
+              <span class="badge" style="background:var(--emerald-soft);color:var(--emerald);">3 Core Projects Online</span>
+            </div>
+            <div id="activeProjectsInfraGrid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;">
+              <div style="font-size:0.86rem; color:var(--muted); font-style:italic;">Loading infrastructure telemetry...</div>
+            </div>
           </div>
-          <div id="activeProjectsInfraGrid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;">
-            <div style="font-size:0.86rem; color:var(--muted); font-style:italic;">Loading infrastructure telemetry...</div>
+
+          <!-- 3. Side-by-Side Row: Today's Inbound Communications + Approvals Waiting -->
+          <div class="card span-6" style="grid-column: span 6; padding:16px 18px;">
+            <div class="card-head" style="margin-bottom:10px;">
+              <span class="card-title">Today's Inbound Communications &amp; 1-Click AI Reply</span>
+              <span class="badge" id="inboundBadge">0 active threads</span>
+            </div>
+            <div id="inboundThreadsList" style="display:grid; gap:10px; max-height:240px; overflow:auto;">
+              <div style="font-size:0.86rem; color:var(--muted); font-style:italic;">Loading inbound client threads...</div>
+            </div>
+          </div>
+
+          <div class="card span-6" style="grid-column: span 6; padding:16px 18px;">
+            <div class="card-head" style="margin-bottom:10px;">
+              <span class="card-title">Approvals Waiting</span>
+              <span class="badge" id="approvalBadge">0 pending</span>
+            </div>
+            <div id="approvalsBody" style="font-size:0.88rem;color:var(--muted);line-height:1.5;">
+              All clear. External emails, WhatsApp broadcasts, and payments pause here if manually flagged for your 1-click sign-off.
+            </div>
           </div>
         </div>
 
-        <!-- 3. Side-by-Side Row: Today's Inbound Communications + Approvals Waiting -->
-        <div class="card span-6" style="grid-column: span 6; padding:16px 18px;">
+        <!-- RIGHT COLUMN: Important Emails (Strictly Clients Interacted Through aiDeven) -->
+        <aside class="card ai-email-col">
           <div class="card-head" style="margin-bottom:10px;">
-            <span class="card-title">Today's Inbound Communications &amp; 1-Click AI Reply</span>
-            <span class="badge" id="inboundBadge">0 active threads</span>
+            <span class="card-title" style="color:var(--accent);">AI Client Emails</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="badge" id="aiEmailsBadge">0</span>
+              <button class="chip" id="aiEmailsSyncBtn" onclick="syncAiClientEmails()" style="padding:3px 9px; font-size:0.72rem;" title="Sync live IMAP replies from AI-contacted clients">↻ Sync</button>
+            </div>
           </div>
-          <div id="inboundThreadsList" style="display:grid; gap:10px; max-height:240px; overflow:auto;">
-            <div style="font-size:0.86rem; color:var(--muted); font-style:italic;">Loading inbound client threads...</div>
+          <div class="ai-email-filters">
+            <button class="ai-email-filter active" data-filter="important" onclick="setAiEmailFilter('important', this)">Important</button>
+            <button class="ai-email-filter" data-filter="replied" onclick="setAiEmailFilter('replied', this)">Replies</button>
+            <button class="ai-email-filter" data-filter="sent" onclick="setAiEmailFilter('sent', this)">AI Sent</button>
           </div>
-        </div>
+          <div id="aiClientEmailsList" class="ai-email-list">
+            <div style="font-size:0.82rem; color:var(--muted); font-style:italic;">Loading AI-interacted client emails...</div>
+          </div>
+        </aside>
+      </div>
 
-        <div class="card span-6" style="grid-column: span 6; padding:16px 18px;">
-          <div class="card-head" style="margin-bottom:10px;">
-            <span class="card-title">Approvals Waiting</span>
-            <span class="badge" id="approvalBadge">0 pending</span>
+      <!-- AI Client Email Thread Modal -->
+      <div id="aiEmailThreadModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); backdrop-filter:blur(4px); z-index:9999; justify-content:center; align-items:center; padding:16px;" onclick="if(event.target===this) closeAiEmailThread()">
+        <div style="background:var(--bg-card); border:1px solid var(--border-strong); border-radius:16px; width:100%; max-width:640px; max-height:86vh; display:flex; flex-direction:column; padding:20px; box-shadow:0 24px 48px rgba(0,0,0,0.55);">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+            <div style="min-width:0;">
+              <div class="eyebrow" style="margin-bottom:2px;">AI-Interacted Client Thread</div>
+              <div id="aiEmailModalTitle" style="font-weight:700; font-size:1.05rem; color:var(--text);">Client</div>
+              <div id="aiEmailModalSub" style="font-size:0.78rem; color:var(--muted);">—</div>
+            </div>
+            <button class="chip" onclick="closeAiEmailThread()" style="padding:4px 12px;">✕ Close</button>
           </div>
-          <div id="approvalsBody" style="font-size:0.88rem;color:var(--muted);line-height:1.5;">
-            All clear. External emails, WhatsApp broadcasts, and payments pause here if manually flagged for your 1-click sign-off.
+          <div id="aiEmailModalBody" class="chat-thread" style="flex:1; min-height:180px; max-height:380px; margin-bottom:12px;">Loading thread...</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input class="field-input" id="aiEmailQuickReply" placeholder="Write a follow-up reply to this AI client..." style="font-size:0.84rem; padding:8px 12px;" />
+            <button class="btn-primary" id="aiEmailSendBtn" onclick="sendAiEmailModalReply()" style="background:var(--emerald); color:#fff; padding:8px 14px; font-size:0.82rem; flex-shrink:0;">Send</button>
           </div>
         </div>
       </div>
@@ -3198,6 +3337,185 @@ CSS padding debug | 1.5</textarea>
       alert(`AI Reply queued & sent to ${clientEmail}: "${bodyText}"`);
     }
 
+    let _aiEmailThreads = [];
+    let _aiEmailFilter = 'important';
+    let _activeEmailThread = null;
+
+    function setAiEmailFilter(filter, btn) {
+      _aiEmailFilter = filter;
+      document.querySelectorAll('.ai-email-filter').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAiClientEmails();
+    }
+
+    async function loadAiClientEmails() {
+      const list = document.getElementById('aiClientEmailsList');
+      if (!list) return;
+      try {
+        const r = await fetch('/api/deals/conversations');
+        const d = await r.json();
+        // Strictly clients interacted with through aiDeven (exclude failed test rows)
+        _aiEmailThreads = (d.threads || []).filter(t => t.status !== 'failed');
+        const badge = document.getElementById('aiEmailsBadge');
+        const repliedCount = _aiEmailThreads.filter(t => t.status === 'replied' || (t.reply_count || 0) > 0).length;
+        if (badge) {
+          badge.textContent = repliedCount > 0 ? `${repliedCount} replied · ${_aiEmailThreads.length}` : `${_aiEmailThreads.length} AI`;
+        }
+        renderAiClientEmails();
+      } catch (err) {
+        list.innerHTML = '<div style="font-size:0.82rem; color:var(--rose);">Could not load AI client emails.</div>';
+      }
+    }
+
+    function renderAiClientEmails() {
+      const list = document.getElementById('aiClientEmailsList');
+      if (!list) return;
+      const rank = { replied: 0, follow_up: 1, won: 2, sent: 3 };
+      let items = [..._aiEmailThreads];
+      if (_aiEmailFilter === 'replied') {
+        items = items.filter(t => t.status === 'replied' || (t.reply_count || 0) > 0);
+      } else if (_aiEmailFilter === 'sent') {
+        items = items.filter(t => t.status === 'sent');
+      } else {
+        // Important: Replies & active deals pinned first, then most recent AI client interactions
+        items.sort((a, b) => {
+          const ra = rank[a.status] ?? 4;
+          const rb = rank[b.status] ?? 4;
+          if (ra !== rb) return ra - rb;
+          return (b.last_activity_ts || 0) - (a.last_activity_ts || 0);
+        });
+      }
+
+      if (!items.length) {
+        const emptyMsg = _aiEmailFilter === 'replied'
+          ? 'No client replies yet. Click ↻ Sync to check inbox for replies from AI-contacted clients.'
+          : 'No AI-interacted client emails found.';
+        list.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); font-style:italic; padding:8px 2px;">${emptyMsg}</div>`;
+        return;
+      }
+
+      list.innerHTML = items.slice(0, 30).map(t => {
+        const st = (t.status || 'sent').toLowerCase();
+        const isPriority = st === 'replied' || st === 'follow_up' || st === 'won' || (t.reply_count || 0) > 0;
+        const badgeStyle = st === 'replied'
+          ? 'background:var(--emerald-soft);color:var(--emerald);'
+          : st === 'follow_up'
+            ? 'background:var(--amber-soft);color:var(--amber);'
+            : st === 'won'
+              ? 'background:var(--accent-soft);color:var(--accent);'
+              : 'background:rgba(128,128,128,0.12);color:var(--muted);';
+        const label = st === 'replied' ? `REPLIED${t.reply_count ? ' (' + t.reply_count + ')' : ''}` : st.replace('_', ' ').toUpperCase();
+        const emailSafe = escHtml(t.client_email || '');
+        const companySafe = escHtml(t.company || t.client_email || 'Client');
+        const previewSafe = escHtml(t.last_preview || 'Sent via aiDeven');
+        const timeSafe = escHtml((t.last_time || '').slice(5, 16));
+        return `
+          <div class="ai-email-item${isPriority ? ' priority' : ''}" onclick="openAiEmailThread('${emailSafe.replace(/'/g, "\\'")}')">
+            <div class="ai-email-top">
+              <span class="ai-email-name" title="${companySafe}">${companySafe}</span>
+              <span class="badge" style="font-size:0.65rem; padding:2px 7px; flex-shrink:0; ${badgeStyle}">${label}</span>
+            </div>
+            <div class="ai-email-meta">✉ ${emailSafe}${timeSafe ? ' · ' + timeSafe : ''}</div>
+            <div class="ai-email-preview">${previewSafe}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function syncAiClientEmails() {
+      const btn = document.getElementById('aiEmailsSyncBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
+      try {
+        const r = await fetch('/api/deals/conversations/sync-replies', { method: 'POST' });
+        const d = await r.json();
+        await loadAiClientEmails();
+        await loadInboundAiReplyList();
+        if (btn) btn.textContent = (d.new_replies || 0) > 0 ? `+${d.new_replies} New` : '✓ Synced';
+        setTimeout(() => { if (btn) { btn.textContent = '↻ Sync'; btn.disabled = false; } }, 2200);
+      } catch (e) {
+        if (btn) { btn.textContent = '↻ Sync'; btn.disabled = false; }
+      }
+    }
+
+    async function openAiEmailThread(clientEmail) {
+      const modal = document.getElementById('aiEmailThreadModal');
+      const body = document.getElementById('aiEmailModalBody');
+      if (!modal || !body) return;
+      modal.style.display = 'flex';
+      body.innerHTML = '<div style="color:var(--muted); font-size:0.84rem;">Loading conversation...</div>';
+      try {
+        const r = await fetch('/api/deals/conversations/' + encodeURIComponent(clientEmail));
+        const d = await r.json();
+        const t = d.thread || {};
+        _activeEmailThread = {
+          client_email: t.client_email || clientEmail,
+          company: t.company || clientEmail,
+          contact_name: t.contact_name || 'Team',
+          last_subject: ((d.messages || []).slice(-1)[0] || {}).subject || `Follow-up — ${t.company || clientEmail}`
+        };
+        document.getElementById('aiEmailModalTitle').textContent = _activeEmailThread.company;
+        document.getElementById('aiEmailModalSub').textContent = `${_activeEmailThread.client_email} · ${(t.status || 'sent').toUpperCase()}`;
+        const msgs = d.messages || [];
+        if (!msgs.length) {
+          body.innerHTML = '<div style="color:var(--muted); font-size:0.84rem;">No messages recorded yet.</div>';
+          return;
+        }
+        body.innerHTML = msgs.map(m => {
+          const cls = m.direction === 'inbound' ? 'in' : 'out';
+          const who = m.direction === 'inbound' ? (m.sender_label || _activeEmailThread.company) : (m.sender_label || 'Deven via aiDeven');
+          return `
+            <div class="bubble ${cls}">
+              <div class="bubble-meta"><strong>${escHtml(who)}</strong><span>${escHtml(m.iso_time || '')}</span></div>
+              ${m.subject ? `<div style="font-weight:600; font-size:0.82rem; margin-bottom:6px; color:var(--accent);">${escHtml(m.subject)}</div>` : ''}
+              <div>${escHtml(m.body || '')}</div>
+            </div>
+          `;
+        }).join('');
+        body.scrollTop = body.scrollHeight;
+      } catch (e) {
+        body.innerHTML = '<div style="color:var(--rose); font-size:0.84rem;">Failed to load thread.</div>';
+      }
+    }
+
+    function closeAiEmailThread() {
+      const modal = document.getElementById('aiEmailThreadModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    async function sendAiEmailModalReply() {
+      if (!_activeEmailThread) return;
+      const inp = document.getElementById('aiEmailQuickReply');
+      const btn = document.getElementById('aiEmailSendBtn');
+      const text = (inp ? inp.value : '').trim();
+      if (text.length < 5) return;
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+      try {
+        const subj = _activeEmailThread.last_subject.startsWith('Re:')
+          ? _activeEmailThread.last_subject
+          : 'Re: ' + _activeEmailThread.last_subject;
+        const r = await fetch('/api/deals/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to_email: _activeEmailThread.client_email,
+            subject: subj,
+            body: text,
+            company: _activeEmailThread.company,
+            contact_name: _activeEmailThread.contact_name,
+            is_direct_reply: true,
+            force_approve: true
+          })
+        });
+        if (r.ok) {
+          if (inp) inp.value = '';
+          await openAiEmailThread(_activeEmailThread.client_email);
+          await loadAiClientEmails();
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Send'; }
+      }
+    }
+
 
     
     let loadedClientsList = [];
@@ -3952,6 +4270,8 @@ CSS padding debug | 1.5</textarea>
 
       // Inbound threads & 1-Click AI Reply
       loadInboundAiReplyList();
+      // Right-column Important AI Client Emails
+      loadAiClientEmails();
       // Live Mauritius News of the Day Scrolling Ticker
       loadNewsTicker();
 
