@@ -1,11 +1,19 @@
 {
   "artist": "The Hypercubes",
   "label": "Ad Lib Records",
-  "creators": "Karuna Deven Pawaray & Brother (Mauritius)",
+  "creators": "Karuna Deven Pawaray & Brother (Mauritian brothers — recorded in Kuala Lumpur, Malaysia while studying Computer Science at Stamford)",
+  "recorded_in": "Kuala Lumpur, Malaysia (2003–2007, while studying Computer Science at Stamford)",
+  "awards_and_press": [
+    "Vibgyor (2003) — Voted Best Local Malaysian Dance Album by The Star newspaper",
+    "Krafted (2005) — Voted Top 5 Album of 2006 by Juice Magazine",
+    "Listed on AllMusic, Last.fm, Spotify & Apple Music (Ad Lib Records, Kuala Lumpur)"
+  ],
   "distributor": "CD Baby",
   "spotify_artist_id": "7nAu9MXbHlEBlquRebr75I",
   "spotify_artist_url": "https://open.spotify.com/artist/7nAu9MXbHlEBlquRebr75I",
   "apple_music_artist_id": "6018240",
+  "apple_music_url": "https://music.apple.com/us/artist/the-hypercubes/6018240",
+  "press_archive_url": "https://www.last.fm/music/The+Hypercubes/+wiki",
   "beacons_store_url": "https://beacons.ai/powerray",
   "beacons_product_url": "https://shop.beacons.ai/powerray/bdde0d2f-b478-4d06-b5d4-8eaa2363befe",
   "social_video_monetization": "Opted In (Meta, TikTok, YouTube)",
@@ -101,7 +109,7 @@
       "year": 2008
     }
   ],
-  "modern_bio_en": "Two brothers. One island. 2004.\n\nThe Hypercubes began in Mauritius as a studio project made for fun — electronic, house and ambient, released on Ad Lib Records.\n\nVibgyor (2004) brought the grooves. Krafted (2005) brought the calm.\n\nTwenty years later, listeners in Europe, Asia and the Americas still find it.\n\nCo-founded by Karuna Deven Pawaray, creator of aiDeven — the first 100% Mauritian-first AI.\n\nSync licensing open.",
-  "modern_bio_fr": "Deux frères. Une île. 2004.\n\nThe Hypercubes est né à Maurice, un projet studio fait pour le plaisir — électro, house et ambient, sorti sur Ad Lib Records.\n\nVibgyor (2004) pour le groove. Krafted (2005) pour le calme.\n\nVingt ans plus tard, on l'écoute encore en Europe, en Asie et aux Amériques.\n\nCo-fondé par Karuna Deven Pawaray, créateur d'aiDeven — la première IA 100 % mauricienne.\n\nLicences sync disponibles.",
+  "modern_bio_en": "Two Mauritian brothers. Kuala Lumpur. 2004.\n\nThe Hypercubes began while studying Computer Science at Stamford in Kuala Lumpur, Malaysia — a studio project made for fun, blending electronic, house and ambient under Ad Lib Records.\n\nVibgyor (2004) brought the grooves. Krafted (2005) brought the calm.\n\nTwenty-two years later, Malaysia is still our #1 streaming country, alongside listeners across Europe and the Americas.\n\nCo-founded by Karuna Deven Pawaray, creator of aiDeven — the first 100% Mauritian-first AI.\n\nSync licensing open.",
+  "modern_bio_fr": "Deux frères mauriciens. Kuala Lumpur. 2004.\n\nThe Hypercubes est né à Kuala Lumpur (Malaisie) pendant des études d'informatique à Stamford — un projet studio fait par passion, entre électro, house et ambient sous Ad Lib Records.\n\nVibgyor (2004) pour le groove. Krafted (2005) pour le calme.\n\nVingt-deux ans plus tard, la Malaisie reste notre premier pays d'écoute, avec des auditeurs en Europe et aux Amériques.\n\nCo-fondé par Karuna Deven Pawaray, créateur d'aiDeven — la première IA 100 % mauricienne.\n\nLicences sync disponibles.",
   "pricing_fix_needed": "Beacons Hypercubes price was live at $519 on 2026-12-13; corrected target $19"
 }
