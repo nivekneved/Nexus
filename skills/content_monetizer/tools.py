@@ -22,7 +22,8 @@ DEVEN_BRAND = {
     "linkedin_url": "https://linkedin.com/in/devenpawaray",
     "email": "devenpawaray@gmail.com",
     "whatsapp": "+230 5816 9420",
-    "default_track": "The Hypercubes — Poem to the World (Vibgyor, 2004)",
+    "binance_pay_id": "1281989020",
+    "default_track": "The Hypercubes — Poem to the World (Vibgyor, 2003)",
 }
 
 

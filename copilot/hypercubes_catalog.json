@@ -16,6 +16,8 @@
   "press_archive_url": "https://www.last.fm/music/The+Hypercubes/+wiki",
   "beacons_store_url": "https://beacons.ai/powerray",
   "beacons_product_url": "https://shop.beacons.ai/powerray/bdde0d2f-b478-4d06-b5d4-8eaa2363befe",
+  "binance_pay_id": "1281989020",
+  "payment_rails": ["PayPal / Card (Beacons)", "Binance Pay / USDT (ID: 1281989020 — 0% fee)", "MCB Juice (+230 5816 9420)"],
   "social_video_monetization": "Opted In (Meta, TikTok, YouTube)",
   "sync_exclusivity": "Non-exclusive (100% direct commercial sync licensing rights retained)",
   "all_time_earnings_usd": 235.88,
