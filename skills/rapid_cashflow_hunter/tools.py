@@ -12,33 +12,64 @@ def draft_warm_outreach(
     offer: str = "48h_audit",
     language: str = "both",
 ) -> dict[str, Any]:
-    """Draft a hyper-personalized, 4-sentence executive warm-network message (EN/FR)."""
-    offer_map_en = {
-        "48h_audit": "a fixed-fee 48-hour IT Architecture & Vendor Risk Audit",
-        "whatsapp_addon": "our turnkey WhatsApp automated booking & follow-up add-on (deployed in 14 days)",
-        "triage_portal": "our ready-to-deploy Medical 360 patient triage portal (DPA 2017 compliant)",
-    }
-    offer_map_fr = {
-        "48h_audit": "un Audit Express 48h d'Architecture IT & Risques Prestataires à tarif fixe",
-        "whatsapp_addon": "notre module WhatsApp automatisé de réservations et relances (déployé en 14 jours)",
-        "triage_portal": "notre portail de triage patients Medical 360 clé en main (conforme DPA 2017)",
-    }
-    en_offer = offer_map_en.get(offer, offer)
-    fr_offer = offer_map_fr.get(offer, offer)
+    """Draft a formal, warm, Professor-Frame outreach message (EN/FR) following Rules #5 & #6."""
+    raw_name = contact_name.strip()
+    parts = raw_name.split()
+    last_name = parts[-1] if len(parts) > 1 else raw_name
 
-    msg_en = (
-        f"Hi {contact_name}, hope you and the {company} team are doing well. "
-        f"After 20+ years leading IT operations in Mauritius, I now work exclusively with a maximum of 3 leadership teams at a time on high-leverage technical oversight and turnkey automation. "
-        f"For {industry.replace('_', ' ')} operators, I currently have one slot this month for {en_offer} — zero long agency build cycles. "
-        f"Would a quick 15-minute call during my 09:30–12:30 window this week make sense?"
-    )
-    msg_fr = (
-        f"Bonjour {contact_name}, j'espère que vous et l'équipe de {company} allez bien. "
-        f"Après plus de 20 ans en direction informatique à Maurice, j'accompagne désormais au maximum 3 équipes dirigeantes à la fois sur l'audit technique et l'automatisation clé en main. "
-        f"J'ai un créneau disponible ce mois-ci pour {fr_offer} adapté à {company}, sans longs cycles de développement. "
-        f"Un échange rapide de 15 minutes entre 09h30 et 12h30 cette semaine vous conviendrait-il ?"
-    )
-    res: dict[str, Any] = {"contact": contact_name, "company": company, "offer": offer}
+    if last_name and last_name.lower() not in ("director", "manager", "ceo", "lead"):
+        salutation_en = f"Dear Mr./Ms. {last_name}"
+        salutation_fr = f"Monsieur/Madame {last_name}"
+    else:
+        salutation_en = "Dear Director"
+        salutation_fr = "Monsieur, Madame la Direction"
+
+    ind_label = industry.replace("_", " ")
+    offer_key = (offer or "48h_audit").strip().lower()
+
+    if "audit" in offer_key:
+        topic_en = f"a brief 48-hour IT cost and vendor risk checklist for {ind_label} leaders in Mauritius"
+        topic_fr = "une courte grille d'évaluation de 48 heures sur les coûts informatiques et les risques fournisseurs pour les entreprises à Maurice"
+    elif any(k in offer_key for k in ("white", "travel", "med", "14")):
+        topic_en = f"a simple turnkey booking and client automation workflow for {ind_label} teams in Mauritius"
+        topic_fr = "un outil simple d'automatisation client et opérationnelle clé en main pour les entreprises à Maurice"
+    else:
+        topic_en = f"a practical automation and cost-control workflow for {ind_label} businesses in Mauritius"
+        topic_fr = "une approche simple d'automatisation et de maîtrise des coûts pour les entreprises à Maurice"
+
+    msg_en = f"""{salutation_en},
+
+I hope this message finds you well.
+
+I am refining {topic_en} using aiDeven — the first 100% Mauritian-first sovereign AI — and I would genuinely value your expert advice.
+
+Given your leadership at {company}, you see the real operational bottlenecks and hidden costs far better than any outsider.
+
+Would you be open to glancing at a brief one-page outline and telling me what you think is missing or impractical?
+
+Even a short reply or a 10-minute conversation at your convenience would be deeply appreciated.
+
+Respectfully,
+Karuna Deven Pawaray
+Creator of aiDeven — Mauritius"""
+
+    msg_fr = f"""{salutation_fr},
+
+J'espère que ce message vous trouve en bonne santé.
+
+Je peaufine actuellement {topic_fr} avec aiDeven — la première IA souveraine 100 % mauricienne — et votre avis d'expert me serait précieux.
+
+Grâce à votre expérience au sein de {company}, vous voyez bien mieux que quiconque les vrais freins opérationnels et les coûts cachés du terrain.
+
+Seriez-vous disposé(e) à jeter un bref regard sur une synthèse d'une page pour me dire ce qui vous semble manquer ou perfectible ?
+
+Même une courte réponse ou un échange de dix minutes selon vos disponibilités serait très apprécié.
+
+Respectueusement,
+Karuna Deven Pawaray
+Créateur d'aiDeven — Maurice"""
+
+    res: dict[str, Any] = {"contact": raw_name, "company": company, "offer": offer}
     if language in ("en", "both"):
         res["message_en"] = msg_en
     if language in ("fr", "both"):

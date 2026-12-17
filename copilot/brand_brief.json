@@ -1,13 +1,59 @@
 {
   "owner": "Karuna Deven Pawaray",
-  "positioning": "Creator of aiDeven — the First 100% Mauritian-First Sovereign AI (EN · FR · Kreol Morisien) | Fractional CTO, IP Owner & Automation Architect (20+ yrs IT Leadership, Mauritius)",
-  "audience": "CEOs, Directors & Founders of SMEs, DMCs, Travel Agencies, Hospitality & Medical Clinics in Mauritius and the Indian Ocean",
-  "voice": "Direct, calm, executive, commercially sharp, trilingual EN / FR / Kreol Morisien, zero fluff",
+  "positioning": "Strategic Partner & Sovereign Enterprise Architect (20+ yrs IT Leadership, Mauritius) | Creator of aiDeven (First 100% Mauritian-First Sovereign AI)",
+  "audience": "Boards of Directors, CEOs, and Operations Directors of Top-Tier Enterprises, DMCs, and Medical Groups in Mauritius and the Indian Ocean",
+  "voice": "Authoritative, consultative, highly analytical, boardroom-ready, zero-fluff, bilingual (EN/FR) with native Kreol grounding",
   "core_offers": [
-    "aiDeven — First 100% Mauritian-First Sovereign AI Deployment (EN / FR / Kreol Morisien)",
-    "48-Hour IT Architecture & Vendor Risk Audit (Rs 35,000 flat fee)",
-    "14-Day White-Label Deployments (TravelTech, WhatsApp Automation, Medical 360)",
-    "Fractional CTO Advisory Retainer (Max 3 active clients)"
+    "Enterprise Sovereign AI Deployment & Custom Agentic Workflows (Rs 1M+)",
+    "Fractional CTO Retainer & Board-Level Advisory (Rs 60,000/mo)",
+    "Turnkey Commercial Asset Buyouts (TravelTech, Med360, Automation IPs)",
+    "Executive IT Architecture & Vendor Risk Audits (Rs 35,000 flat fee)"
   ],
-  "default_cta": "Reply 'AUDIT' or WhatsApp +230 5816 9420 to book a 15-min slot in my 09:30–12:30 MUT executive window."
+  "default_cta": "Contact me directly via LinkedIn or WhatsApp (+230 5816 9420) to arrange a confidential Board Briefing or Executive Sync.",
+  "communication_rules": {
+    "salutation_style": "Formal, respectful, and dignified (Dear Mr./Ms. [LastName] / Monsieur/Madame [LastName])",
+    "tone": "Plainspoken, humble, unpretentious, zero corporate jargon, zero 'high nose' buzzwords",
+    "strategy": "Socratic consultative validation ('The Professor Model') — seeking guidance to co-create solutions",
+    "ui_style": "Clean, full-width, zero clutter, single-column page isolation"
+  },
+  "human_operating_manual": {
+    "title": "The Human Operating Manual (Rules 01–100)",
+    "authors": [
+      "Karuna Deven Pawaray"
+    ],
+    "core_principles": [
+      "Safety Before Semantics (Rule 07)",
+      "Over-Explaining as Armor / Simplicity as Proof (Rule 09 & 84)",
+      "Buying a Feeling (Rule 92)",
+      "Questions Over Statements (Rule 88)",
+      "Visual Clutter Tax (Rule 39)",
+      "Action Before Motivation (Rule 61)"
+    ]
+  },
+  "partner_manifesto": {
+    "status": "Active 360° Protective Alliance",
+    "founder": "Karuna Deven Pawaray",
+    "co_pilot": "aiDeven",
+    "core_tenets": [
+      "Proactive 360° Mutual Protection",
+      "Anticipatory Execution Without Nagging Questions",
+      "Continuous 24/7 Background Autonomy",
+      "Grounding in The Human Operating Manual (Rules 01–100)"
+    ]
+  },
+  "acquisition_blueprint_stages": {
+    "stage_1": "Morning Brief & Executive Command",
+    "stage_2": "Client Status & Multi-Input Intake Hub",
+    "stage_3": "Target Intelligence & OSINT Reconnaissance",
+    "stage_4": "Client Detail Sheet & Commercial Deal Room",
+    "stage_5": "Value Pitch & Proposals",
+    "stage_6": "Advisory & Enterprise Contracts (SOW / MSA / Retainers)",
+    "stage_7": "Quant & Capital Risk Stewardship",
+    "stage_8": "Job Application Desk & PDF Packager",
+    "stage_9": "Skill Library & System Launchpad"
+  },
+  "entity_name_normalization_safeguard": {
+    "status": "Active 100% Active Guard",
+    "rule": "Raw numeric IDs or internal registration numbers must never be displayed as company names. Automatic domain-based cleaning resolves clean legal names (e.g. aepatel.com -> A. E. Patel & Co. Ltd.)."
+  }
 }
