@@ -466,6 +466,19 @@ def morning_brief() -> dict[str, Any]:
     }
 
 
+@app.get("/api/telemetry/live")
+def live_infrastructure_telemetry() -> dict[str, Any]:
+    """Real-time infrastructure latency, rolling waveform history, and motion sync tokens."""
+    from copilot.infrastructure_telemetry import check_project_infrastructure
+
+    projects = check_project_infrastructure(live_probe=True)
+    return {
+        "ok": True,
+        "synced_at": datetime.now().strftime("%H:%M:%S"),
+        "projects": projects,
+    }
+
+
 
 class ClientUpdateReq(BaseModel):
     id: int

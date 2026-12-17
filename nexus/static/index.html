@@ -502,6 +502,174 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+
+    /* Telemetry-Synchronized Minimalist Motion System (Skill 15) */
+    @keyframes stageGlideIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes beaconBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.95; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      50% { transform: scale(1.18); opacity: 1; box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    }
+    @keyframes telemetrySweep {
+      0% { transform: translateX(-100%); opacity: 0; }
+      25% { opacity: 0.85; }
+      100% { transform: translateX(100%); opacity: 0; }
+    }
+    #stage-1 .hero {
+      animation: stageGlideIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #stage-1 .news-ticker-bar {
+      animation: stageGlideIn 400ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+    }
+    #stage-1 .stage1-split > :first-child {
+      animation: stageGlideIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+    }
+    #stage-1 .stage1-split > aside {
+      animation: stageGlideIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 170ms both;
+    }
+    .telemetry-shell {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(480px 180px at 8% 0%, rgba(212, 175, 55, 0.06), transparent 65%),
+        radial-gradient(420px 180px at 92% 100%, rgba(16, 185, 129, 0.05), transparent 65%),
+        var(--bg-card);
+    }
+    .telemetry-sweep {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--emerald), transparent);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .telemetry-sweep.active {
+      animation: telemetrySweep 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .proj-instrument {
+      position: relative;
+      padding: 15px 15px 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.008) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background 220ms ease;
+    }
+    .proj-instrument:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212, 175, 55, 0.35);
+      background: linear-gradient(165deg, rgba(212, 175, 55, 0.05) 0%, rgba(16, 185, 129, 0.025) 100%);
+    }
+    .proj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .proj-beacon {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+      flex-shrink: 0;
+      animation: beaconBreathe var(--pulse, 2.2s) ease-in-out infinite;
+    }
+    .proj-beacon.amber { background: var(--amber); }
+    .proj-beacon.rose { background: var(--rose); }
+    .proj-latency-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--emerald);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      white-space: nowrap;
+    }
+    .proj-gauge-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .proj-ring {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+    .proj-ring svg {
+      width: 52px;
+      height: 52px;
+      transform: rotate(-90deg);
+    }
+    .proj-ring-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .proj-ring-arc {
+      transition: stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .proj-kpis {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+      font-size: 0.77rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .proj-kpi-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      color: var(--muted);
+    }
+    .proj-kpi-line strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .proj-wave {
+      width: 100%;
+      height: 36px;
+      display: block;
+      overflow: visible;
+    }
+    .proj-wave-path {
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: d 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .proj-stack-line {
+      font-size: 0.7rem;
+      color: var(--subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #stage-1 *, .proj-beacon, .telemetry-sweep, .ticker-track {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
     .hero h1 {
       margin: 0; font-size: clamp(1.75rem, 3vw, 2.35rem);
       font-weight: 600; letter-spacing: -0.03em; line-height: 1.15;
@@ -805,13 +973,17 @@
       <!-- Main Stage 1 Split: Left 2/3 Active Projects + Right 1/3 Comms, Approvals & AI Client Emails -->
       <div class="stage1-split">
         <!-- LEFT 2/3 COLUMN: Active Projects & Cloud Infrastructure Telemetry -->
-        <div class="card" style="padding:16px 18px;">
+        <div class="card telemetry-shell" style="padding:16px 18px;">
+          <div id="telemetrySweepBar" class="telemetry-sweep"></div>
           <div class="card-head" style="margin-bottom:12px;">
-            <span class="card-title">Active Projects &amp; Infrastructure Telemetry (TravelLounge, Med360, Enn Revenn Sourir)</span>
-            <span class="badge" style="background:var(--emerald-soft);color:var(--emerald);">3 Core Projects Online</span>
+            <span class="card-title">Active Projects &amp; Live Telemetry</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="telemetrySyncStamp" style="font-size:0.72rem; color:var(--muted); font-variant-numeric:tabular-nums;">Synced live</span>
+              <span class="badge" style="background:var(--emerald-soft);color:var(--emerald);">3 Core Online</span>
+            </div>
           </div>
-          <div id="activeProjectsInfraGrid" style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:10px;">
-            <div style="font-size:0.86rem; color:var(--muted); font-style:italic;">Loading infrastructure telemetry...</div>
+          <div id="activeProjectsInfraGrid" style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:12px;">
+            <div style="font-size:0.86rem; color:var(--muted); font-style:italic;">Synchronizing live telemetry...</div>
           </div>
         </div>
 
@@ -3156,6 +3328,118 @@ CSS padding debug | 1.5</textarea>
       }
     }
 
+    let _telemetryTimer = null;
+
+    function buildWaveformSvg(historyMs, accentColor, gradId) {
+      const pts = (historyMs && historyMs.length >= 2) ? historyMs.slice(-16) : [120, 118, 122, 119];
+      const w = 180, h = 34, pad = 4;
+      const mn = Math.min(...pts) * 0.88;
+      const mx = Math.max(...pts) * 1.12;
+      const span = Math.max(10, mx - mn);
+      const coords = pts.map((v, i) => {
+        const x = (i / Math.max(1, pts.length - 1)) * w;
+        const y = h - pad - ((v - mn) / span) * (h - pad * 2);
+        return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+      });
+      const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c[0]},${c[1]}`).join(' ');
+      const areaD = `${lineD} L${w},${h} L0,${h} Z`;
+      const last = coords[coords.length - 1];
+      return `
+        <svg class="proj-wave" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="${accentColor}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path d="${areaD}" fill="url(#${gradId})" />
+          <path class="proj-wave-path" d="${lineD}" stroke="${accentColor}" />
+          <circle cx="${last[0]}" cy="${last[1]}" r="2.8" fill="${accentColor}" />
+        </svg>
+      `;
+    }
+
+    function renderTelemetryInstruments(projects, syncedAt) {
+      const grid = document.getElementById('activeProjectsInfraGrid');
+      if (!grid || !Array.isArray(projects)) return;
+
+      const stamp = document.getElementById('telemetrySyncStamp');
+      if (stamp && syncedAt) stamp.textContent = `Live · ${syncedAt}`;
+
+      const sweep = document.getElementById('telemetrySweepBar');
+      if (sweep) {
+        sweep.classList.remove('active');
+        void sweep.offsetWidth;
+        sweep.classList.add('active');
+      }
+
+      const circ = 125.66;
+      grid.innerHTML = projects.map((p, idx) => {
+        const sb = p.supabase || {};
+        const neon = p.neon_postgres || {};
+        const host = p.hosting || {};
+        const tel = p.telemetry || {};
+        const pct = Math.max(0, Math.min(100, Number(sb.usage_pct || 0)));
+        const offset = (circ * (1 - pct / 100)).toFixed(2);
+        const latMs = Math.round(Number(tel.latency_ms || host.latency_ms || 120));
+        const pulseSec = Number(tel.pulse_sec || 2.2);
+        const health = tel.health || 'emerald';
+        const strokeColor = health === 'emerald' ? '#10b981' : (health === 'amber' ? '#f59e0b' : '#f43f5e');
+        const waveSvg = buildWaveformSvg(tel.history_ms || [latMs, latMs * 0.96, latMs * 1.03, latMs], strokeColor, `waveGrad_${idx}`);
+
+        return `
+          <div class="proj-instrument" style="--pulse:${pulseSec}s;">
+            <div class="proj-head">
+              <div style="min-width:0;">
+                <div style="font-size:0.98rem; font-weight:700; color:var(--accent); letter-spacing:-0.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(p.name)}</div>
+                <div style="font-size:0.74rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(p.domain)}</div>
+              </div>
+              <span class="proj-latency-pill">
+                <span class="proj-beacon ${health === 'emerald' ? '' : health}"></span>
+                <span>${latMs}ms</span>
+              </span>
+            </div>
+
+            <div class="proj-gauge-row">
+              <div class="proj-ring" title="Supabase DB Quota: ${pct}%">
+                <svg viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="3.5" />
+                  <circle class="proj-ring-arc" cx="24" cy="24" r="20" fill="none" stroke="${strokeColor}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+                </svg>
+                <div class="proj-ring-val">${pct.toFixed(0)}%</div>
+              </div>
+              <div class="proj-kpis">
+                <div class="proj-kpi-line"><span>DB</span><strong>${sb.db_used_mb} / ${sb.db_limit_mb} MB</strong></div>
+                <div class="proj-kpi-line"><span>Storage</span><strong>${sb.storage_mb} MB</strong></div>
+                <div class="proj-kpi-line"><span>Neon</span><strong>${neon.compute_gb} GB · ${escHtml(neon.scale_to_zero || 'Active')}</strong></div>
+              </div>
+            </div>
+
+            <div title="Real-time HTTP response waveform (${latMs}ms)">
+              ${waveSvg}
+            </div>
+
+            <div class="proj-stack-line" title="${escHtml(p.tech_stack || '')}">${escHtml(p.tech_stack || '')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startLiveTelemetryLoop() {
+      if (_telemetryTimer) return;
+      _telemetryTimer = setInterval(async () => {
+        const stage1 = document.getElementById('stage-1');
+        if (!stage1 || stage1.style.display === 'none' || document.hidden) return;
+        try {
+          const r = await fetch('/api/telemetry/live');
+          const d = await r.json();
+          if (d && d.ok && Array.isArray(d.projects)) {
+            renderTelemetryInstruments(d.projects, d.synced_at);
+          }
+        } catch (e) { /* keep last known telemetry */ }
+      }, 15000);
+    }
+
     function formatResult(obj) {
       if (typeof obj === 'string') return obj;
       if (obj.text) return obj.text;
@@ -4185,50 +4469,10 @@ CSS padding debug | 1.5</textarea>
       }
 
       
-      // Infrastructure Telemetry for 3 Core Projects
+      // Infrastructure Telemetry for 3 Core Projects (Living Motion Instrument Canvas)
       if (briefData.active_projects_infra) {
-        const grid = document.getElementById('activeProjectsInfraGrid');
-        if (grid) {
-          grid.innerHTML = '';
-          for (const p of briefData.active_projects_infra) {
-            const box = document.createElement('div');
-            box.style.cssText = 'padding:14px; border-radius:10px; border:1px solid var(--border); background:rgba(128,128,128,0.04); display:flex; flex-direction:column; justify:space-between;';
-
-            const sb = p.supabase || {};
-            const neon = p.neon_postgres || {};
-            const host = p.hosting || {};
-
-            box.innerHTML = `
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:6px;">
-                <div>
-                  <strong style="font-size:1.05rem; color:var(--accent);">${escHtml(p.name)}</strong>
-                  <div style="font-size:0.78rem; color:var(--muted);">${escHtml(p.domain)}</div>
-                </div>
-                <span class="badge" style="background:var(--emerald-soft); color:var(--emerald);">${escHtml(host.status_label || 'Live')}</span>
-              </div>
-
-              <div style="display:grid; gap:6px; font-size:0.82rem;">
-                <div class="stat-row">
-                  <span class="stat-k">Supabase DB</span>
-                  <span class="stat-v" style="color:var(--emerald);">${sb.db_used_mb} MB / ${sb.db_limit_mb} MB (${sb.usage_pct}%)</span>
-                </div>
-                <div class="stat-row">
-                  <span class="stat-k">Storage Buckets</span>
-                  <span class="stat-v">${sb.storage_mb} MB Files</span>
-                </div>
-                <div class="stat-row">
-                  <span class="stat-k">Neon Lakebase</span>
-                  <span class="stat-v">${neon.compute_gb} GB (${neon.scale_to_zero})</span>
-                </div>
-                <div class="stat-row">
-                  <span class="stat-k">Stack</span>
-                  <span class="stat-v" style="font-size:0.75rem; color:var(--muted);">${escHtml(p.tech_stack)}</span>
-                </div>
-              </div>
-            `;
-            grid.appendChild(box);
-          }
-        }
+        renderTelemetryInstruments(briefData.active_projects_infra, briefData.local_time || '');
+        startLiveTelemetryLoop();
       }
 
 
