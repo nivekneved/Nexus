@@ -145,6 +145,15 @@
     .main-wrapper {
       flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow-y: auto; position: relative;
     }
+    html, body, .main-wrapper, .sidebar-menu {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar, .main-wrapper::-webkit-scrollbar, .sidebar-menu::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
 
     .topbar-mini {
       position: sticky; top: 0; z-index: 30;
@@ -279,16 +288,124 @@
     .killed-overlay.open { display: flex; }
 
     /* Main Container */
-    main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 40px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 28px; }
 
     /* Hero Greeting + Sacred Time Shield */
     .hero {
-      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
-      margin-bottom: 28px; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 24px;
+      margin-bottom: 16px; flex-wrap: wrap;
     }
     .eyebrow {
       font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em;
       color: var(--accent); font-weight: 600; margin-bottom: 6px;
+    }
+    #stage-1 #dateLabel {
+      font-size: 1.08rem;
+      letter-spacing: 0.11em;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .hero-joke {
+      max-width: 520px;
+      font-size: 0.96rem;
+      font-weight: 500;
+      font-style: italic;
+      line-height: 1.45;
+      color: var(--text);
+      border-left: 2px solid var(--accent);
+      padding: 4px 0 4px 14px;
+      opacity: 0.94;
+    }
+    /* News of the Day Scrolling Ticker */
+    .news-ticker-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .weather-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(128,128,128,0.06);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .ticker-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      padding-right: 10px;
+      border-right: 1px solid var(--border-strong);
+    }
+    .ticker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      flex-shrink: 0;
+    }
+    .ticker-viewport {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+    }
+    .ticker-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      white-space: nowrap;
+      will-change: transform;
+      animation: tickerScroll 48s linear infinite;
+    }
+    .ticker-viewport:hover .ticker-track {
+      animation-play-state: paused;
+    }
+    .ticker-item {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 150ms ease;
+    }
+    .ticker-item:hover {
+      color: var(--accent);
+    }
+    .ticker-src {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      opacity: 0.9;
+    }
+    .ticker-sep {
+      color: var(--subtle);
+      opacity: 0.6;
+    }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
     }
     .hero h1 {
       margin: 0; font-size: clamp(1.75rem, 3vw, 2.35rem);
@@ -327,11 +444,12 @@
     .badge.warn { background: var(--amber-soft); color: var(--amber); }
 
     .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
     .span-7 { grid-column: span 7; }
     .span-4 { grid-column: span 4; }
     .span-8 { grid-column: span 8; }
     .span-12 { grid-column: span 12; }
-    @media (max-width: 900px) { .span-5, .span-7, .span-4, .span-8 { grid-column: span 12; } }
+    @media (max-width: 900px) { .span-5, .span-6, .span-7, .span-4, .span-8 { grid-column: span 12 !important; } }
 
     /* Capacity Ring */
     .cap-wrap { display: flex; align-items: center; gap: 22px; }
@@ -567,35 +685,30 @@
           <div class="eyebrow" id="dateLabel">Loading Mauritius Executive Brief...</div>
           <h1 id="greeting">Good morning, Deven</h1>
         </div>
+        <div id="dailyJokeBox" class="hero-joke">
+          Loading morning humor...
+        </div>
       </div>
 
-      <div class="bento">
-        <!-- 1. Daily Morning Joke Card (Compact span-6) -->
-        <div class="card span-6" style="grid-column: span 6; padding: 14px 16px; background: linear-gradient(135deg, rgba(212,175,55,0.08) 0%, rgba(16,185,129,0.06) 100%); border: 1px solid var(--border-strong);">
-          <div class="card-head" style="margin-bottom:6px;">
-            <span class="card-title" style="color:var(--accent); font-size:0.85rem;">Daily Morning Joke</span>
-            <span class="badge" style="background:var(--accent-soft);color:var(--accent); font-size:0.72rem;">Start with a smile</span>
+      <div class="bento" style="gap:14px;">
+        <!-- 1. Compact Weather Status + Live Scrolling News of the Day Ticker -->
+        <div class="span-12 news-ticker-bar" style="grid-column: span 12;">
+          <div id="mauAlertBanner" class="weather-mini" title="Mauritius Meteorological Services status">
+            <span class="badge" id="mauAlertBadge" style="font-size:0.7rem; padding:3px 8px;">Checking...</span>
+            <span id="mauAlertTitle" style="font-weight:700; font-size:0.8rem; color:var(--text);">Weather</span>
+            <span id="mauAlertDetails" style="font-size:0.76rem; color:var(--muted);">—</span>
           </div>
-          <div id="dailyJokeBox" style="font-size:0.92rem; font-weight:500; line-height:1.45; color:var(--text);">
-            Loading morning humor...
-          </div>
-        </div>
-
-        <!-- 2. Mauritius Weather & Cyclone Warning Alert Card (Compact span-6) -->
-        <div class="card span-6" style="grid-column: span 6; padding: 14px 16px;">
-          <div class="card-head" style="margin-bottom:6px;">
-            <span class="card-title" style="font-size:0.85rem;">Mauritius Weather &amp; Warning Status</span>
-            <span class="badge" id="mauAlertBadge" style="font-size:0.72rem;">Checking MMS...</span>
-          </div>
-          <div id="mauAlertBanner" style="padding:6px 10px; border-radius:8px; background:rgba(128,128,128,0.06); border:1px solid var(--border);">
-            <div id="mauAlertTitle" style="font-weight:700; font-size:0.88rem; margin-bottom:2px;">Fetching live weather data...</div>
-            <div id="mauAlertDetails" style="font-size:0.8rem; color:var(--muted); line-height:1.3;">—</div>
+          <span class="ticker-label"><span class="ticker-dot"></span>News</span>
+          <div class="ticker-viewport">
+            <div id="newsTickerTrack" class="ticker-track">
+              <span class="ticker-item" style="color:var(--muted);">Loading today's Mauritius headlines...</span>
+            </div>
           </div>
         </div>
 
-        <!-- 3. Active Projects & Cloud Infrastructure Telemetry -->
-        <div class="card span-12" style="grid-column: span 12;">
-          <div class="card-head">
+        <!-- 2. Active Projects & Cloud Infrastructure Telemetry -->
+        <div class="card span-12" style="grid-column: span 12; padding:16px 18px;">
+          <div class="card-head" style="margin-bottom:12px;">
             <span class="card-title">Active Projects &amp; Infrastructure Telemetry (TravelLounge, Med360, Enn Revenn Sourir)</span>
             <span class="badge" style="background:var(--emerald-soft);color:var(--emerald);">3 Core Projects Online</span>
           </div>
@@ -604,20 +717,19 @@
           </div>
         </div>
 
-        <!-- 4. Today's Tasks & Incoming Communications with 1-Click AI Reply -->
-        <div class="card span-12" style="grid-column: span 12;">
-          <div class="card-head">
+        <!-- 3. Side-by-Side Row: Today's Inbound Communications + Approvals Waiting -->
+        <div class="card span-6" style="grid-column: span 6; padding:16px 18px;">
+          <div class="card-head" style="margin-bottom:10px;">
             <span class="card-title">Today's Inbound Communications &amp; 1-Click AI Reply</span>
             <span class="badge" id="inboundBadge">0 active threads</span>
           </div>
-          <div id="inboundThreadsList" style="display:grid; gap:10px; max-height:420px; overflow:auto;">
+          <div id="inboundThreadsList" style="display:grid; gap:10px; max-height:240px; overflow:auto;">
             <div style="font-size:0.86rem; color:var(--muted); font-style:italic;">Loading inbound client threads...</div>
           </div>
         </div>
 
-        <!-- 5. Approvals & System Execution -->
-        <div class="card span-12" style="grid-column: span 12;">
-          <div class="card-head">
+        <div class="card span-6" style="grid-column: span 6; padding:16px 18px;">
+          <div class="card-head" style="margin-bottom:10px;">
             <span class="card-title">Approvals Waiting</span>
             <span class="badge" id="approvalBadge">0 pending</span>
           </div>
@@ -2875,6 +2987,38 @@ CSS padding debug | 1.5</textarea>
       }
     }
 
+    async function loadNewsTicker() {
+      const track = document.getElementById('newsTickerTrack');
+      if (!track) return;
+      try {
+        const r = await fetch('/api/news/mauritius');
+        const d = await r.json();
+        const items = [];
+        for (const s of (d.sources || [])) {
+          for (const h of (s.headlines || []).slice(0, 6)) {
+            if (h && h.title) {
+              items.push({ source: s.source || 'Mauritius', title: h.title, url: h.url || s.url || '#' });
+            }
+          }
+        }
+        if (!items.length) {
+          track.innerHTML = '<span class="ticker-item" style="color:var(--muted);">No live Mauritius headlines available right now — click Morning Paper to refresh.</span>';
+          track.style.animation = 'none';
+          return;
+        }
+        const chunk = items.map(it =>
+          `<a class="ticker-item" href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer"><span class="ticker-src">${escHtml(it.source)}</span><span>${escHtml(it.title)}</span></a><span class="ticker-sep">•</span>`
+        ).join('');
+        // Duplicate once so translateX(-50%) loops seamlessly
+        track.innerHTML = chunk + chunk;
+        const durationSec = Math.max(36, Math.min(110, items.length * 6));
+        track.style.animation = `tickerScroll ${durationSec}s linear infinite`;
+      } catch (e) {
+        track.innerHTML = '<span class="ticker-item" style="color:var(--muted);">Live Mauritius news feed temporarily offline.</span>';
+        track.style.animation = 'none';
+      }
+    }
+
     function formatResult(obj) {
       if (typeof obj === 'string') return obj;
       if (obj.text) return obj.text;
@@ -3777,22 +3921,30 @@ CSS padding debug | 1.5</textarea>
         const al = briefData.mauritius_alerts;
         const badge = document.getElementById('mauAlertBadge');
         const banner = document.getElementById('mauAlertBanner');
-        document.getElementById('mauAlertTitle').textContent = al.title;
-        document.getElementById('mauAlertDetails').textContent = al.details;
+        const titleEl = document.getElementById('mauAlertTitle');
+        const detailsEl = document.getElementById('mauAlertDetails');
+        if (banner) banner.title = `${al.title || ''} — ${al.details || ''}`.trim();
 
         if (al.level === 'SEVERE') {
           badge.textContent = 'CLASS IV WARNING';
           badge.className = 'badge err';
+          if (titleEl) { titleEl.textContent = al.title; titleEl.style.display = 'inline'; }
+          if (detailsEl) detailsEl.textContent = al.details;
           banner.style.borderColor = 'var(--rose)';
           banner.style.background = 'rgba(244,63,94,0.12)';
         } else if (al.level === 'HIGH' || al.level === 'MODERATE') {
           badge.textContent = al.level + ' ALERT';
           badge.className = 'badge warn';
+          if (titleEl) { titleEl.textContent = al.title; titleEl.style.display = 'inline'; }
+          if (detailsEl) detailsEl.textContent = al.details;
           banner.style.borderColor = 'var(--amber)';
           banner.style.background = 'rgba(245,158,11,0.12)';
         } else {
           badge.textContent = 'Fine Weather';
           badge.className = 'badge';
+          if (titleEl) { titleEl.textContent = al.title; titleEl.style.display = 'none'; }
+          const compactDetails = (al.details || '').replace(/^Fine weather across Mauritius\s*·\s*/i, '').replace(/Temperature:\s*/i, '').replace(/Wind:\s*/i, '');
+          if (detailsEl) detailsEl.textContent = compactDetails || 'Mauritius OK';
           banner.style.borderColor = 'var(--border)';
           banner.style.background = 'rgba(128,128,128,0.06)';
         }
@@ -3800,6 +3952,8 @@ CSS padding debug | 1.5</textarea>
 
       // Inbound threads & 1-Click AI Reply
       loadInboundAiReplyList();
+      // Live Mauritius News of the Day Scrolling Ticker
+      loadNewsTicker();
 
 
 
