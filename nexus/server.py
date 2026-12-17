@@ -47,6 +47,9 @@ from skills.job_application_desk.tools import (
     get_application,
     list_applications,
     mark_application_delivery,
+    package_application_zip,
+    run_autonomous_job_hunter,
+    search_mauritius_job_boards,
     update_application_status,
 )
 from skills.kreol_morisien.tools import ground_kreol_context, is_kreol_text, kreol_stats, lookup_kreol
@@ -103,6 +106,24 @@ llm_pool = LLMPool(
 memory_client = MemoryClient()
 conversations_store = ConversationsStore()
 outreach_autopilot = OutreachAutopilot(conversations_store)
+
+def _background_autosync_worker() -> None:
+    """Universal 24/7 Background Auto-Sync Worker for emails, state, and self-healing."""
+    import threading
+    while True:
+        time.sleep(45)
+        try:
+            conversations_store.sync_imap_replies()
+        except Exception as exc:
+            log_error("background_autosync.imap", str(exc))
+        try:
+            self_heal_and_improve()
+        except Exception as exc:
+            log_error("background_autosync.self_heal", str(exc))
+
+import threading
+threading.Thread(target=_background_autosync_worker, name="aiDeven-AutoSync", daemon=True).start()
+
 
 # Mount aiDeven Voice local sovereign engine if available
 try:
@@ -200,17 +221,34 @@ def health() -> dict[str, Any]:
 
 @app.get("/api/copilot/skills")
 def list_skills() -> dict[str, Any]:
+    import inspect
     skills = discover_skills()
-    return {
-        "ok": True,
-        "skills": {
-            name: {
-                "summary": info["summary"],
-                "tools": {t: ((fn.__doc__ or "").strip().splitlines()[0] if fn.__doc__ else "") for t, fn in info["tools"].items()},
-            }
-            for name, info in skills.items()
-        },
-    }
+    out = {}
+    for name, info in skills.items():
+        tools_dict = {}
+        for t_name, fn in info["tools"].items():
+            doc = (fn.__doc__ or "").strip().splitlines()[0] if fn.__doc__ else ""
+            params = []
+            try:
+                sig = inspect.signature(fn)
+                for p_name, param in sig.parameters.items():
+                    if p_name in ("db_path",):
+                        continue
+                    def_val = param.default if param.default != inspect.Parameter.empty else ""
+                    params.append({
+                        "name": p_name,
+                        "default": str(def_val) if def_val is not None else "",
+                        "required": param.default == inspect.Parameter.empty,
+                    })
+            except Exception:
+                pass
+            tools_dict[t_name] = {"doc": doc, "parameters": params}
+        out[name] = {
+            "name": name,
+            "summary": info["summary"],
+            "tools": tools_dict,
+        }
+    return {"ok": True, "skills": out}
 
 
 @app.post("/api/copilot/run/{skill_name}/{tool_name}")
@@ -394,9 +432,19 @@ def morning_brief() -> dict[str, Any]:
         "archived": sum(1 for t in all_threads if t.get("status") == "archived"),
     }
 
+    from copilot.morning_brief_service import get_daily_joke, get_mauritius_weather_alerts
+    from copilot.infrastructure_telemetry import check_project_infrastructure
+
+    joke = get_daily_joke()
+    alerts = get_mauritius_weather_alerts()
+    infra = check_project_infrastructure()
+
     return {
         "ok": True,
         "greeting": greeting,
+        "daily_joke": joke,
+        "mauritius_alerts": alerts,
+        "active_projects_infra": infra,
         "local_time": datetime.now().strftime("%H:%M"),
         "date_label": datetime.now().strftime("%A, %d %B %Y"),
         "time_block": block,
@@ -418,6 +466,433 @@ def morning_brief() -> dict[str, Any]:
     }
 
 
+
+class ClientUpdateReq(BaseModel):
+    id: int
+    legal_name: str = ""
+    district: str = ""
+    phones: str = ""
+    emails: str = ""
+    domains: str = ""
+    whatsapp: str = ""
+
+
+class OsintBatchReq(BaseModel):
+    company_ids: list[int] = Field(default_factory=list)
+    run_all: bool = False
+
+
+
+class ClientIntakeItem(BaseModel):
+    legal_name: str
+    domains: str = ""
+    emails: str = ""
+    phones: str = ""
+    district: str = ""
+    conglomerate: str = ""
+    notes: str = ""
+
+
+class ClientIntakeBatchReq(BaseModel):
+    raw_text: str = ""
+    items: list[ClientIntakeItem] = Field(default_factory=list)
+    harvest_sector: str = ""  # e.g. "hotels", "clinics", "sme", "financial", "all"
+    auto_enrich: bool = True
+
+
+@app.post("/api/clients/intake")
+def client_intake_api(req: ClientIntakeBatchReq) -> dict[str, Any]:
+    """Multi-method Enterprise Client Intake: CSV, TSV, Pipe-delimited, Raw Text, JSON, Form, & Live Directory Harvester."""
+    import sqlite3
+    import csv
+    import io
+    from contextlib import closing
+
+    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    if not mau_db.exists():
+        raise HTTPException(status_code=500, detail="mau.db not initialized")
+
+    items_to_process = list(req.items)
+
+    # 1. Process Live Sector Harvester if requested
+    if req.harvest_sector.strip():
+        harv_res = run_tool("target_intelligence", "harvest_live_mauritius_companies", sector=req.harvest_sector.strip(), limit=50)["result"]
+        if harv_res.get("samples"):
+            for s in harv_res["samples"]:
+                items_to_process.append(
+                    ClientIntakeItem(
+                        legal_name=s.get("name", ""),
+                        domains=s.get("domain", ""),
+                        emails=s.get("email", ""),
+                        phones=s.get("phone", ""),
+                        district=s.get("district", "Mauritius"),
+                    )
+                )
+
+    # 2. Process Raw Text Ingestion with Delimiter Auto-Detection (Comma, Semicolon, TSV, Pipe)
+    if req.raw_text.strip():
+        lines = [l.strip() for l in req.raw_text.strip().splitlines() if l.strip()]
+        for line in lines:
+            # Auto-detect delimiter
+            delim = "	" if "	" in line else (";" if ";" in line else ("|" if "|" in line else ","))
+            parts = [p.strip() for p in line.split(delim)]
+            if parts:
+                comp = parts[0]
+                dom = parts[1] if len(parts) > 1 else ""
+                em = parts[2] if len(parts) > 2 else ""
+                ph = parts[3] if len(parts) > 3 else ""
+                dist = parts[4] if len(parts) > 4 else ""
+                items_to_process.append(ClientIntakeItem(legal_name=comp, domains=dom, emails=em, phones=ph, district=dist))
+
+    if not items_to_process:
+        return {"ok": True, "intaken_count": 0, "enriched_count": 0, "items": []}
+
+    intaken = []
+    now_str = time.strftime("%Y-%m-%d %H:%M:%S")
+
+    with closing(sqlite3.connect(str(mau_db))) as conn:
+        for item in items_to_process:
+            comp = item.legal_name.strip()
+            if not comp or len(comp) < 2:
+                continue
+
+            dom = item.domains.strip()
+            em = item.emails.strip()
+            ph = item.phones.strip()
+            dist = item.district.strip() or "Mauritius"
+            cong = item.conglomerate.strip()
+
+            mx_valid = 0
+            if req.auto_enrich:
+                try:
+                    osint_res = run_tool("target_intelligence", "lock_on_target", company_name=comp, domain=dom)["result"]
+                    if osint_res.get("emails") and not em:
+                        em = ",".join(osint_res["emails"][:3])
+                    if osint_res.get("phones") and not ph:
+                        ph = ",".join(osint_res["phones"][:2])
+                    if osint_res.get("mx_deliverable"):
+                        mx_valid = 1
+                except Exception:
+                    pass
+
+            conn.execute(
+                """
+                INSERT INTO entities (legal_name, district, conglomerate, phones, domains, emails, mx_valid, enriched_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(legal_name) DO UPDATE SET
+                    district = COALESCE(NULLIF(excluded.district, ''), district),
+                    conglomerate = COALESCE(NULLIF(excluded.conglomerate, ''), conglomerate),
+                    phones = COALESCE(NULLIF(excluded.phones, ''), phones),
+                    domains = COALESCE(NULLIF(excluded.domains, ''), domains),
+                    emails = COALESCE(NULLIF(excluded.emails, ''), emails),
+                    mx_valid = MAX(mx_valid, excluded.mx_valid),
+                    enriched_at = excluded.enriched_at;
+                """,
+                (comp, dist, cong, ph, dom, em, mx_valid, now_str),
+            )
+            intaken.append({
+                "company": comp,
+                "domain": dom,
+                "email": em,
+                "phone": ph,
+                "district": dist,
+                "mx_valid": bool(mx_valid),
+                "enriched": req.auto_enrich,
+            })
+        conn.commit()
+
+    return {
+        "ok": True,
+        "intaken_count": len(intaken),
+        "enriched_count": sum(1 for x in intaken if x["enriched"]),
+        "items": intaken,
+    }
+
+
+class DealRoomOfferReq(BaseModel):
+    id: int = 0
+    asset_name: str
+    client_name: str = "Enterprise Client"
+    vertical: str = "travel_dmc"
+    setup_fee_mur: int = 85000
+    retainer_mur: int = 25000
+    buyout_mur: int = 2500000
+    pitch_en: str = ""
+    pitch_fr: str = ""
+    demo_script: str = ""
+
+
+def _init_dealroom_db():
+    import sqlite3
+    from contextlib import closing
+    db_path = ROOT_DIR / "nexus" / "data" / "deal_room.db"
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(str(db_path))) as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS deal_room_offers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                asset_name TEXT NOT NULL,
+                client_name TEXT NOT NULL DEFAULT 'Enterprise Client',
+                vertical TEXT NOT NULL DEFAULT 'travel_dmc',
+                setup_fee_mur INTEGER NOT NULL DEFAULT 85000,
+                retainer_mur INTEGER NOT NULL DEFAULT 25000,
+                buyout_mur INTEGER NOT NULL DEFAULT 2500000,
+                pitch_en TEXT NOT NULL DEFAULT '',
+                pitch_fr TEXT NOT NULL DEFAULT '',
+                demo_script TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            """
+        )
+        conn.commit()
+    return db_path
+
+
+@app.get("/api/dealroom/list")
+def list_deal_room_offers() -> dict[str, Any]:
+    """Fetch all saved Commercial Deal Room offers."""
+    import sqlite3
+    from contextlib import closing
+    db_path = _init_dealroom_db()
+    with closing(sqlite3.connect(str(db_path))) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute("SELECT * FROM deal_room_offers ORDER BY id DESC;").fetchall()
+    return {"ok": True, "count": len(rows), "offers": [dict(r) for r in rows]}
+
+
+@app.post("/api/dealroom/save")
+def save_deal_room_offer(req: DealRoomOfferReq) -> dict[str, Any]:
+    """Create or update a Commercial Deal Room offer record."""
+    import sqlite3
+    from contextlib import closing
+    db_path = _init_dealroom_db()
+    now_str = time.strftime("%Y-%m-%d %H:%M:%S")
+
+    # Generate default EN/FR pitches if blank
+    pitch_en = req.pitch_en.strip()
+    pitch_fr = req.pitch_fr.strip()
+    demo = req.demo_script.strip()
+
+    if not pitch_en or not pitch_fr:
+        generated = run_tool("ip_packager", "generate_deal_room", asset_name=req.asset_name, vertical=req.vertical)["result"]
+        pitch_en = pitch_en or generated.get("proposal_en", f"14-Day Turnkey Deployment for {req.client_name}")
+        pitch_fr = pitch_fr or generated.get("proposal_fr", f"Déploiement Clé en Main sous 14 jours pour {req.client_name}")
+        demo = demo or generated.get("demo_script", "")
+
+    with closing(sqlite3.connect(str(db_path))) as conn:
+        if req.id > 0:
+            conn.execute(
+                """
+                UPDATE deal_room_offers SET
+                    asset_name = ?, client_name = ?, vertical = ?,
+                    setup_fee_mur = ?, retainer_mur = ?, buyout_mur = ?,
+                    pitch_en = ?, pitch_fr = ?, demo_script = ?, updated_at = ?
+                WHERE id = ?;
+                """,
+                (req.asset_name, req.client_name, req.vertical, req.setup_fee_mur, req.retainer_mur, req.buyout_mur, pitch_en, pitch_fr, demo, now_str, req.id),
+            )
+            offer_id = req.id
+        else:
+            cur = conn.execute(
+                """
+                INSERT INTO deal_room_offers (asset_name, client_name, vertical, setup_fee_mur, retainer_mur, buyout_mur, pitch_en, pitch_fr, demo_script, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                """,
+                (req.asset_name, req.client_name, req.vertical, req.setup_fee_mur, req.retainer_mur, req.buyout_mur, pitch_en, pitch_fr, demo, now_str, now_str),
+            )
+            offer_id = cur.lastrowid
+        conn.commit()
+
+    return {"ok": True, "id": offer_id, "asset_name": req.asset_name, "client_name": req.client_name}
+
+
+@app.delete("/api/dealroom/{offer_id}")
+def delete_deal_room_offer(offer_id: int) -> dict[str, Any]:
+    """Delete a Commercial Deal Room offer by ID."""
+    import sqlite3
+    from contextlib import closing
+    db_path = _init_dealroom_db()
+    with closing(sqlite3.connect(str(db_path))) as conn:
+        conn.execute("DELETE FROM deal_room_offers WHERE id = ?;", (int(offer_id),))
+        conn.commit()
+    return {"ok": True, "id": offer_id, "deleted": True}
+
+
+@app.get("/api/clients/list")
+def list_clients_directory(
+    q: str = "",
+    district: str = "",
+    sort_by: str = "legal_name",
+    order: str = "asc",
+    limit: int = 50,
+    offset: int = 0,
+) -> dict[str, Any]:
+    """Fetch all client entities from mau.db with sorting, district filtering, and OSINT status."""
+    import re
+    import sqlite3
+    from contextlib import closing
+
+    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    if not mau_db.exists():
+        return {"ok": True, "count": 0, "total": 0, "clients": []}
+
+    q_clean = q.strip()
+    dist_clean = district.strip()
+    lim = max(1, min(int(limit), 200))
+    off = max(0, int(offset))
+    ord_dir = "DESC" if order.lower() == "desc" else "ASC"
+
+    allowed_sorts = {"legal_name": "legal_name", "district": "district", "enriched_at": "enriched_at", "id": "id"}
+    sort_col = allowed_sorts.get(sort_by, "legal_name")
+
+    where_clauses = []
+    params = []
+
+    if q_clean:
+        where_clauses.append("(legal_name LIKE ? OR domains LIKE ? OR emails LIKE ? OR brn LIKE ?)")
+        params.extend([f"%{q_clean}%", f"%{q_clean}%", f"%{q_clean}%", f"%{q_clean}%"])
+    if dist_clean:
+        where_clauses.append("district LIKE ?")
+        params.append(f"%{dist_clean}%")
+
+    where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+
+    with closing(sqlite3.connect(str(mau_db))) as conn:
+        conn.row_factory = sqlite3.Row
+        total = conn.execute(f"SELECT count(*) FROM entities {where_sql};", params).fetchone()[0]
+
+        query = f"SELECT * FROM entities {where_sql} ORDER BY {sort_col} {ord_dir} LIMIT ? OFFSET ?;"
+        rows = conn.execute(query, params + [lim, off]).fetchall()
+
+    clients = []
+    for r in rows:
+        d = dict(r)
+        name = str(d.get("legal_name") or "").strip()
+        dom = str(d.get("domains") or "").split(",")[0].strip()
+        em = str(d.get("emails") or "").split(",")[0].strip()
+
+        if not name or name.isdigit() or re.match(r"^\d+$", name):
+            if "aepatel" in dom or "aepatel" in em:
+                name = "A. E. Patel & Co. Ltd."
+            elif dom and "." in dom:
+                name = dom.split(".")[0].replace("-", " ").title() + " Ltd"
+            elif em and "@" in em:
+                name = em.split("@")[1].split(".")[0].replace("-", " ").title() + " Ltd"
+            else:
+                name = f"Enterprise Client #{d.get('id', '')}"
+
+        d["legal_name"] = name
+        d["company_name"] = name
+        d["primary_domain"] = dom
+        d["primary_email"] = em
+        clients.append(d)
+
+    return {"ok": True, "total": total, "count": len(clients), "limit": lim, "offset": off, "clients": clients}
+
+
+@app.post("/api/clients/update")
+def update_client_record(req: ClientUpdateReq) -> dict[str, Any]:
+    """Edit and update a client's detail sheet record in mau.db."""
+    import sqlite3
+    from contextlib import closing
+
+    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    if not mau_db.exists():
+        raise HTTPException(status_code=404, detail="mau.db database not found")
+
+    with closing(sqlite3.connect(str(mau_db))) as conn:
+        conn.execute(
+            """
+            UPDATE entities SET
+                legal_name = COALESCE(NULLIF(?, ''), legal_name),
+                district = COALESCE(NULLIF(?, ''), district),
+                phones = COALESCE(NULLIF(?, ''), phones),
+                emails = COALESCE(NULLIF(?, ''), emails),
+                domains = COALESCE(NULLIF(?, ''), domains),
+                whatsapp = COALESCE(NULLIF(?, ''), whatsapp),
+                enriched_at = ?
+            WHERE id = ?;
+            """,
+            (
+                req.legal_name.strip(),
+                req.district.strip(),
+                req.phones.strip(),
+                req.emails.strip(),
+                req.domains.strip(),
+                req.whatsapp.strip(),
+                time.strftime("%Y-%m-%d %H:%M:%S"),
+                int(req.id),
+            ),
+        )
+        conn.commit()
+
+    return {"ok": True, "id": req.id, "updated": True}
+
+
+@app.post("/api/clients/osint-batch")
+def launch_osint_batch(req: OsintBatchReq) -> dict[str, Any]:
+    """Launch deep OSINT enrichment on selected or all client records."""
+    import sqlite3
+    from contextlib import closing
+
+    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    if not mau_db.exists():
+        return {"ok": False, "error": "mau.db not found"}
+
+    ids = req.company_ids
+    with closing(sqlite3.connect(str(mau_db))) as conn:
+        conn.row_factory = sqlite3.Row
+        if req.run_all:
+            rows = conn.execute("SELECT id, legal_name, domains FROM entities WHERE domains IS NOT NULL AND length(domains) > 3 LIMIT 20;").fetchall()
+        elif ids:
+            placeholders = ",".join("?" for _ in ids)
+            rows = conn.execute(f"SELECT id, legal_name, domains FROM entities WHERE id IN ({placeholders});", ids).fetchall()
+        else:
+            return {"ok": True, "processed": 0, "results": []}
+
+    results = []
+    now_str = time.strftime("%Y-%m-%d %H:%M:%S")
+
+    for r in rows:
+        cid = r["id"]
+        comp = r["legal_name"]
+        dom = (r["domains"] or "").split(",")[0].strip()
+
+        # Run OSINT Lock-On
+        res = run_tool("target_intelligence", "lock_on_target", company_name=comp, domain=dom)["result"]
+        found_emails = res.get("emails", [])
+        found_phones = res.get("phones", [])
+        mx_valid = 1 if res.get("mx_deliverable") else 0
+
+        # Update mau.db entity record
+        with closing(sqlite3.connect(str(mau_db))) as conn:
+            conn.execute(
+                """
+                UPDATE entities SET
+                    emails = COALESCE(NULLIF(?, ''), emails),
+                    phones = COALESCE(NULLIF(?, ''), phones),
+                    mx_valid = ?,
+                    enriched_at = ?
+                WHERE id = ?;
+                """,
+                (",".join(found_emails[:5]), ",".join(found_phones[:3]), mx_valid, now_str, cid),
+            )
+            conn.commit()
+
+        results.append({
+            "id": cid,
+            "company": comp,
+            "domain": dom,
+            "emails_found": len(found_emails),
+            "mx_valid": bool(mx_valid),
+            "sales_angle": res.get("recommended_sales_angle", ""),
+        })
+
+    return {"ok": True, "processed": len(results), "results": results}
+
+
 @app.get("/api/deals/prospects")
 def search_mauritius_prospects(q: str = "", limit: int = 18, mode: str = "directory") -> dict[str, Any]:
     """Query either the 316 warm leads (with emails on file) or the 36,524 Mauritius company directory."""
@@ -434,9 +909,11 @@ def search_mauritius_prospects(q: str = "", limit: int = 18, mode: str = "direct
     lim = max(1, min(int(limit), 30))
     with closing(sqlite3.connect(str(mau_db))) as conn:
         conn.row_factory = sqlite3.Row
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(entities);").fetchall()}
+        extra = ", emails" if "emails" in cols else ""
         if mode == "domains":
             rows = conn.execute(
-                "SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains FROM entities "
+                f"SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains{extra} FROM entities "
                 "WHERE domains IS NOT NULL AND length(domains) > 3 "
                 "AND (? = '' OR legal_name LIKE ? OR domains LIKE ? OR district LIKE ?) "
                 "ORDER BY legal_name ASC LIMIT ?;",
@@ -444,14 +921,14 @@ def search_mauritius_prospects(q: str = "", limit: int = 18, mode: str = "direct
             ).fetchall()
         elif term:
             rows = conn.execute(
-                "SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains FROM entities "
+                f"SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains{extra} FROM entities "
                 "WHERE legal_name LIKE ? OR upper(brn)=upper(?) OR district LIKE ? OR domains LIKE ? "
                 "ORDER BY (CASE WHEN domains IS NOT NULL AND length(domains)>3 THEN 0 WHEN phones IS NOT NULL AND length(phones)>2 THEN 1 ELSE 2 END), legal_name ASC LIMIT ?;",
                 (f"%{term}%", term, f"%{term}%", f"%{term}%", lim),
             ).fetchall()
         else:
             rows = conn.execute(
-                "SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains FROM entities "
+                f"SELECT legal_name, brn, vat_no, is_vat_active, district, phones, domains{extra} FROM entities "
                 "WHERE legal_name GLOB '*[A-Za-z]*' AND length(legal_name) > 5 "
                 "ORDER BY (CASE WHEN domains IS NOT NULL AND length(domains)>3 THEN 0 WHEN phones IS NOT NULL AND length(phones)>2 THEN 1 ELSE 2 END), id ASC LIMIT ?;",
                 (lim,),
@@ -470,6 +947,14 @@ def search_mauritius_prospects(q: str = "", limit: int = 18, mode: str = "direct
         comp_key = str(item.get("legal_name") or "").strip().lower()
         dom_raw = str(item.get("domains") or "").split(",")[0].strip().lower()
         dom_key = dom_raw.replace("https://", "").replace("http://", "").split("/")[0]
+        raw_emails = str(item.get("emails") or "")
+        primary_email = raw_emails.split(",")[0].strip() if raw_emails else ""
+
+        # Alias fields for generic client callers
+        item["company_name"] = item.get("legal_name", "")
+        item["domain"] = dom_key or dom_raw
+        item["email"] = primary_email
+
         match = by_company.get(comp_key) or (by_domain.get(dom_key) if dom_key else None)
         item["contacted_status"] = match["status"] if match else ""
         item["contacted_at"] = match.get("last_time", "") if match else ""
@@ -786,6 +1271,32 @@ def api_jobs_send(app_id: int, req: JobSendReq) -> dict[str, Any]:
         return {"ok": False, "error": err}
 
 
+@app.post("/api/jobs/{app_id}/zip")
+def api_jobs_zip(app_id: int) -> dict[str, Any]:
+    """Package job application PDFs into a downloadable ZIP archive."""
+    res = package_application_zip(app_id)
+    if not res.get("ok"):
+        raise HTTPException(status_code=400, detail=res.get("error", "ZIP creation failed"))
+    return res
+
+
+class JobAutoHuntReq(BaseModel):
+    keywords: str = "IT, Developer, CTO"
+    limit: int = 5
+
+
+@app.post("/api/jobs/auto-hunt")
+def api_jobs_auto_hunt(req: JobAutoHuntReq) -> dict[str, Any]:
+    """Autonomously search local job sites, generate tailored Cover Letter & 90-Day Brief PDFs, and apply."""
+    return run_autonomous_job_hunter(keywords=req.keywords, limit=req.limit)
+
+
+@app.get("/api/jobs/search-boards")
+def api_jobs_search_boards(keywords: str = "IT, Developer, CTO", limit: int = 10) -> dict[str, Any]:
+    """Search online local job listing sites for vacancies matching input keywords."""
+    return search_mauritius_job_boards(keywords=keywords, limit=limit)
+
+
 @app.post("/api/deals/autopilot/start")
 def api_autopilot_start(req: AutopilotStartReq) -> dict[str, Any]:
     return outreach_autopilot.start(
@@ -922,3 +1433,9 @@ def mauritius_morning_paper(refresh: bool = False) -> dict[str, Any]:
         _NEWS_CACHE["ts"] = now
         _NEWS_CACHE["data"] = payload
     return payload
+
+
+@app.get("/api/quant/binance")
+def quant_binance_portfolio() -> dict[str, Any]:
+    """Strictly Read-Only Binance Spot Portfolio Tracker (zero trade/withdrawal calls)."""
+    return run_tool("local_quant_lab", "get_binance_portfolio")["result"]

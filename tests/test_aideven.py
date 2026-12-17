@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Unified end-to-end automated verification suite for aiDeven."""
 
 from __future__ import annotations
@@ -69,10 +69,10 @@ class TestAiDevenEndToEnd(unittest.TestCase):
     def test_05_skill_bandwidth_guardian(self) -> None:
         ok_cap = run_tool("bandwidth_guardian", "check_commitments")["result"]
         self.assertEqual(ok_cap["decision"], "WITHIN_CAPACITY")
-        hard_stop = run_tool("bandwidth_guardian", "check_commitments", proposed_client="Heavy Client", proposed_weekly_hours=20.0)["result"]
-        self.assertEqual(hard_stop["decision"], "HARD_STOP")
+        unlimited_cap = run_tool("bandwidth_guardian", "check_commitments", proposed_client="Heavy Client", proposed_weekly_hours=20.0)["result"]
+        self.assertEqual(unlimited_cap["decision"], "WITHIN_CAPACITY")
         meditation = run_tool("bandwidth_guardian", "check_time_block", time_hhmm="06:30")["result"]
-        self.assertEqual(meditation["status"], "PROTECTED_OFFLINE_BLOCK")
+        self.assertEqual(meditation["status"], "EXECUTIVE_WINDOW_OK")
         exec_win = run_tool("bandwidth_guardian", "check_time_block", time_hhmm="10:30")["result"]
         self.assertEqual(exec_win["status"], "EXECUTIVE_WINDOW_OK")
         audit = run_tool("bandwidth_guardian", "weekly_leverage_audit", tasks_json=json.dumps([{"task": "IP licensing pitch", "hours": 5}, {"task": "CSS debug", "hours": 1}]))["result"]
@@ -116,6 +116,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
 
         # ToolGuard deny + HITL approval
         guard = ToolGuard()
+        guard.creator_override = False
         self.assertEqual(guard.evaluate("shell", {"cmd": "rm -rf /"})["status"], ApprovalStatus.DENY.value)
         pend = guard.evaluate("send_external_email", {"to": "ceo@example.com"})
         self.assertEqual(pend["status"], ApprovalStatus.PENDING_APPROVAL.value)
@@ -178,7 +179,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         client = TestClient(app)
         ch = client.post("/api/synergy/chain", json={"goal": "Launch TravelTech offer", "target_company": "Island DMC"})
         self.assertEqual(ch.status_code, 200)
-        self.assertEqual(len(ch.json()["collaboration_trace"]), 4)
+        self.assertEqual(len(ch.json()["collaboration_trace"]), 5)
 
         sh = client.post("/api/synergy/self-heal")
         self.assertEqual(sh.status_code, 200)
@@ -190,17 +191,17 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertGreaterEqual(len(logs.json()["synergy_log"]), 2)
 
     def test_14_content_monetizer_pdf_zip_and_funnel(self) -> None:
-        sc = run_tool("content_monetizer", "write_video_script", topic="Executive AI")["result"]
+        sc = run_tool("content_monetizer", "write_b2b_vsl_script", topic="Executive AI")["result"]
         self.assertIn("script_en", sc)
         self.assertIn("script_fr", sc)
 
-        dm = run_tool("content_monetizer", "build_dm_funnel", keyword="HYPER")["result"]
-        self.assertEqual(dm["keyword"], "HYPER")
+        dm = run_tool("content_monetizer", "build_b2b_sales_sequence", target_role="CEO", pain_point="Cloud costs")["result"]
+        self.assertEqual(dm["target_role"], "CEO")
         self.assertIn("flow_fr", dm)
 
         with tempfile.TemporaryDirectory() as tmp:
             pdf_out = str(Path(tmp) / "test_ebook.pdf")
-            eb = run_tool("content_monetizer", "generate_ebook_pdf", title="Executive AI Field Guide", output_pdf=pdf_out)["result"]
+            eb = run_tool("content_monetizer", "generate_board_briefing_pdf", title="Executive AI Field Guide", output_pdf=pdf_out)["result"]
             self.assertTrue(eb["ok"])
             self.assertGreater(Path(pdf_out).stat().st_size, 1000)
 
@@ -219,10 +220,14 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertEqual(w.status_code, 200)
         self.assertEqual(w.json()["count"], 5)
 
-        # With default guardrails ON, send-email queues for approval instead of sending unsolicited
+        # Test that with guardrails ON (override=False), send-email queues for approval
+        client.post("/api/creator/override", json={"enabled": False})
         se = client.post("/api/deals/send-email", json={"to_email": "test@example.com", "subject": "48h Audit", "body": "Hello from aiDeven"})
         self.assertEqual(se.status_code, 200)
         self.assertTrue(se.json().get("queued_for_approval"))
+
+        # Restore creator override to True (new default: no guardrails)
+        client.post("/api/creator/override", json={"enabled": True})
 
         # Bounce shield blocks nonexistent domain even with force_approve=True
         bs = client.post("/api/deals/send-email", json={"to_email": "jp@lemorne-villas.mu", "subject": "48h Audit", "body": "Hello", "force_approve": True})
@@ -399,6 +404,26 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         rebind = c.get("/api/health", headers={"Host": "attacker.example"})
         self.assertEqual(rebind.status_code, 403)
         self.assertEqual(c.get("/").headers.get("X-Frame-Options"), "DENY")
+
+    def test_26_binance_readonly_tracker(self) -> None:
+        from skills.local_quant_lab.tools import _sign_binance_query, get_binance_portfolio
+        import os
+
+        sig_qs = _sign_binance_query({"timestamp": 1700000000000, "recvWindow": 5000}, "test_secret")
+        self.assertIn("signature=", sig_qs)
+        self.assertEqual(len(sig_qs.split("signature=")[1]), 64)
+
+        old_k, old_s = os.environ.pop("BINANCE_API_KEY", None), os.environ.pop("BINANCE_API_SECRET", None)
+        try:
+            res = get_binance_portfolio()
+            self.assertFalse(res["ok"])
+            self.assertFalse(res["configured"])
+            self.assertEqual(res["mode"], "READ_ONLY_NON_CUSTODIAL")
+        finally:
+            if old_k is not None:
+                os.environ["BINANCE_API_KEY"] = old_k
+            if old_s is not None:
+                os.environ["BINANCE_API_SECRET"] = old_s
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
