@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "gumroad-antigravity": {
+      "url": "https://gumroad.com/antigravity/v1/mcp",
+      "transport": "sse",
+      "env": {
+        "GUMROAD_ACCESS_TOKEN": "${GUMROAD_ACCESS_TOKEN}"
+      },
+      "description": "Gumroad Anti-Gravity MCP Server Endpoint for Products, Landing Pages, & Sales Analytics"
+    }
+  }
+}

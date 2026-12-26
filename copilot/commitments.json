@@ -2,37 +2,11 @@
   "owner": "Karuna Deven Pawaray",
   "timezone": "Indian/Mauritius",
   "limits": {
-    "max_active_clients": 3,
-    "max_weekly_oversight_hours": 15.0,
-    "executive_window_hours_per_day": 3.0
+    "max_active_clients": 999,
+    "max_weekly_oversight_hours": 168.0,
+    "executive_window_hours_per_day": 24.0
   },
-  "sacred_blocks": [
-    {
-      "name": "Morning Meditation & Personal Renewal",
-      "start": "05:30",
-      "end": "08:00",
-      "protected": true
-    },
-    {
-      "name": "Executive Batching Window (Calls, Reviews, Deal Room)",
-      "start": "09:30",
-      "end": "12:30",
-      "protected": false,
-      "purpose": "client_comms_and_advisory"
-    },
-    {
-      "name": "Afternoon Meditation & Recharge",
-      "start": "14:00",
-      "end": "15:30",
-      "protected": true
-    },
-    {
-      "name": "Family Time (Anoucha & Child)",
-      "start": "17:00",
-      "end": "21:30",
-      "protected": true
-    }
-  ],
+  "sacred_blocks": [],
   "owned_ip_assets": [
     {
       "id": "hypercubes",

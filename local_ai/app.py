@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from contextlib import contextmanager
 import csv
 import hashlib
 import io
@@ -52,13 +53,13 @@ PROCESSED_DIR = INGEST_DIR / "processed"
 FAILED_DIR = INGEST_DIR / "failed"
 
 OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
-FAST_MODEL = os.getenv("OLLAMA_FAST_MODEL", "qwen2.5:0.5b")
-TOOL_MODEL = os.getenv("OLLAMA_TOOL_MODEL", "qwen2.5:1.5b")
+FAST_MODEL = os.getenv("OLLAMA_FAST_MODEL", "qwen2.5:3b")
+TOOL_MODEL = os.getenv("OLLAMA_TOOL_MODEL", "qwen2.5:3b")
 KEEP_ALIVE = os.getenv("OLLAMA_KEEP_ALIVE", "30m")
-NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "1024"))
-NUM_PREDICT = int(os.getenv("OLLAMA_NUM_PREDICT", "220"))
-RAG_TOP_K = int(os.getenv("MAU_RAG_TOP_K", "3"))
-RAG_MAX_CHARS = int(os.getenv("MAU_RAG_MAX_CONTEXT_CHARS", "600"))
+NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "4096"))
+NUM_PREDICT = int(os.getenv("OLLAMA_NUM_PREDICT", "768"))
+RAG_TOP_K = int(os.getenv("MAU_RAG_TOP_K", "4"))
+RAG_MAX_CHARS = int(os.getenv("MAU_RAG_MAX_CONTEXT_CHARS", "1800"))
 MAX_TOOL_ITERS = int(os.getenv("MAU_TOOL_MAX_ITERATIONS", "4"))
 CACHE_TTL_S = float(os.getenv("MAU_CACHE_TTL_SECONDS", "300"))
 CACHE_MAX = int(os.getenv("MAU_CACHE_MAX_ENTRIES", "256"))
@@ -86,12 +87,19 @@ _HTTP = httpx.AsyncClient(timeout=90.0)
 # ---------------------------------------------------------------------------
 # 2. SQLite Storage & Deterministic FTS5 Search (`mau.db`)
 # ---------------------------------------------------------------------------
-def get_db() -> sqlite3.Connection:
-    conn = sqlite3.connect(str(DB_PATH), timeout=15.0)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys=ON;")
-    conn.execute("PRAGMA journal_mode=WAL;")
-    return conn
+def get_db():
+    @contextmanager
+    def _ctx():
+        conn = sqlite3.connect(str(DB_PATH), timeout=15.0)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys=ON;")
+        conn.execute("PRAGMA journal_mode=WAL;")
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
+    return _ctx()
 
 
 def init_db() -> None:
@@ -142,6 +150,7 @@ def search_kb(query: str, top_k: int = RAG_TOP_K) -> list[dict[str, Any]]:
     fq = _fts_query(query)
     if not fq:
         return []
+    fetch_k = max(top_k * 3, 9)
     with get_db() as conn:
         rows = conn.execute(
             """
@@ -152,9 +161,23 @@ def search_kb(query: str, top_k: int = RAG_TOP_K) -> list[dict[str, Any]]:
             WHERE chunks_fts MATCH ?
             ORDER BY rank LIMIT ?;
             """,
-            (fq, top_k),
+            (fq, fetch_k),
         ).fetchall()
-    return [dict(r) for r in rows]
+    candidates = [dict(r) for r in rows]
+    if len(candidates) > 1:
+        try:
+            import sys
+            parent_dir = str(ROOT.parent)
+            if parent_dir not in sys.path:
+                sys.path.insert(0, parent_dir)
+            from copilot.deven_mind import tfidf_cosine_similarity
+            sims = tfidf_cosine_similarity(query, [c["content"] for c in candidates])
+            for c, sim in zip(candidates, sims):
+                c["semantic_score"] = sim
+            candidates.sort(key=lambda c: c.get("semantic_score", 0.0), reverse=True)
+        except Exception:
+            pass
+    return candidates[:top_k]
 
 
 def purge_duplicates() -> dict[str, int]:
@@ -397,8 +420,21 @@ def ollama_tool_schemas() -> list[dict[str, Any]]:
 
 async def run_agent_react(message: str, history: list[dict[str, str]], model: str = TOOL_MODEL, max_iters: int = MAX_TOOL_ITERS) -> dict[str, Any]:
     t0 = time.perf_counter()
+    try:
+        import sys
+        parent_dir = str(ROOT.parent)
+        if parent_dir not in sys.path:
+            sys.path.insert(0, parent_dir)
+        from copilot.deven_mind import build_local_system_prompt
+        sys_prompt = (
+            build_local_system_prompt(message, max_examples=2)
+            + "\nCall tools for company lookups, VAT stats, tax/customs math, allowlisted APIs, or ingest scans. Handle ok=false gracefully without fabricating data."
+        )
+    except Exception:
+        sys_prompt = "You are aiDeven, a Mauritian Executive AI agent. Call tools for company lookups, VAT stats, tax/customs math, allowlisted APIs, or ingest scans. Chain tools if multiple tasks are asked. Handle ok=false gracefully without fabricating data."
+
     msgs: list[dict[str, Any]] = [
-        {"role": "system", "content": "You are aiDeven, a Mauritian Executive AI agent. Call tools for company lookups, VAT stats, tax/customs math, allowlisted APIs, or ingest scans. Chain tools if multiple tasks are asked. Handle ok=false gracefully without fabricating data."}
+        {"role": "system", "content": sys_prompt}
     ]
     for h in history[-6:]:
         if h.get("role") in {"user", "assistant"} and h.get("content"):
@@ -410,7 +446,7 @@ async def run_agent_react(message: str, history: list[dict[str, str]], model: st
     for step in range(max_iters):
         r = await _HTTP.post(
             f"{OLLAMA_URL}/api/chat",
-            json={"model": model, "stream": False, "think": False, "keep_alive": KEEP_ALIVE, "tools": tools_payload, "options": {"temperature": 0.0, "num_ctx": 2048, "num_predict": NUM_PREDICT}, "messages": msgs},
+            json={"model": model, "stream": False, "think": False, "keep_alive": KEEP_ALIVE, "tools": tools_payload, "options": {"temperature": 0.2, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT}, "messages": msgs},
         )
         r.raise_for_status()
         msg = r.json().get("message", {})
@@ -471,7 +507,6 @@ async def synthesize_voice(text: str, voice_id: str = VOICE_ID) -> tuple[bytes, 
     with _CACHE_LOCK:
         if key in _WAV_CACHE:
             return _WAV_CACHE[key], "cache"
-    # Try aiDeven Neural Voice first (fast 3s connect timeout), fallback to instant native Windows SAPI
     engine = "windows-sapi-local"
     wav: bytes | None = None
     try:
@@ -613,32 +648,46 @@ async def chat_sse(req: ChatReq) -> StreamingResponse:
             return
 
         ctx = "\n".join(h["content"][:320] for h in hits)[:RAG_MAX_CHARS]
-        msgs = [{"role": "system", "content": "You are aiDeven (Mauritius Executive AI: EN/FR/Kreol). Answer concisely from Context only. Cite [File: <name>] as 'Source: <name>'. Never invent missing facts."}]
+        msgs = [{"role": "system", "content": "You are aiDeven, Karuna Deven Pawaray's sovereign Mauritian AI Chief of Staff (EN/FR/Kreol). Converse naturally, warmly, and concisely (2-4 short spoken sentences, no markdown). Use Context if relevant, otherwise answer conversationally."}]
         for h in req.history[-6:]:
             if h.get("role") in {"user", "assistant"} and h.get("content"):
                 msgs.append({"role": h["role"], "content": str(h["content"])[:400]})
-        msgs.append({"role": "user", "content": f"Context:\n{ctx}\n\nQuestion:\n{req.message}"})
+        user_content = f"{req.message}\n\n[Optional local context:\n{ctx}]" if ctx.strip() else req.message
+        msgs.append({"role": "user", "content": user_content})
 
         full = ""
         ttft_ms: float | None = None
-        async with _HTTP.stream(
-            "POST",
-            f"{OLLAMA_URL}/api/chat",
-            json={"model": model, "stream": True, "think": False, "keep_alive": KEEP_ALIVE, "options": {"temperature": 0.1, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT}, "messages": msgs},
-        ) as resp:
-            resp.raise_for_status()
-            async for line in resp.aiter_lines():
-                if not line:
-                    continue
-                obj = json.loads(line)
-                tok = obj.get("message", {}).get("content", "")
-                if tok:
-                    if ttft_ms is None:
-                        ttft_ms = round((time.perf_counter() - t0) * 1000, 1)
-                    full += tok
-                    yield f"data: {json.dumps({'type': 'token', 'text': tok}, ensure_ascii=False)}\n\n"
-                if obj.get("done"):
-                    break
+        try:
+            async with _HTTP.stream(
+                "POST",
+                f"{OLLAMA_URL}/api/chat",
+                json={"model": model, "stream": True, "think": False, "keep_alive": KEEP_ALIVE, "options": {"temperature": 0.1, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT}, "messages": msgs},
+            ) as resp:
+                resp.raise_for_status()
+                async for line in resp.aiter_lines():
+                    if not line:
+                        continue
+                    obj = json.loads(line)
+                    tok = obj.get("message", {}).get("content", "")
+                    if tok:
+                        if ttft_ms is None:
+                            ttft_ms = round((time.perf_counter() - t0) * 1000, 1)
+                        full += tok
+                        yield f"data: {json.dumps({'type': 'token', 'text': tok}, ensure_ascii=False)}\n\n"
+                    if obj.get("done"):
+                        break
+        except Exception as exc:
+            log.warning("Ollama stream unavailable (%s); using KB/fallback reply.", exc)
+            if hits:
+                snippet = hits[0]["content"].split("\n", 1)[-1].strip()[:260]
+                full = f"From your local knowledge base ({hits[0]['title']}): {snippet}"
+            else:
+                full = (
+                    f"I heard you say: {req.message}. "
+                    "Local Ollama is currently stopped, so start Ollama or switch to cloud/agent mode for full reasoning."
+                )
+            ttft_ms = round((time.perf_counter() - t0) * 1000, 1)
+            yield f"data: {json.dumps({'type': 'token', 'text': full}, ensure_ascii=False)}\n\n"
 
         total_s = round(time.perf_counter() - t0, 3)
         log.info("SSE complete: model=%s ttft_ms=%s total_s=%s", model, ttft_ms, total_s)

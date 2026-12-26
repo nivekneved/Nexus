@@ -6,7 +6,7 @@ A **100% local, zero-Docker, zero-WSL2-required Mauritian AI voice & knowledge e
 
 ```text
 local_ai/
-├── mau.db         # Single SQLite DB (36,524 Mauritian companies + 2,166 Kreol Morisien entries + FTS5)
+├── mau.db         # Single consolidated SQLite DB (6,070 entities, 11 products, 2,166 Kreol entries, 1,488 suppressed domains, FTS5)
 ├── app.py         # FastAPI + SQLite FTS5 + Watchdog /ingest + Local Voice + SSE streaming
 ├── index.html     # Zero-CDN Two-Way Voice & Chat UI (EN / FR / Kreol Morisien)
 └── ingest/        # Drop folder (.pdf, .md, .txt, .csv, .json -> processed/ or failed/)

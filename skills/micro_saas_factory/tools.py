@@ -5,11 +5,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-
 def specify_mvp(pain_point: str, industry: str = "mauritius_sme", target_price_usd: int = 29) -> dict[str, Any]:
     """Turn a repetitive operational bottleneck into a complete 1-day build spec for a coding agent."""
     spec = {
+        "product_name": f"{pain_point} ({industry.title().replace('_', ' ')})",
         "product_concept": f"Single-Purpose Micro-SaaS for {industry}: {pain_point}",
+        "product_concept_dict": {
+            "title": f"Single-Purpose Micro-SaaS for {industry}: {pain_point}",
+            "pain_point": pain_point,
+            "industry": industry,
+            "target_price_usd": target_price_usd,
+        },
         "pricing_model": f"${target_price_usd}/month subscription or Rs {target_price_usd * 46:,} MUR/month (self-serve)",
         "architecture": {
             "frontend": "Single-page React / Vite on Vercel (free/pro tier)",
@@ -29,7 +35,6 @@ def specify_mvp(pain_point: str, industry: str = "mauritius_sme", target_price_u
         ],
     }
     return spec
-
 
 def scaffold_gating_wrapper(product_slug: str, target_dir: str) -> dict[str, Any]:
     """Generate a Vercel + Supabase API-key & subscription gating starter kit."""
@@ -77,7 +82,6 @@ def scaffold_gating_wrapper(product_slug: str, target_dir: str) -> dict[str, Any
         encoding="utf-8",
     )
     return {"ok": True, "product_slug": product_slug, "target_dir": str(out), "files": ["supabase_gating.sql", "gate_middleware.py"]}
-
 
 TOOLS = {
     "specify_mvp": specify_mvp,

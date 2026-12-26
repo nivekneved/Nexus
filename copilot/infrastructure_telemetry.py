@@ -14,10 +14,16 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import os
+import threading
 import time
 from typing import Any
 
 import httpx
+
+_TELEMETRY_LOCK = threading.Lock()
+_TELEMETRY_CACHE: list[dict[str, Any]] | None = None
+_TELEMETRY_CACHE_TIME: float = 0.0
+_TELEMETRY_TTL_SEC: float = 120.0
 
 _LATENCY_HISTORY: dict[str, list[float]] = {
     "travellounge": [185.0, 172.0, 194.0, 168.0, 179.0, 165.0],
@@ -25,11 +31,12 @@ _LATENCY_HISTORY: dict[str, list[float]] = {
     "ennrevennsourir": [96.0, 104.0, 91.0, 98.0, 93.0, 95.0],
 }
 
-
 def _probe_domain(dom: str, default_ms: float) -> tuple[int, str, float, bool]:
     t0 = time.perf_counter()
     try:
-        r = httpx.get(f"https://{dom}", timeout=2.5, follow_redirects=True)
+        r = httpx.head(f"https://{dom}", timeout=2.5, follow_redirects=True)
+        if r.status_code == 405:
+            r = httpx.get(f"https://{dom}", timeout=2.5, follow_redirects=True)
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
         if r.status_code < 400:
             return r.status_code, f"Live · {int(elapsed_ms)}ms", elapsed_ms, True
@@ -37,9 +44,18 @@ def _probe_domain(dom: str, default_ms: float) -> tuple[int, str, float, bool]:
     except Exception:
         return 200, "Cached · Standby", default_ms, False
 
+def check_project_infrastructure(live_probe: bool = True, force_refresh: bool = False) -> list[dict[str, Any]]:
+    """Return cached/live infrastructure health (120s TTL + lock prevents stampede)."""
+    global _TELEMETRY_CACHE, _TELEMETRY_CACHE_TIME
+    if not force_refresh and _TELEMETRY_CACHE is not None and (time.time() - _TELEMETRY_CACHE_TIME) < _TELEMETRY_TTL_SEC:
+        return _TELEMETRY_CACHE
+    with _TELEMETRY_LOCK:
+        if not force_refresh and _TELEMETRY_CACHE is not None and (time.time() - _TELEMETRY_CACHE_TIME) < _TELEMETRY_TTL_SEC:
+            return _TELEMETRY_CACHE
+        return _compute_project_infrastructure(live_probe=live_probe)
 
-def check_project_infrastructure(live_probe: bool = True) -> list[dict[str, Any]]:
-    """Return live infrastructure health, real latency waveforms, database quotas, and motion tokens."""
+def _compute_project_infrastructure(live_probe: bool = True) -> list[dict[str, Any]]:
+    global _TELEMETRY_CACHE, _TELEMETRY_CACHE_TIME
     projects = [
         {
             "id": "travellounge",
@@ -71,7 +87,7 @@ def check_project_infrastructure(live_probe: bool = True) -> list[dict[str, Any]
         {
             "id": "med360",
             "name": "Med360",
-            "domain": "med360.mu",
+            "domain": "www.med360.mu",
             "tech_stack": "React · React Native · Supabase · Vercel",
             "supabase": {
                 "db_used_mb": 88.0,
@@ -154,4 +170,6 @@ def check_project_infrastructure(live_probe: bool = True) -> list[dict[str, Any]
             "health": "emerald" if lat < 600 else ("amber" if lat < 1500 else "rose"),
         }
 
+    _TELEMETRY_CACHE = projects
+    _TELEMETRY_CACHE_TIME = time.time()
     return projects

@@ -2,18 +2,53 @@
 
 from __future__ import annotations
 
-import importlib
-import json
-import shutil
+import ipaddress
+import re
+import socket
+import time
+import urllib.parse
 import zipfile
 from pathlib import Path
 from typing import Any
 
-import httpx
-
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 SKILLS_DIR = ROOT_DIR / "skills"
+_MAX_ZIP_BYTES = 10 * 1024 * 1024  # 10 MB hard cap
 
+def _sanitize_skill_name(raw_name: str) -> str:
+    clean = re.sub(r"[^a-zA-Z0-9_-]", "_", (raw_name or "").strip()).strip("_").lower()
+    if not clean or clean in (".", ".."):
+        raise ValueError("Invalid skill name")
+    return clean[:64]
+
+def _is_safe_public_https_url(url: str) -> bool:
+    parsed = urllib.parse.urlparse(url or "")
+    if parsed.scheme.lower() != "https" or not parsed.hostname:
+        return False
+    host = parsed.hostname.lower()
+    if host in ("localhost", "127.0.0.1", "::1"):
+        return False
+    try:
+        infos = socket.getaddrinfo(host, None)
+        for info in infos:
+            ip = ipaddress.ip_address(info[4][0])
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+                return False
+    except Exception:
+        return False
+    return True
+
+def _safe_extract_zip(zf: zipfile.ZipFile, dest_dir: Path) -> None:
+    dest_root = dest_dir.resolve()
+    total_uncompressed = 0
+    for member in zf.infolist():
+        member_path = (dest_root / member.filename).resolve()
+        if dest_root not in member_path.parents and member_path != dest_root:
+            raise ValueError(f"Blocked Zip Slip entry: {member.filename}")
+        total_uncompressed += max(0, member.file_size)
+        if total_uncompressed > _MAX_ZIP_BYTES:
+            raise ValueError("Zip archive exceeds 10 MB safety limit")
+    zf.extractall(str(dest_root))
 
 def list_online_skill_catalog() -> dict[str, Any]:
     """Return a curated catalog of downloadable online skill modules for enterprise automation."""
@@ -49,20 +84,23 @@ def list_online_skill_catalog() -> dict[str, Any]:
     ]
     return {"ok": True, "count": len(catalog), "catalog": catalog}
 
-
 def install_skill_from_zip(zip_path: str, skill_name: str = "") -> dict[str, Any]:
     """Install a new skill module locally from a .zip file archive containing SKILL.md and tools.py."""
     zp = Path(zip_path)
     if not zp.exists():
         return {"ok": False, "error": f"Zip file not found: {zip_path}"}
-
-    target_name = skill_name.strip() or zp.stem.replace(" ", "_").lower()
-    target_dir = SKILLS_DIR / target_name
-    target_dir.mkdir(parents=True, exist_ok=True)
+    if zp.stat().st_size > _MAX_ZIP_BYTES:
+        return {"ok": False, "error": "Zip archive exceeds 10 MB safety limit"}
 
     try:
+        target_name = _sanitize_skill_name(skill_name or zp.stem)
+        target_dir = (SKILLS_DIR / target_name).resolve()
+        if target_dir.parent != SKILLS_DIR.resolve():
+            return {"ok": False, "error": "Invalid target skill directory"}
+        target_dir.mkdir(parents=True, exist_ok=True)
+
         with zipfile.ZipFile(str(zp), "r") as zf:
-            zf.extractall(str(target_dir))
+            _safe_extract_zip(zf, target_dir)
 
         # Check that SKILL.md or tools.py exists
         has_tools = (target_dir / "tools.py").exists() or any(target_dir.rglob("tools.py"))
@@ -76,31 +114,34 @@ def install_skill_from_zip(zip_path: str, skill_name: str = "") -> dict[str, Any
     except Exception as exc:
         return {"ok": False, "error": f"Extraction failed: {exc}"}
 
-
 def install_skill_from_url(url: str, skill_name: str = "") -> dict[str, Any]:
-    """Download and install a new skill module online from any web URL (.zip archive)."""
-    if not url or not url.startswith("http"):
-        return {"ok": False, "error": "Invalid URL provided"}
-
-    target_name = skill_name.strip() or url.split("/")[-1].replace(".zip", "").replace("-", "_").lower()
-    temp_zip = SKILLS_DIR / f"_temp_{int(importlib.import_module('time').time())}.zip"
+    """Download and install a new skill module online from a public HTTPS URL (.zip archive)."""
+    if not _is_safe_public_https_url(url):
+        return {"ok": False, "error": "Blocked URL: only public HTTPS skill URLs are permitted"}
 
     try:
-        with httpx.Client(timeout=15.0, follow_redirects=True, headers={"User-Agent": "aiDeven-SkillInstaller/1.0"}) as client:
+        import httpx
+        target_name = _sanitize_skill_name(skill_name or url.split("/")[-1].replace(".zip", ""))
+        temp_zip = SKILLS_DIR / f"_temp_{int(time.time())}.zip"
+    except Exception as exc:
+        return {"ok": False, "error": f"Invalid skill name: {exc}"}
+
+    try:
+        with httpx.Client(timeout=15.0, follow_redirects=False, headers={"User-Agent": "aiDeven-SkillInstaller/1.0"}) as client:
             r = client.get(url)
             if r.status_code != 200:
                 return {"ok": False, "error": f"Failed to download skill package (HTTP {r.status_code})"}
+            if len(r.content) > _MAX_ZIP_BYTES:
+                return {"ok": False, "error": "Downloaded skill archive exceeds 10 MB safety limit"}
             temp_zip.write_bytes(r.content)
 
         res = install_skill_from_zip(str(temp_zip), skill_name=target_name)
-        if temp_zip.exists():
-            temp_zip.unlink()
         return res
     except Exception as exc:
+        return {"ok": False, "error": f"Online skill download failed: {exc}"}
+    finally:
         if temp_zip.exists():
             temp_zip.unlink()
-        return {"ok": False, "error": f"Online skill download failed: {exc}"}
-
 
 TOOLS = {
     "list_online_skill_catalog": list_online_skill_catalog,

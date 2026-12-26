@@ -7,6 +7,13 @@ import os
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent
+
+# Auto-detect and switch to .venv Python if available and not already using it
+venv_python = ROOT / ".venv" / "Scripts" / "python.exe"
+if venv_python.exists() and Path(sys.executable).resolve() != venv_python.resolve():
+    os.execv(str(venv_python), [str(venv_python)] + sys.argv)
+
 import uvicorn
 try:
     from dotenv import load_dotenv
@@ -14,7 +21,6 @@ except ImportError:
     def load_dotenv(*_args, **_kwargs) -> bool:
         return False
 
-ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -23,5 +29,13 @@ if str(ROOT) not in sys.path:
 if __name__ == "__main__":
     host = os.getenv("AIDEVEN_HOST", "127.0.0.1")
     port = int(os.getenv("AIDEVEN_PORT", "8000"))
-    print(f"Launching aiDeven Sovereign Command Center at http://{host}:{port}")
-    uvicorn.run("nexus.server:app", host=host, port=port, reload=True, reload_dirs=[str(ROOT / "nexus"), str(ROOT / "copilot"), str(ROOT / "skills")])
+    is_prod = os.getenv("AIDEVEN_PROD", "0") == "1"
+    print(f"Launching aiDeven Sovereign Command Center at http://{host}:{port} ({'PROD' if is_prod else 'DEV'})")
+    uvicorn.run(
+        "nexus.server:app",
+        host=host,
+        port=port,
+        reload=not is_prod,
+        reload_dirs=[str(ROOT / "nexus"), str(ROOT / "copilot"), str(ROOT / "skills"), str(ROOT / "local_ai")] if not is_prod else None,
+        access_log=not is_prod,
+    )

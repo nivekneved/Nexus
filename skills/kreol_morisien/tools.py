@@ -18,7 +18,6 @@ KREOL_MARKERS = {
     "morisien", "kreol", "fer", "kapav", "bizin", "pa", "dan", "lor", "avek", "ar",
 }
 
-
 def is_kreol_text(text: str) -> bool:
     """Detect whether a user message is written in Mauritian Kreol or asks for Kreol."""
     low = text.lower()
@@ -26,7 +25,6 @@ def is_kreol_text(text: str) -> bool:
         return True
     tokens = set(re.findall(r"[a-zà-ÿ]{2,}", low))
     return len(tokens & KREOL_MARKERS) >= 2
-
 
 def lookup_kreol(query: str, limit: int = 10) -> dict[str, Any]:
     """Instant bidirectional Mauritian Kreol <-> English dictionary lookup (SQLite FTS5)."""
@@ -68,7 +66,6 @@ def lookup_kreol(query: str, limit: int = 10) -> dict[str, Any]:
 
     return {"ok": True, "query": q, "count": len(results), "entries": results}
 
-
 def ground_kreol_context(user_text: str, limit: int = 8) -> dict[str, Any]:
     """Extract matching Mauritian Kreol dictionary entries to ground trilingual AI responses."""
     res = lookup_kreol(user_text, limit=limit)
@@ -83,7 +80,6 @@ def ground_kreol_context(user_text: str, limit: int = 8) -> dict[str, Any]:
         "glossary_block": "\n".join(lines),
     }
 
-
 def kreol_stats() -> dict[str, Any]:
     """Return count of assimilated Mauritian Kreol dictionary entries."""
     if not MAU_DB.exists():
@@ -92,7 +88,6 @@ def kreol_stats() -> dict[str, Any]:
         tot = conn.execute("SELECT count(*) FROM kreol_dict;").fetchone()[0]
         with_ex = conn.execute("SELECT count(*) FROM kreol_dict WHERE length(examples) > 5;").fetchone()[0]
     return {"ok": True, "entries": tot, "with_examples": with_ex, "source": "Mauritius_Creole_Dictionary.doc"}
-
 
 TOOLS = {
     "lookup_kreol": lookup_kreol,

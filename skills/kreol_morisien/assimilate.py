@@ -17,7 +17,6 @@ ENTRY_RE = re.compile(
     r"^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 '\-\(\)]{0,60}?)\s*(?:\[([^\]]{1,120})\])?\s*:\s*(.+)$"
 )
 
-
 def extract_paragraphs(doc_path: Path = DOC_PATH) -> list[str]:
     """Extract clean CP1252 paragraphs from the binary Word 97-2003 .doc file."""
     raw = doc_path.read_bytes()
@@ -36,7 +35,6 @@ def extract_paragraphs(doc_path: Path = DOC_PATH) -> list[str]:
         if len(clean) >= 8 and ":" in clean and not clean.startswith("ÿ"):
             paras.append(clean)
     return paras
-
 
 def parse_entries(doc_path: Path = DOC_PATH) -> list[dict[str, str]]:
     entries: list[dict[str, str]] = []
@@ -70,7 +68,6 @@ def parse_entries(doc_path: Path = DOC_PATH) -> list[dict[str, str]]:
         })
     return entries
 
-
 def assimilate_into_mau_db(doc_path: Path = DOC_PATH, db_path: Path = MAU_DB) -> dict[str, Any]:
     entries = parse_entries(doc_path)
     with closing(sqlite3.connect(str(db_path))) as conn:
@@ -102,7 +99,6 @@ def assimilate_into_mau_db(doc_path: Path = DOC_PATH, db_path: Path = MAU_DB) ->
         total = conn.execute("SELECT count(*) FROM kreol_dict;").fetchone()[0]
         conn.commit()
     return {"ok": True, "assimilated_entries": total, "sample": entries[:5]}
-
 
 if __name__ == "__main__":
     res = assimilate_into_mau_db()

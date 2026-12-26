@@ -25,5 +25,15 @@ data/
 nexus/data/
 nexus/memory/
 nexus/.open-wa/
+legacy_box/
+backups/
+*.env.backup
+.env*
+!.env.example
+*.db
+*.db.*
+local_ai/whatsapp_auth/
+local_ai/whatsapp_sync_inbox.json
+local_ai/whatsapp_contacts.json
 local_ai/ingest/processed/
 local_ai/ingest/failed/

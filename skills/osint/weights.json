@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "description": "OSINT enrichment confidence weights. Edit these values and run skills/osint/apply_weights.py to apply new weights to mau.db without modifying skills/osint/tools.py.",
+  "weights": {
+    "site_and_mx": 0.9,
+    "site_or_mx_and_socials": 0.75,
+    "socials_or_emails_or_mx": 0.6,
+    "relevant_hits_only": 0.45,
+    "fallback": 0.15
+  }
+}

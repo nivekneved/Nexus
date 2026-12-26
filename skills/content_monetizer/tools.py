@@ -16,20 +16,24 @@ OUTPUT_DIR = ROOT_DIR / "output"
 
 DEVEN_BRAND = {
     "creator": "Karuna Deven Pawaray",
-    "title": "Creator of aiDeven — the First 100% Mauritian-First Sovereign AI",
+    "title": "Senior IT Operations Leader & Fractional CTO (20+ yrs, Mauritius & Malaysia)",
     "beacons_url": "https://beacons.ai/powerray",
     "spotify_url": "https://open.spotify.com/artist/7nAu9MXbHlEBlquRebr75I",
-    "linkedin_url": "https://linkedin.com/in/devenpawaray",
+    "linkedin_url": "https://www.linkedin.com/in/devenpawaray",
+    "linkedin_urls": [
+        "https://www.linkedin.com/in/devenpawaray",
+        "https://mu.linkedin.com/in/devenpawaray",
+        "https://mu.linkedin.com/in/pawaray-deven-715790b2/fr",
+        "https://mu.linkedin.com/in/kevinadlib",
+    ],
     "email": "devenpawaray@gmail.com",
     "whatsapp": "+230 5816 9420",
     "binance_pay_id": "1281989020",
     "default_track": "The Hypercubes — Poem to the World (Vibgyor, 2003)",
 }
 
-
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:48] or "asset"
-
 
 def write_b2b_vsl_script(
     topic: str,
@@ -82,7 +86,6 @@ def write_b2b_vsl_script(
     if language in ("fr", "both"):
         out["script_fr"] = fr
     return out
-
 
 def render_local_video(
     title: str,
@@ -154,7 +157,6 @@ def render_local_video(
         "output_mp4": str(target),
         "size_bytes": target.stat().st_size,
     }
-
 
 def generate_board_briefing_pdf(
     title: str,
@@ -243,7 +245,6 @@ def generate_board_briefing_pdf(
         "ready_for": "Beacons (beacons.ai/powerray) direct upload",
     }
 
-
 def package_whitelabel_skill_pack(
     pack_name: str = "aiDeven_WhiteLabel_Skill_Pack",
     output_zip: str = "",
@@ -287,7 +288,6 @@ def package_whitelabel_skill_pack(
         "suggested_beacons_price": "$49 – $149 USD (or Rs 2,250 – Rs 6,850 MUR)",
     }
 
-
 def build_b2b_sales_sequence(
     target_role: str = "CTO / Director of Operations",
     pain_point: str = "High technical debt and vendor lock-in",
@@ -314,7 +314,6 @@ def build_b2b_sales_sequence(
     if language in ("fr", "both"):
         out["flow_fr"] = fr
     return out
-
 
 TOOLS = {
     "write_b2b_vsl_script": write_b2b_vsl_script,

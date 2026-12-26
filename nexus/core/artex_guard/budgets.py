@@ -5,10 +5,8 @@ from __future__ import annotations
 import secrets
 from dataclasses import dataclass
 
-
 class BudgetExceededError(RuntimeError):
     """Raised when an agent exceeds its allocated token or turn ceiling."""
-
 
 @dataclass
 class TokenTurnBudget:
@@ -30,7 +28,6 @@ class TokenTurnBudget:
             "tokens_remaining": max(0, self.max_tokens - self.used_tokens),
             "turns_remaining": max(0, self.max_turns - self.used_turns),
         }
-
 
 def wrap_untrusted_output(source: str, content: str) -> str:
     """Wrap external tool/web output with a random per-call nonce boundary to mitigate prompt injection."""

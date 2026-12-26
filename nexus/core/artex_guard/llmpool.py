@@ -7,7 +7,6 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-
 @dataclass
 class LLMProfile:
     name: str
@@ -33,7 +32,6 @@ class LLMProfile:
         if self._failures >= self.max_failures:
             t = time.monotonic() if now is None else now
             self._open_until = t + self.cooldown_seconds
-
 
 class LLMPool:
     """Thread-safe LLM provider pool with ordered failover OR round-robin rotation + circuit breaking."""

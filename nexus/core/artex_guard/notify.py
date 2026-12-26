@@ -15,13 +15,11 @@ SECRET_PATTERNS = [
     (re.compile(r"\b[0-9a-fA-F]{64}\b"), "[REDACTED_HEX_SECRET]"),
 ]
 
-
 def mask_sensitive(text: str) -> str:
     out = text
     for rx, repl in SECRET_PATTERNS:
         out = rx.sub(repl, out)
     return out
-
 
 class MaskedNotifier:
     """Sends masked alerts to configured channels (Discord, Telegram, generic Webhook)."""

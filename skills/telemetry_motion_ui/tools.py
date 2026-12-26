@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 def compute_motion_tokens(latency_ms: float, usage_pct: float, history_ms: list[float] | None = None) -> dict[str, Any]:
     """Derive minimalist animation tokens strictly from real telemetry values."""
     lat = max(15.0, float(latency_ms or 120.0))
@@ -34,3 +33,8 @@ def compute_motion_tokens(latency_ms: float, usage_pct: float, history_ms: list[
         "ring_offset": ring_offset,
         "waveform_norm": normalized,
     }
+
+
+TOOLS = {
+    "compute_motion_tokens": compute_motion_tokens,
+}

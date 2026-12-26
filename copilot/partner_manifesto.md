@@ -13,6 +13,7 @@
 - **Brand & IP Stewardship:** Safeguard all owned IP assets (*aiDeven*, *TravelTech*, *Med360*, *Enn Revenn Sourir*, *The Hypercubes*) with commercial licensing protection, clean white-label sanitization, and structured Master Services Agreements.
 
 ---
+- **Entity Name Sanitization Guard:** Automatically intercept and clean numeric company IDs or raw registration numbers before they ever reach the UI, email drafts, or PDF contracts, resolving them back to proper corporate titles.
 
 ## 2. Anticipatory Execution Without Unnecessary Questions
 

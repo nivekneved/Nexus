@@ -1,135 +1,720 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>🇲🇺 aiDeven • Voice Studio</title>
-<style>
-:root{--bg:#0b1120;--card:#111827;--surf:#1e293b;--bdr:#334155;--txt:#f8fafc;--mut:#94a3b8;--blu:#2563eb;--red:#dc2626;--grn:#16a34a}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);display:flex;height:100vh;justify-content:center;align-items:center;padding:10px}
-.shell{width:100%;max-width:920px;height:95vh;background:var(--card);border:1px solid var(--bdr);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
-.flag{height:4px;display:flex}.flag div{flex:1}.r{background:#dc2626}.b{background:#2563eb}.y{background:#eab308}.g{background:#16a34a}
-.hdr{padding:12px 16px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.pill{font-size:.74rem;padding:4px 10px;border-radius:999px;background:rgba(22,163,74,.16);color:#4ade80;border:1px solid rgba(22,163,74,.4);font-weight:600}
-.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-select,.btn{background:var(--surf);color:var(--txt);border:1px solid var(--bdr);border-radius:8px;padding:6px 10px;font-size:.8rem;cursor:pointer}
-.btn.on{border-color:#4ade80;color:#4ade80}
-.msgs{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-.m{max-width:85%;padding:12px 15px;border-radius:14px;line-height:1.5;font-size:.94rem;white-space:pre-wrap;word-break:break-word}
-.u{align-self:flex-end;background:var(--blu);color:#fff;border-bottom-right-radius:3px}
-.a{align-self:flex-start;background:var(--surf);border:1px solid var(--bdr);border-bottom-left-radius:3px}
-.meta{margin-top:8px;padding-top:6px;border-top:1px solid rgba(148,163,184,.2);font-size:.74rem;color:var(--mut)}
-.bar{padding:12px 16px;background:#0f172a;border-top:1px solid var(--bdr);display:flex;gap:8px}
-.bar input{flex:1;background:var(--surf);border:1px solid var(--bdr);color:var(--txt);padding:11px 14px;border-radius:10px;font-size:.94rem;outline:none}
-.bar button{background:var(--blu);color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:600;cursor:pointer}
-.mic{background:var(--surf)!important;border:1px solid var(--bdr)!important;padding:11px 14px!important}
-.mic.rec{background:var(--red)!important;animation:p 1s infinite}
-@keyframes p{50%{opacity:.5}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>aiDeven Voice Studio — Live Hands-Free AI Conversation</title>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card: #11141c;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #2ed573;
+      --accent-soft: rgba(46, 213, 115, 0.14);
+      --gold: #ffa502;
+      --rose: #ff4757;
+      --text: #e2e8f0;
+      --muted: #8b9bb4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .studio {
+      width: 100%;
+      max-width: 920px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #fff;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #090a0f;
+      border-color: var(--accent);
+      font-weight: 800;
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      border-radius: 999px;
+    }
+    .btn-danger {
+      background: rgba(255, 71, 87, 0.16);
+      color: var(--rose);
+      border-color: var(--rose);
+      font-weight: 800;
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      border-radius: 999px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    select, input[type="text"] {
+      background: #090a0f;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+    .status-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(46, 213, 115, 0.05);
+      border: 1px solid rgba(46, 213, 115, 0.25);
+    }
+    .pulse-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .orb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .orb.listening {
+      background: var(--accent);
+      box-shadow: 0 0 0 8px rgba(46, 213, 115, 0.2);
+    }
+    .orb.thinking {
+      background: var(--gold);
+      box-shadow: 0 0 0 8px rgba(255, 165, 2, 0.2);
+    }
+    .orb.speaking {
+      background: #38bdf8;
+      box-shadow: 0 0 0 8px rgba(56, 189, 248, 0.2);
+    }
+    .interim-box {
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-style: italic;
+      min-height: 20px;
+    }
+    .transcript {
+      flex: 1;
+      min-height: 320px;
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.32);
+      border-radius: 10px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent-soft);
+      border: 1px solid rgba(46, 213, 115, 0.35);
+      color: #fff;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .msg .who {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .fallback-bar {
+      display: flex;
+      gap: 8px;
+    }
+    .fallback-bar input {
+      flex: 1;
+    }
+  </style>
 </head>
 <body>
-<div class="shell">
-  <div class="flag"><div class="r"></div><div class="b"></div><div class="y"></div><div class="g"></div></div>
-  <div class="hdr">
-    <div style="display:flex;align-items:center;gap:10px"><strong style="font-size:1.1rem">🇲🇺 aiDeven Voice</strong><span id="badge" class="pill">🎙️ Voice Ready</span></div>
-    <div class="ctl">
-      <select id="mode"><option value="fast">⚡ Fast Stream (0.5b)</option><option value="agent">🔧 Agent + Tools (1.5b)</option><option value="deep">🧠 Deep (9b)</option></select>
-      <button id="hf" class="btn" onclick="toggleHF()">🔄 Hands-Free: OFF</button>
-      <button id="vt" class="btn on" onclick="toggleV()">🔊 Voice: ON</button>
-      <select id="vlang"><option value="bm_george">🗣️ EN (Executive)</option><option value="ff_siwis">🗣️ FR / KM</option></select>
-      <button class="btn" onclick="document.getElementById('up').click()">📎 Upload</button>
-      <input id="up" type="file" accept=".pdf,.md,.txt,.csv,.json,.jsonl" hidden onchange="upload(this)">
-      <button class="btn" onclick="chatHistory=[];msgs.innerHTML='<div class=&quot;m a&quot;>Hello Boss! Ready for your next question.</div>'">New</button>
+  <div class="studio">
+    <div class="topbar">
+      <div class="brand">
+        <h1>🎧 aiDeven Voice Studio</h1>
+        <p>Hands-free live voice conversation — speak naturally, no record &amp; send required.</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn" onclick="clearConversation()">Clear Chat</button>
+        <a class="btn" href="/">← Back to Command Center</a>
+      </div>
+    </div>
+
+    <div class="status-stage">
+      <div class="pulse-wrap">
+        <div id="statusOrb" class="orb"></div>
+        <div>
+          <div id="statusText" style="font-weight:700; font-size:0.95rem;">Ready — Click Start Conversation</div>
+          <div id="interimText" class="interim-box"></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="convToggleBtn" class="btn btn-primary" onclick="toggleConversation()">🎧 Start Hands-Free Talk</button>
+        <button id="stopSpeakBtn" class="btn" onclick="stopAiSpeaking()" style="display:none;">⏭️ Interrupt AI</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-group">
+        <label>Voice:
+          <select id="voiceOutputSelect" onchange="saveVoicePrefs()">
+            <option value="bm_george">Windows Local Voice (Fast)</option>
+            <option value="my_voice">My Cloned Voice (Local F5-TTS)</option>
+          </select>
+        </label>
+        <label>Language:
+          <select id="voiceLangSelect" onchange="saveVoicePrefs()">
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="fr-FR">Français (FR / Kreol)</option>
+          </select>
+        </label>
+        <label>Mode:
+          <select id="voiceAgentMode" onchange="saveVoicePrefs()">
+            <option value="fast">Fast Conversational</option>
+            <option value="agent">Agent + Tools (DB/Tax)</option>
+          </select>
+        </label>
+        <label>Speed:
+          <select id="voiceRateSelect" onchange="saveVoicePrefs()">
+            <option value="1.0">1.0x</option>
+            <option value="1.15">1.15x</option>
+            <option value="1.3">1.3x</option>
+            <option value="0.9">0.9x</option>
+          </select>
+        </label>
+      </div>
+      <div class="ctrl-group">
+        <label style="cursor:pointer;"><input type="checkbox" id="autoSpeakCheck" checked onchange="saveVoicePrefs()" /> AI Speaks Back</label>
+        <label style="cursor:pointer;"><input type="checkbox" id="handsFreeCheck" checked onchange="saveVoicePrefs()" /> Continuous Hands-Free Loop</label>
+      </div>
+    </div>
+
+    <div class="controls" style="flex-direction:column; align-items:stretch; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:700; font-size:0.84rem; color:#fff;">🗣️ My Own Voice Clone (100% Local F5-TTS)</span>
+        <span id="cloneStatusBadge" style="font-size:0.78rem; color:var(--muted);">Checking sample...</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input id="cloneRefText" type="text" style="flex:1; min-width:240px;" value="Bonjour, this is Deven speaking from Mauritius on my sovereign AI system." placeholder="Exact words spoken in your 10-20s sample..." oninput="saveVoicePrefs()" />
+        <button id="recordSampleBtn" class="btn" onclick="toggleSampleRecord()">🔴 Record 15s Sample</button>
+        <label class="btn" style="cursor:pointer;">📁 Upload WAV <input type="file" accept=".wav,audio/wav" style="display:none;" onchange="uploadVoiceFile(this.files[0])" /></label>
+        <button class="btn" onclick="testMyClonedVoice()">▶️ Test My Voice</button>
+      </div>
+    </div>
+
+    <div id="transcriptBox" class="transcript">
+      <div class="msg ai">
+        <div class="who">aiDeven</div>
+        Bonjour Deven! Click "Start Conversation" and talk naturally — I will listen, reply, and speak back automatically.
+      </div>
+    </div>
+
+    <div class="fallback-bar">
+      <input id="manualPromptInput" type="text" placeholder="Optional: type a quick message and press Enter..." onkeydown="if(event.key==='Enter') sendManualText()" />
+      <button class="btn" onclick="sendManualText()">Send</button>
     </div>
   </div>
-  <div id="msgs" class="msgs">
-    <div class="m a">Hello Boss! Bonzour — mo se aiDeven, ou asistan morisien 100% lokal (Kreol Morisien, English, Français). Click 🎙️ to talk or type below.</div>
-  </div>
-  <div class="bar">
-    <button id="mic" class="mic" onclick="toggleMic()" title="Talk to aiDeven">🎙️</button>
-    <input id="inp" placeholder="Talk (🎙️) or type in English, Français, Kreol Morisien..." onkeydown="if(event.key==='Enter')send()">
-    <button id="snd" onclick="send()">Send</button>
-  </div>
-</div>
-<script>
-const msgs=document.getElementById('msgs'),inp=document.getElementById('inp'),snd=document.getElementById('snd'),
-      badge=document.getElementById('badge'),modeSel=document.getElementById('mode'),micBtn=document.getElementById('mic'),
-      vlang=document.getElementById('vlang'),vt=document.getElementById('vt'),hfBtn=document.getElementById('hf');
-let chatHistory=[],voiceOn=true,handsFree=false,rec=null,listening=false,audio=null;
 
-function stopVoice(){if(audio){audio.pause();audio=null;}if('speechSynthesis'in window)speechSynthesis.cancel();}
-function toggleV(){voiceOn=!voiceOn;vt.textContent=voiceOn?'🔊 Voice: ON':'🔇 Voice: OFF';vt.classList.toggle('on',voiceOn);if(!voiceOn)stopVoice();}
-function toggleHF(){handsFree=!handsFree;hfBtn.textContent=handsFree?'🔄 Hands-Free: ON':'🔄 Hands-Free: OFF';hfBtn.classList.toggle('on',handsFree);if(handsFree&&!listening)toggleMic();}
-function add(txt,u){const d=document.createElement('div');d.className='m '+(u?'u':'a');d.textContent=txt;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+  <script>
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let conversationActive = false;
+    let isAiThinking = false;
+    let isAiSpeaking = false;
+    let activeAudio = null;
+    let chatHistory = [];
 
-async function speak(text){
-  if(!voiceOn||!text)return;
-  stopVoice();badge.textContent='🔊 Speaking...';
-  try{
-    const r=await fetch('/api/voice/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,800),voice_id:vlang.value})});
-    if(r.ok){
-      const url=URL.createObjectURL(await r.blob());
-      audio=new Audio(url);
-      audio.onended=()=>{URL.revokeObjectURL(url);audio=null;badge.textContent='🎙️ Voice Ready';if(handsFree&&!listening)toggleMic();};
-      await audio.play();return;
-    }
-  }catch{}
-  badge.textContent='🎙️ Voice Ready';
-}
-
-function toggleMic(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR)return alert('Use Chrome or Edge for microphone input.');
-  if(listening&&rec){rec.stop();return;}
-  stopVoice();rec=new SR();rec.lang=vlang.value.startsWith('f')?'fr-FR':'en-US';rec.interimResults=true;
-  rec.onstart=()=>{listening=true;micBtn.classList.add('rec');micBtn.textContent='⏹️';badge.textContent='🎙️ Listening...';};
-  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;inp.value=t.trim();};
-  rec.onerror=rec.onend=()=>{listening=false;micBtn.classList.remove('rec');micBtn.textContent='🎙️';badge.textContent='🎙️ Voice Ready';if(inp.value.trim())send();};
-  rec.start();
-}
-
-async function send(){
-  const q=inp.value.trim();if(!q)return;
-  stopVoice();add(q,true);inp.value='';snd.disabled=true;
-  const ai=add('...',false),m=modeSel.value;
-  let full='',started=false;
-  try{
-    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      message:q,history:chatHistory.slice(-6),agent:m==='agent',instant:m==='fast',
-      model:m==='deep'?'qwen3.5:9b':(m==='agent'?'qwen2.5:1.5b':'qwen2.5:0.5b')
-    })});
-    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-    while(true){
-      const{value,done}=await rd.read();if(done)break;
-      buf+=dec.decode(value,{stream:true});
-      const parts=buf.split('\n\n');buf=parts.pop()||'';
-      for(const p of parts){
-        if(!p.startsWith('data: '))continue;
-        const ev=JSON.parse(p.slice(6));
-        if(ev.type==='tool'&&!started)ai.textContent='🔧 Running '+ev.tool_name+'...';
-        else if(ev.type==='token'){if(!started){ai.textContent='';started=true;}full+=ev.text;ai.textContent=full;msgs.scrollTop=msgs.scrollHeight;}
-        else if(ev.type==='done'){
-          const meta=[];
-          meta.push('⚡ '+ev.mode+(ev.ttft_ms!=null?' • TTFT '+ev.ttft_ms+'ms':'')+(ev.cache_hit?' • CACHE':''));
-          if(ev.tool_calls&&ev.tool_calls.length)meta.push('🔧 '+ev.tool_calls.map(t=>t.tool_name+(t.ok?' ✓':' ✗')+' ('+t.latency_ms+'ms)').join(' → '));
-          if(ev.citations&&ev.citations.length)meta.push('Sources: '+ev.citations.map(c=>c.title).join(' • '));
-          const md=document.createElement('div');md.className='meta';md.textContent=meta.join('\n');ai.appendChild(md);
-          badge.textContent='⚡ TTFT '+(ev.ttft_ms||0)+'ms';
-        }
+    function saveVoicePrefs() {
+      localStorage.setItem('vs_voice', document.getElementById('voiceOutputSelect').value);
+      localStorage.setItem('vs_lang', document.getElementById('voiceLangSelect').value);
+      localStorage.setItem('vs_mode', document.getElementById('voiceAgentMode').value);
+      localStorage.setItem('vs_rate', document.getElementById('voiceRateSelect').value);
+      localStorage.setItem('vs_autospeak', document.getElementById('autoSpeakCheck').checked ? '1' : '0');
+      localStorage.setItem('vs_handsfree', document.getElementById('handsFreeCheck').checked ? '1' : '0');
+      localStorage.setItem('vs_reftext', document.getElementById('cloneRefText').value);
+      if (recognition) {
+        recognition.lang = document.getElementById('voiceLangSelect').value;
       }
     }
-    if(full){chatHistory.push({role:'user',content:q},{role:'assistant',content:full});speak(full);}
-  }catch{ai.textContent='Connection error.';}finally{snd.disabled=false;inp.focus();}
-}
 
-async function upload(el){
-  if(!el.files.length)return;
-  const fd=new FormData();fd.append('file',el.files[0]);
-  const s=add('📎 Indexing '+el.files[0].name+'...',false);
-  const d=await(await fetch('/api/upload',{method:'POST',body:fd})).json();
-  s.textContent=d.ok?'✅ Indexed '+d.filename+' ('+d.chunks+' chunks, '+d.status+')':'❌ '+(d.error||'Failed');
-  el.value='';
-}
-</script>
+    function loadVoicePrefs() {
+      const voice = localStorage.getItem('vs_voice');
+      const lang = localStorage.getItem('vs_lang');
+      const mode = localStorage.getItem('vs_mode');
+      const rate = localStorage.getItem('vs_rate');
+      const autoSpeak = localStorage.getItem('vs_autospeak');
+      const handsFree = localStorage.getItem('vs_handsfree');
+      const refText = localStorage.getItem('vs_reftext');
+      if (voice) document.getElementById('voiceOutputSelect').value = voice;
+      if (lang) document.getElementById('voiceLangSelect').value = lang;
+      if (mode) document.getElementById('voiceAgentMode').value = mode;
+      if (rate) document.getElementById('voiceRateSelect').value = rate;
+      if (autoSpeak !== null) document.getElementById('autoSpeakCheck').checked = autoSpeak === '1';
+      if (handsFree !== null) document.getElementById('handsFreeCheck').checked = handsFree === '1';
+      if (refText) document.getElementById('cloneRefText').value = refText;
+    }
+
+    async function refreshCloneStatus() {
+      const badge = document.getElementById('cloneStatusBadge');
+      try {
+        const res = await fetch('/local-ai/api/voice/clone-status');
+        const st = await res.json();
+        if (st.has_sample) {
+          badge.style.color = 'var(--accent)';
+          badge.textContent = `✓ Sample ready (${Math.round(st.sample_bytes / 1024)} KB)${st.f5_installed ? ' · F5-TTS ready' : ' · F5-TTS installing'}`;
+        } else {
+          badge.style.color = 'var(--gold)';
+          badge.textContent = 'No voice sample yet — record 10-20s or upload a WAV file';
+        }
+      } catch (_) {
+        badge.textContent = 'Voice clone status unavailable';
+      }
+    }
+
+    let _sampleRecCtx = null;
+    let _sampleRecStream = null;
+    let _sampleChunks = [];
+    let _sampleRecording = false;
+
+    function _encodeWav16(samples, sampleRate) {
+      const buf = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+      let off = 44;
+      for (let i = 0; i < samples.length; i++, off += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    async function toggleSampleRecord() {
+      const btn = document.getElementById('recordSampleBtn');
+      const badge = document.getElementById('cloneStatusBadge');
+      if (!_sampleRecording) {
+        try {
+          _sampleRecStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          _sampleRecCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = _sampleRecCtx.createMediaStreamSource(_sampleRecStream);
+          const proc = _sampleRecCtx.createScriptProcessor(4096, 1, 1);
+          _sampleChunks = [];
+          proc.onaudioprocess = (e) => {
+            if (_sampleRecording) _sampleChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+          };
+          src.connect(proc);
+          proc.connect(_sampleRecCtx.destination);
+          _sampleRecording = true;
+          btn.textContent = '⏹️ Stop & Save Sample';
+          badge.style.color = 'var(--rose)';
+          badge.textContent = 'Recording... read the sentence aloud, then click Stop.';
+        } catch (err) {
+          badge.textContent = 'Mic permission required to record sample.';
+        }
+      } else {
+        _sampleRecording = false;
+        btn.textContent = '🔴 Record 15s Sample';
+        const sr = _sampleRecCtx ? _sampleRecCtx.sampleRate : 44100;
+        if (_sampleRecStream) _sampleRecStream.getTracks().forEach((t) => t.stop());
+        if (_sampleRecCtx) try { _sampleRecCtx.close(); } catch (_) {}
+        const totalLen = _sampleChunks.reduce((acc, a) => acc + a.length, 0);
+        const merged = new Float32Array(totalLen);
+        let pos = 0;
+        for (const c of _sampleChunks) { merged.set(c, pos); pos += c.length; }
+        const wavBlob = _encodeWav16(merged, sr);
+        await uploadVoiceFile(new File([wavBlob], 'my_voice.wav', { type: 'audio/wav' }));
+      }
+    }
+
+    async function uploadVoiceFile(file) {
+      if (!file) return;
+      const badge = document.getElementById('cloneStatusBadge');
+      badge.textContent = 'Uploading voice sample...';
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('ref_text', document.getElementById('cloneRefText').value || '');
+      const res = await fetch('/local-ai/api/voice/upload-sample', { method: 'POST', body: fd });
+      if (res.ok) {
+        document.getElementById('voiceOutputSelect').value = 'my_voice';
+        saveVoicePrefs();
+        await refreshCloneStatus();
+      } else {
+        badge.textContent = 'Upload failed — use a valid WAV file (10-20s).';
+      }
+    }
+
+    async function testMyClonedVoice() {
+      document.getElementById('voiceOutputSelect').value = 'my_voice';
+      saveVoicePrefs();
+      await speakAiReply('Hello Deven, this is your own cloned local voice speaking back to you.');
+    }
+
+    function setOrbState(state, label) {
+      const orb = document.getElementById('statusOrb');
+      const txt = document.getElementById('statusText');
+      orb.className = 'orb' + (state ? ' ' + state : '');
+      txt.textContent = label;
+    }
+
+    function appendMessage(role, text) {
+      const box = document.getElementById('transcriptBox');
+      const div = document.createElement('div');
+      div.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+      const who = document.createElement('div');
+      who.className = 'who';
+      who.textContent = role === 'user' ? 'Deven' : 'aiDeven';
+      const body = document.createElement('div');
+      body.textContent = text;
+      div.appendChild(who);
+      div.appendChild(body);
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return body;
+    }
+
+    function clearConversation() {
+      chatHistory = [];
+      const box = document.getElementById('transcriptBox');
+      box.innerHTML = '';
+      appendMessage('ai', 'Conversation cleared. Ready whenever you speak.');
+    }
+
+    function toggleConversation() {
+      if (conversationActive) {
+        stopConversation();
+      } else {
+        startConversation();
+      }
+    }
+
+    function startConversation() {
+      if (!SpeechRec) {
+        setOrbState('', 'Browser SpeechRecognition not supported — use Chrome/Edge or type below.');
+        return;
+      }
+      conversationActive = true;
+      const btn = document.getElementById('convToggleBtn');
+      btn.textContent = '🔇 End Hands-Free Talk';
+      btn.className = 'btn btn-danger';
+      startListening();
+    }
+
+    function stopConversation() {
+      conversationActive = false;
+      stopAiSpeaking(false);
+      if (recognition) {
+        try { recognition.onend = null; recognition.stop(); } catch (_) {}
+      }
+      document.getElementById('interimText').textContent = '';
+      const btn = document.getElementById('convToggleBtn');
+      btn.textContent = '🎧 Start Hands-Free Talk';
+      btn.className = 'btn btn-primary';
+      setOrbState('', 'Conversation paused.');
+    }
+
+    function startListening() {
+      if (!conversationActive || isAiThinking || isAiSpeaking || !SpeechRec) return;
+      if (recognition) {
+        try { recognition.onend = null; recognition.abort(); } catch (_) {}
+      }
+      recognition = new SpeechRec();
+      recognition.lang = document.getElementById('voiceLangSelect').value;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        setOrbState('listening', 'Listening... Speak naturally');
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        let finalChunk = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalChunk += transcript + ' ';
+          } else {
+            interim += transcript;
+          }
+        }
+        document.getElementById('interimText').textContent = interim.trim();
+        const cleaned = finalChunk.trim();
+        if (cleaned && !isAiThinking && !isAiSpeaking) {
+          document.getElementById('interimText').textContent = '';
+          try { recognition.onend = null; recognition.stop(); } catch (_) {}
+          handleUserUtterance(cleaned);
+        }
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          stopConversation();
+          setOrbState('', 'Microphone permission denied. Allow mic access in browser settings.');
+        }
+      };
+
+      recognition.onend = () => {
+        if (conversationActive && !isAiThinking && !isAiSpeaking && document.getElementById('handsFreeCheck').checked) {
+          setTimeout(() => startListening(), 250);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (_) {}
+    }
+
+    async function sendManualText() {
+      const inp = document.getElementById('manualPromptInput');
+      const text = (inp.value || '').trim();
+      if (!text || isAiThinking) return;
+      inp.value = '';
+      await handleUserUtterance(text);
+    }
+
+    async function handleUserUtterance(text) {
+      isAiThinking = true;
+      appendMessage('user', text);
+      setOrbState('thinking', 'aiDeven is thinking...');
+      const aiBodyEl = appendMessage('ai', '...');
+      let fullReply = '';
+
+      try {
+        const useAgent = document.getElementById('voiceAgentMode').value === 'agent';
+        const res = await fetch('/local-ai/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            history: chatHistory.slice(-8),
+            agent: useAgent,
+            instant: !useAgent
+          })
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            try {
+              const evt = JSON.parse(line.slice(6));
+              if (evt.type === 'token' && evt.text) {
+                fullReply += evt.text;
+                aiBodyEl.textContent = fullReply;
+              }
+            } catch (_) {}
+          }
+        }
+      } catch (err) {
+        fullReply = 'Sorry Deven, local AI connection error.';
+        aiBodyEl.textContent = fullReply;
+      }
+
+      isAiThinking = false;
+      let replyText = fullReply.trim();
+      if (!replyText) {
+        try {
+          const cpRes = await fetch('/api/copilot/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt: `Reply naturally and concisely in conversation (2-3 sentences, no markdown) to Deven: ${text}`,
+              mode: 'fast'
+            })
+          });
+          const cpData = await cpRes.json();
+          replyText = (cpData.answer || cpData.reply || cpData.response || cpData.message || '').trim();
+        } catch (_) {}
+      }
+      if (!replyText) {
+        replyText = 'Sorry Deven, I could not reach the local AI engine right now. Please check Ollama or restart the server.';
+      }
+      aiBodyEl.textContent = replyText;
+      chatHistory.push({ role: 'user', content: text });
+      chatHistory.push({ role: 'assistant', content: replyText });
+
+      if (document.getElementById('autoSpeakCheck').checked) {
+        await speakAiReply(replyText);
+      } else if (conversationActive && document.getElementById('handsFreeCheck').checked) {
+        startListening();
+      } else {
+        setOrbState('', 'Ready.');
+      }
+    }
+
+    function stopAiSpeaking(resumeMic = true) {
+      if (activeAudio) {
+        try { activeAudio.pause(); activeAudio = null; } catch (_) {}
+      }
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      isAiSpeaking = false;
+      document.getElementById('stopSpeakBtn').style.display = 'none';
+      if (resumeMic && conversationActive && document.getElementById('handsFreeCheck').checked) {
+        startListening();
+      } else if (!conversationActive) {
+        setOrbState('', 'Ready.');
+      }
+    }
+
+    async function speakAiReply(text) {
+      isAiSpeaking = true;
+      setOrbState('speaking', 'aiDeven is speaking...');
+      document.getElementById('stopSpeakBtn').style.display = 'inline-block';
+      const rate = parseFloat(document.getElementById('voiceRateSelect').value || '1.0');
+
+      const finishSpeak = () => {
+        isAiSpeaking = false;
+        document.getElementById('stopSpeakBtn').style.display = 'none';
+        if (conversationActive && document.getElementById('handsFreeCheck').checked) {
+          startListening();
+        } else {
+          setOrbState('', conversationActive ? 'Paused.' : 'Ready.');
+        }
+      };
+
+      try {
+        const res = await fetch('/local-ai/api/voice/speak', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            voice_id: document.getElementById('voiceOutputSelect')?.value || 'bm_george'
+          })
+        });
+        if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        activeAudio = new Audio(url);
+        activeAudio.playbackRate = rate;
+        activeAudio.onended = () => {
+          URL.revokeObjectURL(url);
+          activeAudio = null;
+          finishSpeak();
+        };
+        activeAudio.onerror = () => {
+          URL.revokeObjectURL(url);
+          activeAudio = null;
+          speakWithBrowserFallback(text, rate, finishSpeak);
+        };
+        await activeAudio.play();
+      } catch (_) {
+        speakWithBrowserFallback(text, rate, finishSpeak);
+      }
+    }
+
+    function speakWithBrowserFallback(text, rate, onDone) {
+      if (!window.speechSynthesis) {
+        onDone();
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = document.getElementById('voiceLangSelect').value;
+      utter.rate = rate;
+      utter.onend = onDone;
+      utter.onerror = onDone;
+      window.speechSynthesis.speak(utter);
+    }
+
+    loadVoicePrefs();
+    refreshCloneStatus();
+  </script>
 </body>
 </html>

@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
 def scaffold_blueprint(blueprint_type: str, target_dir: str, client_slug: str = "acme") -> dict[str, Any]:
     """Generate a turnkey starter kit: 'whatsapp_webhook', 'booking_iframe_wrapper', or 'triage_portal'."""
     valid = {"whatsapp_webhook", "booking_iframe_wrapper", "triage_portal"}
@@ -84,7 +83,6 @@ def scaffold_blueprint(blueprint_type: str, target_dir: str, client_slug: str = 
 
     return {"ok": True, "blueprint": blueprint_type, "target_dir": str(out), "files_written": files_written}
 
-
 def generate_cloud_ios_eas_plan(app_name: str, bundle_id: str) -> dict[str, Any]:
     """Generate a Windows-11 / No-Mac Expo EAS cloud build config and App Store Connect release checklist."""
     eas_json = {
@@ -111,7 +109,6 @@ def generate_cloud_ios_eas_plan(app_name: str, bundle_id: str) -> dict[str, Any]
     ]
     return {"app_name": app_name, "bundle_id": bundle_id, "eas_json": eas_json, "windows_cloud_checklist": checklist}
 
-
 def translate_to_roi_copy(technical_feature: str, target_industry: str = "travel_agency", language: str = "both") -> dict[str, Any]:
     """Rewrite a technical capability into outcome-focused executive sales copy (EN/FR)."""
     en = (
@@ -130,7 +127,6 @@ def translate_to_roi_copy(technical_feature: str, target_industry: str = "travel
     if language in ("fr", "both"):
         out["roi_copy_fr"] = fr
     return out
-
 
 TOOLS = {
     "scaffold_blueprint": scaffold_blueprint,

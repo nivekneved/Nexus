@@ -32,7 +32,6 @@ SECRET_REGEX = re.compile(
 )
 ENV_REF_REGEX = re.compile(r"""(?:os\.getenv|process\.env\.|os\.environ\.get)\(?["']?([A-Z][A-Z0-9_]{2,})["']?""")
 
-
 def _iter_source_files(root: Path, max_files: int = 800):
     count = 0
     for p in root.rglob("*"):
@@ -43,7 +42,6 @@ def _iter_source_files(root: Path, max_files: int = 800):
             count += 1
             if count >= max_files:
                 break
-
 
 def scan_repo_architecture(repo_path: str, output_path: str = "") -> dict[str, Any]:
     """Scan a target repo and produce a buyer-ready ARCHITECTURE.md with Mermaid diagram and cloud cost estimate."""
@@ -57,16 +55,27 @@ def scan_repo_architecture(repo_path: str, output_path: str = "") -> dict[str, A
     sql_files: list[str] = []
     env_vars: set[str] = set()
 
+    dependencies: list[str] = []
+
     if (root / "package.json").exists():
-        pkg = (root / "package.json").read_text(encoding="utf-8", errors="ignore")
-        if "react-native" in pkg or "expo" in pkg:
+        pkg_text = (root / "package.json").read_text(encoding="utf-8", errors="ignore")
+        if "react-native" in pkg_text or "expo" in pkg_text:
             stack.add("React Native / Expo")
-        elif "next" in pkg:
+        elif "next" in pkg_text:
             stack.add("Next.js")
-        elif "react" in pkg:
+        elif "react" in pkg_text:
             stack.add("React")
-        if "typescript" in pkg:
+        if "typescript" in pkg_text:
             stack.add("TypeScript")
+
+        try:
+            pkg_data = json.loads(pkg_text)
+            deps = {**pkg_data.get("dependencies", {}), **pkg_data.get("devDependencies", {})}
+            for d in list(deps.keys())[:15]:  # Top 15 dependencies
+                dependencies.append(f"{d} ({deps[d]})")
+        except json.JSONDecodeError:
+            pass
+
     if (root / "requirements.txt").exists() or (root / "pyproject.toml").exists():
         stack.add("Python")
         req = ((root / "requirements.txt").read_text(encoding="utf-8", errors="ignore") if (root / "requirements.txt").exists() else "")
@@ -100,6 +109,7 @@ def scan_repo_architecture(repo_path: str, output_path: str = "") -> dict[str, A
 - **Frameworks / Languages:** {", ".join(stack_list)}
 - **Database / Migrations:** {len(sql_files)} SQL migration/schema file(s) ({", ".join(sql_files[:5]) or "SQLite/Managed DB"})
 - **Third-Party Integrations:** {", ".join(api_list)}
+{f"- **Core Dependencies:** {', '.join(dependencies)}" if dependencies else ""}
 
 ## 2. System Topology
 ```mermaid
@@ -132,7 +142,6 @@ flowchart LR
         "written_to": output_path or None,
         "architecture_md": md,
     }
-
 
 def sanitize_for_whitelabel(repo_path: str, client_terms: str = "travellounge,travel lounge,med360,deven") -> dict[str, Any]:
     """Scan a repo for hardcoded client branding, URLs, and potential secrets; emit .env.example and tenant.config.json."""
@@ -180,37 +189,52 @@ def sanitize_for_whitelabel(repo_path: str, client_terms: str = "travellounge,tr
         "tenant_config_template": tenant_template,
     }
 
-
 def generate_deal_room(asset_name: str, vertical: str = "travel_dmc", language: str = "both") -> dict[str, Any]:
-    """Generate a bilingual (EN/FR) 1-page commercial pitch, MUR/USD/EUR licensing tiers, and demo script."""
+    """Generate a bilingual (EN/FR) 1-page commercial pitch, MUR/USD/EUR licensing tiers, payment rails, and demo script."""
     tiers = {
-        "tier_1_saas_license": {"mur": "Rs 25,000 / month", "usd": "$550 / month", "eur": "€500 / month", "includes": "White-label deployment, 14-day setup, tenant config, quarterly advisory check-in (zero custom coding)."},
+        "tier_1_saas_license": {"mur": "Rs 25,000 / month", "usd": "$550 / month", "eur": "€500 / month", "includes": "14-Day White-Label Deployment, tenant config, quarterly advisory check-in (zero custom coding)."},
         "tier_2_regional_exclusivity": {"mur": "Rs 65,000 / month", "usd": "$1,400 / month", "eur": "€1,300 / month", "includes": "Territory exclusivity (Mauritius / Indian Ocean), priority SLA, cloud EAS mobile builds."},
         "tier_3_full_ip_buyout": {"mur": "Rs 950,000 one-time", "usd": "$20,500 one-time", "eur": "€19,000 one-time", "includes": "Full source code transfer, ARCHITECTURE.md, sanitized repo, 2-hour executive handover."},
     }
+    payment_rails = {
+        "binance_pay_usdt": "0%-Fee Binance Pay / USDT (ID: 1281989020)",
+        "paypal_card": "PayPal / Card via Beacons (https://beacons.ai/powerray)",
+        "mcb_juice": "MCB Juice (+230 5816 9420)",
+    }
     en_pitch = (
         f"# {asset_name} — Turnkey Commercial Asset ({vertical})\n"
-        f"**Outcome:** Deploy a battle-tested production platform in 14 days instead of spending 6–9 months and Rs 1.5M+ on agency development.\n"
+        f"**Outcome:** Deploy a battle-tested production platform via 14-Day White-Label Deployment instead of spending 6–9 months and Rs 1.5M+ on agency development.\n"
         f"**Zero Lock-In:** Runs on standard cloud infrastructure (~$25–$60/mo), white-labeled via `tenant.config.json`, Mauritius DPA 2017 & GDPR ready.\n"
+        f"**Flagship Executive & Strategic Tracks:**\n"
+        f"- **48-Hour IT Architecture & DPA 2017 Audit** (Rs 35,000 flat fee) & **Fractional CTO Retainer** (strictly capped at 3 active clients).\n"
+        f"**Payment Rails:** 0%-Fee Binance Pay / USDT (ID: `1281989020`) | PayPal / Card (`https://beacons.ai/powerray`) | MCB Juice (`+230 5816 9420`).\n"
     )
     fr_pitch = (
         f"# {asset_name} — Actif Logiciel Clé en Main ({vertical})\n"
-        f"**Résultat :** Déployez une plateforme éprouvée en production sous 14 jours au lieu de 6 à 9 mois de développement sur mesure.\n"
+        f"**Résultat :** Déployez une plateforme éprouvée en production en 14 jours (Déploiement Marque Blanche) au lieu de 6 à 9 mois de développement sur mesure.\n"
         f"**Souveraineté :** Hébergement cloud standard (~25–60 $/mois), marque blanche via `tenant.config.json`, conforme DPA 2017 (Maurice) & RGPD.\n"
+        f"**Offres Exécutives & Stratégiques Complémentaires :**\n"
+        f"- **Audit Architecture IT & DPA 2017 en 48h** (Rs 35 000 forfait) & **CTO Fractionnel** (plafonné à 3 clients actifs).\n"
+        f"**Règlement Commercial :** Binance Pay / USDT sans frais 0 % (ID : `1281989020`) | PayPal / Carte (`https://beacons.ai/powerray`) | MCB Juice (`+230 5816 9420`).\n"
     )
     demo_script = [
         "00:00–02:00: Show the live customer flow (booking / triage / WhatsApp automation) — zero slides.",
         "02:00–05:00: Show `tenant.config.json` swap — prove white-label rebranding in under 5 minutes.",
         "05:00–08:00: Show monthly cloud bill (~$40/mo) vs. agency maintenance retainers.",
-        "08:00–10:00: Present SaaS License vs. Full IP Buyout (MUR / USD / EUR) and 14-day go-live date.",
+        "08:00–10:00: Present SaaS License vs. Full IP Buyout (MUR / USD / EUR) and instant settlement via 0%-Fee Binance Pay / USDT (1281989020), PayPal/Card, or MCB Juice.",
     ]
-    out: dict[str, Any] = {"asset_name": asset_name, "vertical": vertical, "pricing_tiers": tiers, "demo_walkthrough": demo_script}
+    out: dict[str, Any] = {
+        "asset_name": asset_name,
+        "vertical": vertical,
+        "pricing_tiers": tiers,
+        "payment_rails": payment_rails,
+        "demo_walkthrough": demo_script,
+    }
     if language in ("en", "both"):
         out["pitch_en"] = en_pitch
     if language in ("fr", "both"):
         out["pitch_fr"] = fr_pitch
     return out
-
 
 TOOLS = {
     "scan_repo_architecture": scan_repo_architecture,

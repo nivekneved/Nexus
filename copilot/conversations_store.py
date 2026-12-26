@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import email
 import imaplib
+import json
 import os
+import re
 import sqlite3
 import time
 from contextlib import closing
@@ -21,8 +23,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_CONV_DB = ROOT_DIR / "nexus" / "data" / "conversations.db"
-
+DEFAULT_CONV_DB = ROOT_DIR / "local_ai" / "mau.db"
 
 def append_executive_footer(body: str, lang: str = "en") -> str:
     """Append aiDeven local AI signature (WhatsApp + Email) and Mauritius DPA 2017 / GDPR legal disclaimer to every outbound email (idempotent)."""
@@ -58,6 +59,29 @@ def append_executive_footer(body: str, lang: str = "en") -> str:
         )
     return txt + footer
 
+SPAM_PATTERNS = [
+    r"noreply@", r"no-reply@", r"mailer-daemon@", r"donotreply@",
+    r"notifications@", r"newsletter@", r"updates@", r"marketing@",
+    r"promotions@", r"bounce@", r"support@facebook", r"notification@",
+    r"jobalerts-noreply@", r"news@", r"info@twitter", r"info@linkedin",
+    r"digest-noreply@", r"verify@", r"confirm@"
+]
+
+def _is_spam_or_bulk_email(msg: Any, sender_addr: str) -> bool:
+    sender_l = sender_addr.lower()
+    for pat in SPAM_PATTERNS:
+        if re.search(pat, sender_l):
+            return True
+    precedence = str(msg.get("Precedence", "")).lower()
+    if precedence in ("bulk", "list", "junk"):
+        return True
+    auto_sub = str(msg.get("Auto-Submitted", "")).lower()
+    if auto_sub and auto_sub != "no":
+        return True
+    x_spam = str(msg.get("X-Spam-Flag", "")).upper()
+    if "YES" in x_spam:
+        return True
+    return False
 
 class ConversationsStore:
     def __init__(self, db_path: Path = DEFAULT_CONV_DB) -> None:
@@ -313,65 +337,92 @@ class ConversationsStore:
             conn.commit()
         return {"ok": True, "client_email": addr, "status": st}
 
-    def sync_imap_replies(self, max_check: int = 40) -> dict[str, Any]:
-        """Check IMAP inbox for real replies from any contacted client email."""
-        user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
-        pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
-        host = (os.getenv("IMAP_SERVER") or "imap.gmail.com").strip()
-        if not user or not pwd:
-            return {"ok": False, "error": "IMAP credentials (EMAIL_USER / EMAIL_PASSWORD) not set in .env", "new_replies": 0}
+    def sync_imap_replies(self, max_check: int = 50) -> dict[str, Any]:
+        """Check IMAP inboxes across all configured Gmail accounts for clean non-spam executive messages & replies."""
+        accounts: list[dict[str, str]] = []
+        raw_json = (os.getenv("GMAIL_ACCOUNTS_JSON") or os.getenv("GMAIL_ACCOUNTS") or "").strip()
+        if raw_json:
+            try:
+                parsed = json.loads(raw_json)
+                if isinstance(parsed, list):
+                    accounts = [a for a in parsed if isinstance(a, dict) and a.get("email") and a.get("password")]
+            except Exception:
+                pass
+
+        if not accounts:
+            user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
+            pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
+            host = (os.getenv("IMAP_SERVER") or "imap.gmail.com").strip()
+            if user and pwd:
+                accounts.append({"email": user, "password": pwd, "host": host})
+
+        if not accounts:
+            return {"ok": False, "error": "No Gmail accounts configured in .env (set GMAIL_ACCOUNTS_JSON or EMAIL_USER/EMAIL_PASSWORD)", "new_replies": 0}
 
         known = {t["client_email"].lower() for t in self.list_threads()}
-        if not known:
-            return {"ok": True, "checked": 0, "new_replies": 0, "note": "No contacted clients yet."}
-
         new_replies: list[dict[str, str]] = []
-        try:
-            with imaplib.IMAP4_SSL(host, 993) as imap:
-                imap.login(user, pwd)
-                imap.select("INBOX", readonly=True)
-                typ, data = imap.search(None, "ALL")
-                if typ != "OK" or not data or not data[0]:
-                    return {"ok": True, "checked": 0, "new_replies": 0}
-                ids = data[0].split()[-max_check:]
-                for num in reversed(ids):
-                    typ2, msg_data = imap.fetch(num, "(RFC822)")
-                    if typ2 != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
-                        continue
-                    msg = email.message_from_bytes(msg_data[0][1])
-                    sender_name, sender_addr = parseaddr(msg.get("From", ""))
-                    sender_addr = sender_addr.strip().lower()
-                    if sender_addr not in known:
-                        continue
-                    mid = (msg.get("Message-ID") or f"imap_{num.decode()}").strip()
-                    raw_subj = msg.get("Subject", "")
-                    subj_parts = decode_header(raw_subj)
-                    subj = "".join(
-                        p.decode(enc or "utf-8", errors="ignore") if isinstance(p, bytes) else str(p)
-                        for p, enc in subj_parts
-                    )
-                    body = ""
-                    if msg.is_multipart():
-                        for part in msg.walk():
-                            if part.get_content_type() == "text/plain" and "attachment" not in str(part.get("Content-Disposition", "")):
-                                payload = part.get_payload(decode=True)
-                                if payload:
-                                    body = payload.decode("utf-8", errors="ignore")
-                                    break
-                    else:
-                        payload = msg.get_payload(decode=True)
-                        if payload:
-                            body = payload.decode("utf-8", errors="ignore")
+        total_checked = 0
 
-                    inserted = self.record_inbound(
-                        client_email=sender_addr,
-                        sender_label=sender_name or sender_addr,
-                        subject=subj,
-                        body=body.strip()[:3000],
-                        message_id=mid,
-                    )
-                    if inserted:
-                        new_replies.append({"from": sender_addr, "subject": subj})
-            return {"ok": True, "checked": len(ids), "new_replies": len(new_replies), "replies": new_replies}
-        except Exception as exc:
-            return {"ok": False, "error": f"IMAP sync failed: {exc}", "new_replies": 0}
+        for acc in accounts:
+            acc_email = acc["email"].strip().lower()
+            acc_pwd = acc["password"].strip()
+            acc_host = (acc.get("host") or "imap.gmail.com").strip()
+            try:
+                with imaplib.IMAP4_SSL(acc_host, 993) as imap:
+                    imap.login(acc_email, acc_pwd)
+                    imap.select("INBOX", readonly=True)
+                    typ, data = imap.search(None, "ALL")
+                    if typ != "OK" or not data or not data[0]:
+                        continue
+                    ids = data[0].split()[-max_check:]
+                    total_checked += len(ids)
+                    for num in reversed(ids):
+                        typ2, msg_data = imap.fetch(num, "(RFC822)")
+                        if typ2 != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
+                            continue
+                        msg = email.message_from_bytes(msg_data[0][1])
+                        sender_name, sender_addr = parseaddr(msg.get("From", ""))
+                        sender_addr = sender_addr.strip().lower()
+                        if not sender_addr or "@" not in sender_addr:
+                            continue
+
+                        # Filter out spam & bulk automated notifications
+                        if sender_addr not in known and _is_spam_or_bulk_email(msg, sender_addr):
+                            continue
+
+                        mid = (msg.get("Message-ID") or f"imap_{acc_email}_{num.decode()}").strip()
+                        raw_subj = msg.get("Subject", "")
+                        subj_parts = decode_header(raw_subj)
+                        subj = "".join(
+                            p.decode(enc or "utf-8", errors="ignore") if isinstance(p, bytes) else str(p)
+                            for p, enc in subj_parts
+                        )
+                        body = ""
+                        if msg.is_multipart():
+                            for part in msg.walk():
+                                if part.get_content_type() == "text/plain" and "attachment" not in str(part.get("Content-Disposition", "")):
+                                    payload = part.get_payload(decode=True)
+                                    if payload:
+                                        body = payload.decode("utf-8", errors="ignore")
+                                        break
+                        else:
+                            payload = msg.get_payload(decode=True)
+                            if payload:
+                                body = payload.decode("utf-8", errors="ignore")
+
+                        domain = sender_addr.split("@", 1)[-1]
+                        comp_label = sender_name or domain.split(".")[0].title()
+
+                        inserted = self.record_inbound(
+                            client_email=sender_addr,
+                            sender_label=f"{sender_name or sender_addr} (via {acc_email})",
+                            subject=subj,
+                            body=body.strip()[:3000],
+                            message_id=mid,
+                        )
+                        if inserted:
+                            new_replies.append({"from": sender_addr, "subject": subj, "account": acc_email, "company": comp_label})
+            except Exception as exc:
+                pass
+
+        return {"ok": True, "accounts_synced": len(accounts), "checked": total_checked, "new_replies": len(new_replies), "replies": new_replies}

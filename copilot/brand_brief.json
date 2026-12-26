@@ -1,61 +1,108 @@
 {
-  "owner": "Karuna Deven Pawaray",
-  "positioning": "Strategic Partner & Sovereign Enterprise Architect (20+ yrs IT Leadership, Mauritius) | Creator of aiDeven (First 100% Mauritian-First Sovereign AI)",
-  "audience": "Boards of Directors, CEOs, and Operations Directors of Top-Tier Enterprises, DMCs, and Medical Groups in Mauritius and the Indian Ocean",
-  "voice": "Authoritative, consultative, highly analytical, boardroom-ready, zero-fluff, bilingual (EN/FR) with native Kreol grounding",
-  "core_offers": [
-    "Enterprise Sovereign AI Deployment & Custom Agentic Workflows (Rs 1M+)",
-    "Fractional CTO Retainer & Board-Level Advisory (Rs 60,000/mo)",
-    "Turnkey Commercial Asset Buyouts (TravelTech, Med360, Automation IPs)",
-    "Executive IT Architecture & Vendor Risk Audits (Rs 35,000 flat fee)"
-  ],
-  "default_cta": "Contact me directly via LinkedIn or WhatsApp (+230 5816 9420) to arrange a confidential Board Briefing or Executive Sync.",
-  "communication_rules": {
-    "salutation_style": "Formal, respectful, and dignified (Dear Mr./Ms. [LastName] / Monsieur/Madame [LastName])",
-    "tone": "Plainspoken, humble, unpretentious, zero corporate jargon, zero 'high nose' buzzwords",
-    "strategy": "Soft on the outside, very money-minded inside — Socratic consultative validation ('The Professor Model'): never sell, ask for their expert advice",
-    "paragraph_style": "Short, scannable little paragraphs (1–2 sentences max) — never long walls of text",
-    "visual_style": "Minimalist hand-drawn stickman ink illustrations, crisp thin lines, generous negative space — NEVER glossy 3D sci-fi CGI",
-    "ui_style": "Clean, full-width, zero clutter, single-column page isolation"
-  },
-  "human_operating_manual": {
-    "title": "The Human Operating Manual (Rules 01–100)",
-    "authors": [
-      "Karuna Deven Pawaray"
+  "source_of_truth": "local_ai/mau.db (products_catalog)",
+  "founder": {
+    "name": "Karuna Deven Pawaray",
+    "current_titles": [
+      "Executive IT Architect & Systems Engineer",
+      "Sovereign Business Owner & Solo Founder",
+      "Electronic Musician & Composer (The Hypercubes)"
     ],
-    "core_principles": [
-      "Safety Before Semantics (Rule 07)",
-      "Over-Explaining as Armor / Simplicity as Proof (Rule 09 & 84)",
-      "Buying a Feeling (Rule 92)",
-      "Questions Over Statements (Rule 88)",
-      "Visual Clutter Tax (Rule 39)",
-      "Action Before Motivation (Rule 61)"
+    "genealogy_and_history": {
+      "education": "BTS en Informatique — Chambre de Commerce et d'Industrie de Maurice (CCIM), St-Jean, Quatre Bornes.",
+      "early_career_mauritius": [
+        "Programmer at Techtronic Ltd (Q-Bornes) under the supervision of Mr Shivaji Rago.",
+        "Programmer & Systems Engineer at Megabyte Ltd (Caudan Waterfront, Port Louis)."
+      ],
+      "international_experience": "Network Engineer in Malaysia (1999–2015). Deployed large cybercafé networks including flagship CyberJacks (Thrifty Building)."
+    }
+  },
+  "brand_voice_and_content_strategy": {
+    "tiktok_handle": "@powerraynutrition",
+    "tone": "Direct Authority, Socratic, Practical, Zero-Fluff, No High Nose",
+    "storytelling_standard": "Short 3-line paragraphs, zero corporate jargon, zero AI filler. Lead with real observations and verifiable facts.",
+    "languages": [
+      "English",
+      "French",
+      "Kreol Morisien"
+    ],
+    "linkedin_profiles": [
+      "https://www.linkedin.com/in/devenpawaray",
+      "https://mu.linkedin.com/in/devenpawaray",
+      "https://mu.linkedin.com/in/pawaray-deven-715790b2/fr",
+      "https://mu.linkedin.com/in/kevinadlib"
     ]
   },
-  "partner_manifesto": {
-    "status": "Active 360° Protective Alliance",
-    "founder": "Karuna Deven Pawaray",
-    "co_pilot": "aiDeven",
-    "core_tenets": [
-      "Proactive 360° Mutual Protection",
-      "Anticipatory Execution Without Nagging Questions",
-      "Continuous 24/7 Background Autonomy",
-      "Grounding in The Human Operating Manual (Rules 01–100)"
-    ]
-  },
-  "acquisition_blueprint_stages": {
-    "stage_1": "Morning Brief & Executive Command",
-    "stage_2": "Client Status & Multi-Input Intake Hub",
-    "stage_3": "Target Intelligence & OSINT Reconnaissance",
-    "stage_4": "Client Detail Sheet & Commercial Deal Room",
-    "stage_5": "Value Pitch & Proposals",
-    "stage_6": "Advisory & Enterprise Contracts (SOW / MSA / Retainers)",
-    "stage_7": "Quant & Capital Risk Stewardship",
-    "stage_8": "Job Application Desk & PDF Packager",
-    "stage_9": "Skill Library & System Launchpad"
-  },
-  "entity_name_normalization_safeguard": {
-    "status": "Active 100% Active Guard",
-    "rule": "Raw numeric IDs or internal registration numbers must never be displayed as company names. Automatic domain-based cleaning resolves clean legal names (e.g. aepatel.com -> A. E. Patel & Co. Ltd.)."
-  }
+  "proprietary_portfolio": [
+    {
+      "id": "ennrevennsourir",
+      "name": "ERES (ennrevennsourir.org)",
+      "url": "ennrevennsourir.org",
+      "type": "Web App",
+      "pricing": "Setup FOC | Rs 8,400/mo Retainer"
+    },
+    {
+      "id": "travellounge",
+      "name": "Travellounge & Leisure Ltd",
+      "url": "travellounge.mu",
+      "type": "Web App",
+      "pricing": "Rs 200,000 Setup | Pay-As-You-Go"
+    },
+    {
+      "id": "med360",
+      "name": "Med360",
+      "url": "med360.mu",
+      "type": "Web App",
+      "pricing": "Rs 25,000 Setup | Pay-As-You-Go"
+    },
+    {
+      "id": "hypercubes_album_vol1",
+      "name": "The Hypercubes — Vibgyor (Album CD)",
+      "url": "https://music.apple.com/my/album/vibgyor/6018267?l=ms",
+      "type": "CD Baby / Spotify / Apple Music",
+      "pricing": "$1 USD/track (Rs 46) | $25 Album (Rs 1,150)"
+    },
+    {
+      "id": "hypercubes_album_vol2",
+      "name": "The Hypercubes — Krafted (Second Album)",
+      "url": "https://www.last.fm/music/The+Hypercubes/Krafted",
+      "type": "Last.fm / Streaming Music Release",
+      "pricing": "$1 USD/track (Rs 46) | $25 Album (Rs 1,150)"
+    },
+    {
+      "id": "lose_weight_or_stay_fat",
+      "name": "To Lose Weight",
+      "url": "https://devenpawaray.gumroad.com/l/jnicsz",
+      "type": "Proprietary Ebook Product",
+      "pricing": "$1 USD (Rs 46 MUR)"
+    },
+    {
+      "id": "human_operating_manual",
+      "name": "The Human Operating Manual (Complete Master Edition)",
+      "url": "https://devenpawaray.gumroad.com/l/bwczjq",
+      "type": "Proprietary Ebook Product",
+      "pricing": "$5 USD (Rs 230 MUR)"
+    },
+    {
+      "id": "nine_swallow_nutrition_guide",
+      "name": "The 9-Swallow Nutrition Guide (25-Page Illustrated PDF)",
+      "url": "https://shop.beacons.ai/powerray/2c3cce97-fb3f-4c9f-8e47-d84dc07b2c07",
+      "type": "Proprietary Ebook Product",
+      "pricing": "$15 USD (Rs 690 MUR)"
+    },
+    {
+      "id": "swallow_recipe_vault",
+      "name": "The 30-Recipe 2-Minute Swallow Vault (11-Page Illustrated PDF)",
+      "url": "https://devenpawaray.gumroad.com/l/dogvlj",
+      "type": "Proprietary Recipe Vault PDF",
+      "pricing": "$15 USD (Rs 690 MUR)"
+    },
+    {
+      "id": "baking_cup_cheat_sheet",
+      "name": "The Cake-Baking Cup Calorie Cheat Sheet",
+      "url": "https://devenpawaray.gumroad.com/l/rnshv",
+      "type": "Free Lead Magnet PDF",
+      "pricing": "Free Lead Magnet"
+    }
+  ],
+  "default_cta": "Read the full case file. No fluff, just execution."
 }

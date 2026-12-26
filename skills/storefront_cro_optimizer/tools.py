@@ -14,7 +14,6 @@ import httpx
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 COVERS_DIR = ROOT_DIR / "output" / "covers"
 
-
 def _hex_to_rgb(h: str) -> tuple[int, int, int]:
     s = h.strip().lstrip("#")
     if len(s) == 3:
@@ -23,7 +22,6 @@ def _hex_to_rgb(h: str) -> tuple[int, int, int]:
         raise ValueError(f"Invalid hex color: {h}")
     return int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16)
 
-
 def _rel_luminance(rgb: tuple[int, int, int]) -> float:
     def chan(c: int) -> float:
         v = c / 255.0
@@ -31,7 +29,6 @@ def _rel_luminance(rgb: tuple[int, int, int]) -> float:
 
     r, g, b = rgb
     return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b)
-
 
 def audit_button_contrast(bg_hex: str, fg_hex: str) -> dict[str, Any]:
     """Check WCAG 2.1 contrast ratio of a Buy/Sales CTA button and return instant readable palette fixes."""
@@ -56,7 +53,6 @@ def audit_button_contrast(bg_hex: str, fg_hex: str) -> dict[str, Any]:
         "verdict": verdict,
         "recommended_cta_palettes": recommended,
     }
-
 
 def audit_storefront_url(url: str) -> dict[str, Any]:
     """Passively scan a public storefront URL for HTTP health, broken/empty links, missing image alt/src, and OpenGraph tags."""
@@ -99,7 +95,6 @@ def audit_storefront_url(url: str) -> dict[str, Any]:
         "issues": issues or ["No structural HTML issues detected (also verify dynamic JS rendering & button contrast visually)."],
     }
 
-
 def generate_high_converting_offer(
     product_name: str,
     price_usd: float = 19.0,
@@ -112,7 +107,7 @@ def generate_high_converting_offer(
         f"### {product_name} — Instant Download ({price_str})\n"
         f"**Built for {audience} who want results in minutes, not weeks.**\n\n"
         f"- **Zero Fluff, Ready Today:** Instant digital download delivered immediately after PayPal checkout.\n"
-        f"- **Proven Real-World IP:** Created by Karuna Deven Pawaray (20+ yrs IT leadership & creator of aiDeven — First 100% Mauritian-First AI).\n"
+        f"- **Proven Real-World IP:** Created by Karuna Deven Pawaray (20+ yrs IT leadership across Mauritius & Malaysia).\n"
         f"- **Direct Creator Support:** Questions or whitelist clearance? Email `devenpawaray@gmail.com` or WhatsApp `+230 5816 9420`.\n\n"
         f"**Button Label:** `Get Instant Access — {price_str}`"
     )
@@ -120,7 +115,7 @@ def generate_high_converting_offer(
         f"### {product_name} — Téléchargement Immédiat ({price_str})\n"
         f"**Conçu pour {audience} qui veulent des résultats concrets dès aujourd'hui.**\n\n"
         f"- **Prêt à l'emploi :** Livraison numérique instantanée juste après paiement PayPal.\n"
-        f"- **Expertise réelle :** Créé par Karuna Deven Pawaray (20+ ans en direction IT & créateur d'aiDeven — Première IA 100 % Mauricienne).\n"
+        f"- **Expertise réelle :** Créé par Karuna Deven Pawaray (20+ ans en direction IT à Maurice et en Malaisie).\n"
         f"- **Support direct :** Email `devenpawaray@gmail.com` | WhatsApp `+230 5816 9420`.\n\n"
         f"**Bouton d'achat :** `Accès Immédiat — {price_str}`"
     )
@@ -130,7 +125,6 @@ def generate_high_converting_offer(
     if language in ("fr", "both"):
         out["copy_fr"] = fr
     return out
-
 
 def render_product_cover(
     title: str,
@@ -149,13 +143,13 @@ def render_product_cover(
 
     cover_html = f"""
     <html><body style="font-family:Helvetica,Arial,sans-serif;color:#f8fafc;margin:0;padding:0;">
-      <p style="font-size:13pt;letter-spacing:3px;color:#00f5d4;text-transform:uppercase;margin:0 0 22px;">aiDeven · Mauritius Digital Vault</p>
+      <p style="font-size:13pt;letter-spacing:3px;color:#00f5d4;text-transform:uppercase;margin:0 0 22px;">PowerRay · Digital Vault</p>
       <h1 style="font-size:38pt;line-height:1.12;color:{html_lib.escape(accent_hex)};margin:0 0 20px;">{html_lib.escape(title)}</h1>
       <p style="font-size:18pt;line-height:1.45;color:#cbd5e1;margin:0 0 34px;">{html_lib.escape(subtitle)}</p>
       <div style="display:inline-block;padding:12px 24px;border:2px solid {html_lib.escape(accent_hex)};color:#080b12;background:{html_lib.escape(accent_hex)};font-size:18pt;font-weight:bold;">
         INSTANT ACCESS · {html_lib.escape(price_badge)}
       </div>
-      <p style="font-size:11pt;color:#94a3b8;margin-top:44px;">By Karuna Deven Pawaray · Creator of aiDeven (First 100% Mauritian-First AI)</p>
+      <p style="font-size:11pt;color:#94a3b8;margin-top:44px;">By Karuna Deven Pawaray · IT Leader &amp; Builder (Mauritius &amp; Malaysia)</p>
     </body></html>
     """
     import io
@@ -183,7 +177,6 @@ def render_product_cover(
         "dimensions": f"{pix.width}x{pix.height}",
         "size_kb": round(target.stat().st_size / 1024, 1),
     }
-
 
 TOOLS = {
     "audit_button_contrast": audit_button_contrast,

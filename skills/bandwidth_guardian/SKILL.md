@@ -1,8 +1,8 @@
-# Skill 4: `bandwidth_guardian` — Schedule, Energy & Commitment Protection
+# Skill 4: `bandwidth_guardian` — Product Uptime & Offline Monitor
 
-Enforces Deven's non-negotiable boundaries: **max 3 active clients**, **max 15 hours/week active oversight**, protected **meditation & family time**, and a **Weekly Leverage Audit**.
+Monitors all live products and client platforms (`products_catalog` + `client_sites` in `local_ai/mau.db`) and logs alerts into `site_incidents` whenever any product goes offline or returns an HTTP error. Also retains capacity/leverage checks for backward compatibility.
 
 ## Tools
-1. `check_commitments(proposed_client="", proposed_weekly_hours=0.0)` — Reads `copilot/commitments.json` and enforces the 3-client / 15-hour hard cap, returning a clear `ALLOW` or `HARD_STOP` decision.
-2. `check_time_block(time_hhmm="")` — Checks whether a proposed meeting/task falls inside the 09:30–12:30 Executive Batching Window or violates a protected meditation/family block.
-3. `weekly_leverage_audit(tasks_json="[]")` — Categorizes weekly tasks into **High Leverage (IP / Strategy / Sales)** vs **Low Leverage (Manual Debugging / Admin)** and recommends what to automate, delegate, or drop.
+- `monitor_products_uptime(timeout_sec=6)` — Probes every product URL and local asset in `mau.db`, reporting `offline_products` and logging critical alerts.
+- `get_offline_products()` — Returns currently degraded/paused sites and recent offline alerts from `mau.db`.
+- `check_commitments(...)`, `check_time_block(...)`, `weekly_leverage_audit(...)` — Capacity and leverage checks.

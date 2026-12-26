@@ -9,7 +9,6 @@ from typing import Any
 
 import httpx
 
-
 class EgressGovernor:
     """Protects external APIs and local bandwidth with token-bucket rate limiting and polite backoff."""
 

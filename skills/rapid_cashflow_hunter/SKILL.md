@@ -15,6 +15,7 @@ Generate immediate, high-margin B2B revenue for **Karuna Deven Pawaray** using e
 - `/license-pitch [asset_name]` → Calls `customize_whitelabel_pitch` (with automatic `commitments.json` capacity check) to package `TravelTech`, `WhatsApp-Addon`, or `Med360` into a 14-day turnkey white-label proposal.
 
 ## Tools
-1. `draft_warm_outreach(contact_name, company, industry="travel_agency", offer="48h_audit", language="both")`
-2. `package_48h_it_audit(client_name, focus_area="architecture_and_vendor_risk", fee_mur=35000)`
-3. `customize_whitelabel_pitch(prospect_company, base_asset="travellounge", language="both")`
+1. `hunt_rapid_cashflow_leads(sector="", limit=10)`
+2. `draft_warm_outreach(contact_name, company, industry="travel_agency", offer="48h_audit", language="both")`
+3. `package_48h_it_audit(client_name, focus_area="architecture_and_vendor_risk", fee_mur=35000)`
+4. `customize_whitelabel_pitch(prospect_company, base_asset="travellounge", language="both")`

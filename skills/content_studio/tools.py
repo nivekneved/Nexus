@@ -11,18 +11,16 @@ BRAND_BRIEF_PATH = Path(__file__).resolve().parent.parent.parent / "copilot" / "
 
 DEFAULT_BRAND_BRIEF = {
     "owner": "Karuna Deven Pawaray",
-    "positioning": "Strategic Partner & Sovereign Enterprise Architect (20+ yrs IT Leadership, Mauritius) | Creator of aiDeven (First 100% Mauritian-First Sovereign AI)",
+    "positioning": "Strategic Partner & Enterprise IT Architect (20+ yrs IT Leadership across Mauritius & Malaysia)",
     "audience": "Boards of Directors, CEOs, and Operations Directors of Top-Tier Enterprises, DMCs, and Medical Groups in Mauritius and the Indian Ocean",
     "voice": "Authoritative, consultative, highly analytical, boardroom-ready, zero-fluff, bilingual (EN/FR) with native Kreol grounding",
     "core_offers": [
-        "Enterprise Sovereign AI Deployment & Custom Agentic Workflows (Rs 1M+)",
         "Fractional CTO Retainer & Board-Level Advisory (Rs 60,000/mo)",
         "Turnkey Commercial Asset Buyouts (TravelTech, Med360, Automation IPs)",
         "Executive IT Architecture & Vendor Risk Audits (Rs 35,000 flat fee)",
     ],
     "default_cta": "Contact me directly via LinkedIn or WhatsApp (+230 5816 9420) to arrange a confidential Board Briefing or Executive Sync.",
 }
-
 
 def get_or_update_brand_brief(
     audience: str = "",
@@ -56,7 +54,6 @@ def get_or_update_brand_brief(
 
     return {"ok": True, "updated": changed, "brand_brief": brief}
 
-
 def generate_viral_hooks(topic: str, platform: str = "linkedin", language: str = "both") -> dict[str, Any]:
     """Generate 6 proven executive hook structures (EN/FR) for a topic."""
     hooks_en = [
@@ -81,7 +78,6 @@ def generate_viral_hooks(topic: str, platform: str = "linkedin", language: str =
     if language in ("fr", "both"):
         out["hooks_fr"] = hooks_fr
     return out
-
 
 def _grade_post_text(text: str) -> dict[str, Any]:
     lines = [l.strip() for l in text.splitlines() if l.strip()]
@@ -131,7 +127,6 @@ def _grade_post_text(text: str) -> dict[str, Any]:
     grade = "A+" if score >= 90 else ("A" if score >= 80 else ("B" if score >= 70 else "C — Needs Rewrite"))
     return {"score": score, "grade": grade, "word_count": words, "improvements": notes or ["Strong executive post — ready to publish."]}
 
-
 def write_and_grade_post(
     topic: str,
     platform: str = "linkedin",
@@ -164,7 +159,6 @@ def write_and_grade_post(
         out["post_fr"] = post_fr
     return out
 
-
 def repurpose_content(source_text: str, language: str = "both") -> dict[str, Any]:
     """Repurpose any Deal Room, Playbook, or Audit into a 5-day multi-platform content week."""
     snippet = re.sub(r"\s+", " ", source_text).strip()[:280]
@@ -184,7 +178,6 @@ def repurpose_content(source_text: str, language: str = "both") -> dict[str, Any
         "day_5_short_video_hook": f"Stop spending 6 months on {topic} — here's the 14-day executive shortcut.",
         "post_score": post["evaluation"],
     }
-
 
 def create_video_storyboard(topic: str, duration_sec: int = 45, language: str = "en") -> dict[str, Any]:
     """Build a 9:16 vertical video storyboard (scenes, captions, voiceover, timing) for phone-size preview."""
@@ -233,7 +226,6 @@ def create_video_storyboard(topic: str, duration_sec: int = 45, language: str = 
         "scenes": scenes,
         "full_voiceover": full_script,
     }
-
 
 TOOLS = {
     "get_or_update_brand_brief": get_or_update_brand_brief,

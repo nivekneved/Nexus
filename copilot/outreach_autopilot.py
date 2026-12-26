@@ -31,12 +31,12 @@ import httpx
 
 from copilot.conversations_store import ConversationsStore, append_executive_footer
 from copilot.synergy_engine import _append_jsonl, log_error, SYNERGY_LOG
+from nexus.core.email_guard import is_suppressed, suppress_email_or_domain, validate_outbound_email
 from skills.target_intelligence.tools import lock_on_target
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MAU_DB = ROOT_DIR / "local_ai" / "mau.db"
 STATE_PATH = ROOT_DIR / "data" / "outreach_autopilot.json"
-
 
 def extract_mu_mobile(phones: list[str] | str) -> str:
     """Extract the first valid Mauritius mobile number (2305xxxxxxx) from a list or comma-separated string."""
@@ -48,7 +48,6 @@ def extract_mu_mobile(phones: list[str] | str) -> str:
         if len(digits) == 11 and digits.startswith("2305"):
             return digits
     return ""
-
 
 def send_prospect_whatsapp(
     mobile_digits: str,
@@ -91,12 +90,23 @@ def send_prospect_whatsapp(
         except Exception as exc:
             log_error("whatsapp_fallback.openwa", str(exc), {"mobile": digits})
 
+    import sys as _sys
+    if "unittest" not in _sys.modules and (os.getenv("GREEN_API_INSTANCE_ID") or "").strip() and (os.getenv("GREEN_API_TOKEN") or "").strip():
+        try:
+            from nexus.core.env_providers import send_green_api_whatsapp
+            ga = send_green_api_whatsapp(digits, message[:1200])
+            if ga.get("ok"):
+                if store:
+                    store.record_outbound(thread_key, company, "Director", sender_label, "WhatsApp Outreach", message, lang, "sent", "")
+                return {"ok": True, "mode": "green_api", "mobile": f"+{digits}", "wa_link": wa_link}
+        except Exception as exc:
+            log_error("whatsapp_fallback.green_api", str(exc), {"mobile": digits})
+
     # Fallback: record in Conversations DB + return 1-click wa.me link (and notify founder via CallMeBot if set)
     if store:
         store.record_outbound(thread_key, company, "Director", sender_label, "WhatsApp Fallback (1-Click Ready)", f"{message}\n\nOpen WhatsApp: {wa_link}", lang, "whatsapp_ready", "")
 
     return {"ok": True, "mode": "wa_me_ready", "mobile": f"+{digits}", "wa_link": wa_link}
-
 
 class OutreachAutopilot:
     def __init__(self, store: ConversationsStore) -> None:
@@ -194,7 +204,10 @@ class OutreachAutopilot:
             rows = conn.execute(
                 "SELECT legal_name, district, domains, phones FROM entities "
                 "WHERE domains IS NOT NULL AND length(domains) > 3 "
-                "ORDER BY id ASC LIMIT ?;",
+                "AND legal_name NOT LIKE 'Enterprise Client #%' "
+                "AND domains NOT LIKE 'client%.mu%' "
+                "AND COALESCE(remediation_status, '') NOT IN ('synthetic_quarantined', 'dead_email_suppressed') "
+                "ORDER BY CASE WHEN COALESCE(mx_valid, 0) = 1 THEN 0 ELSE 1 END, id ASC LIMIT ?;",
                 (scan_limit,),
             ).fetchall()
 
@@ -205,6 +218,9 @@ class OutreachAutopilot:
             if not comp or not dom:
                 continue
             if comp.lower() in seen_companies or dom in seen_domains:
+                continue
+            sup, _ = is_suppressed(dom)
+            if sup:
                 continue
             seen_domains.add(dom)
             out.append({"company": comp, "domain": dom, "district": str(r["district"] or "Mauritius")})
@@ -230,12 +246,12 @@ class OutreachAutopilot:
             subj = f"2 minutes de votre avis d'expert — {safe_company}"
             body = (
                 f"{fr_greeting},\n\n"
-                f"J'espère que votre semaine se déroule bien. Je suis Karuna Deven Pawaray, créateur d'aiDeven — La Première IA Souveraine 100 % Mauricienne — avec plus de 20 ans d'expérience en direction informatique à Maurice.\n\n"
+                f"J'espère que votre semaine se déroule bien. Je suis Karuna Deven Pawaray, avec plus de 20 ans d'expérience en direction informatique à Maurice et en Malaisie.\n\n"
                 f"Je ne vous écris pas pour vous vendre quoi que ce soit. En parcourant la présence publique de {safe_company}, j'ai relevé un point concret : {safe_angle_fr}.\n\n"
                 f"J'affine actuellement une approche simple pour les équipes dirigeantes à Maurice, et j'apprécierais sincèrement 2 minutes de votre avis d'expert.\n\n"
                 f"Selon votre expérience chez {safe_company}, est-ce un sujet qui mérite d'être simplifié cette année, ou est-il déjà maîtrisé en interne ?\n\n"
                 f"Même une réponse d'une seule ligne me serait très précieuse.\n\n"
-                f"Bien cordialement,\nKaruna Deven Pawaray\nCréateur d'aiDeven — La Première IA Souveraine 100 % Mauricienne"
+                f"Bien cordialement,\nKaruna Deven Pawaray\nDirecteur Technique & Conseiller IT Indépendant — Maurice"
             )
             return subj, body
 
@@ -247,12 +263,12 @@ class OutreachAutopilot:
         subj = f"2 minutes of your expert advice — {safe_company}"
         body = (
             f"Dear {safe_contact},\n\n"
-            f"I hope your week is going well. I am Karuna Deven Pawaray, creator of aiDeven — the First 100% Mauritian-First Sovereign AI — with 20+ years leading IT operations in Mauritius.\n\n"
+            f"I hope your week is going well. I am Karuna Deven Pawaray, with 20+ years leading IT operations across Mauritius and Malaysia.\n\n"
             f"I am not writing to sell you anything. While reviewing {safe_company}'s public footprint, I noticed something practical: {safe_angle_en}.\n\n"
             f"I am refining a simple, low-friction framework for Mauritian leadership teams, and I would genuinely value 2 minutes of your expert advice.\n\n"
             f"From your perspective at {safe_company}, is this something worth simplifying this year, or is it already handled internally?\n\n"
             f"Even a one-line reply would be deeply appreciated.\n\n"
-            f"Warm regards,\nKaruna Deven Pawaray\nCreator of aiDeven — The First 100% Mauritian-First Sovereign AI"
+            f"Warm regards,\nKaruna Deven Pawaray\nIT Operations & Architecture Advisor — Mauritius"
         )
         return subj, body
 
@@ -303,6 +319,12 @@ class OutreachAutopilot:
                     mu_mobile = extract_mu_mobile(intel.get("phones") or [])
                     subj, body = self._compose_email(cand["company"], intel.get("contact_name", "Director"), intel.get("recommended_sales_angle", ""), self.lang)
 
+                    if target_email:
+                        guard = validate_outbound_email(target_email, check_mx=True)
+                        if not guard.get("ok"):
+                            suppress_email_or_domain(target_email, kind="pre_send_blocked", reason=guard.get("reason", ""), source="outreach_autopilot")
+                            target_email = ""
+
                     if not target_email:
                         if mu_mobile:
                             wa_res = send_prospect_whatsapp(mu_mobile, cand["company"], body, store=self.store, sender_label="aiDeven Autopilot (WhatsApp)", lang=self.lang)
@@ -335,8 +357,11 @@ class OutreachAutopilot:
                         self._emit("SENT", cand["company"], f"Delivered via SMTP ({self.lang.upper()})", email=target_email)
                         time.sleep(2.0)
                     except Exception as exc:
-                        self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "failed", str(exc))
-                        log_error("outreach_autopilot.send", str(exc), {"to": target_email})
+                        err_str = str(exc)
+                        self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "failed", err_str)
+                        log_error("outreach_autopilot.send", err_str, {"to": target_email})
+                        if any(code in err_str.lower() for code in ("550", "551", "553", "554", "user unknown", "no such user", "mailbox unavailable", "does not exist")):
+                            suppress_email_or_domain(target_email, kind="hard_bounce", reason=err_str, source="outreach_autopilot")
                         if mu_mobile:
                             wa_res = send_prospect_whatsapp(mu_mobile, cand["company"], body, store=self.store, sender_label="aiDeven Autopilot (WhatsApp Fallback)", lang=self.lang)
                             if wa_res.get("ok"):

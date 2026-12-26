@@ -9,7 +9,6 @@ from typing import Any
 
 from .notify import mask_sensitive
 
-
 class LLMRecorder:
     def __init__(self, log_path: Path) -> None:
         self.log_path = log_path

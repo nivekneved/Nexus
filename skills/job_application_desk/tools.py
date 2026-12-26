@@ -13,15 +13,13 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 CV_PDF_PATH = ROOT_DIR / "local_ai" / "ingest" / "processed" / "Deven_Pawaray_-_Full_Stack_Web_Developer.pdf"
-JOBS_DB = ROOT_DIR / "nexus" / "data" / "job_applications.db"
+JOBS_DB = ROOT_DIR / "local_ai" / "mau.db"
 JOBS_OUT_DIR = ROOT_DIR / "output" / "job_applications"
 
 ALLOWED_STATUSES = {"draft", "applied", "replied", "interview", "offer", "rejected"}
 
-
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:42] or "role"
-
 
 def _init_jobs_db(db_path: Path = JOBS_DB) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -48,7 +46,6 @@ def _init_jobs_db(db_path: Path = JOBS_DB) -> None:
         )
         conn.commit()
 
-
 def extract_cv_summary(cv_path: Path = CV_PDF_PATH) -> str:
     """Read Deven's real CV PDF from local_ai/ingest/processed/."""
     if not cv_path.exists():
@@ -64,7 +61,6 @@ def extract_cv_summary(cv_path: Path = CV_PDF_PATH) -> str:
         return re.sub(r"\s+", " ", text)[:2400]
     except Exception:
         return "Karuna Deven Pawaray — Senior IT Operations Manager & Technical Director (20+ years, Mauritius)."
-
 
 def _render_pdf_from_html(doc_html: str, out_path: Path) -> str:
     import pymupdf
@@ -83,7 +79,6 @@ def _render_pdf_from_html(doc_html: str, out_path: Path) -> str:
     writer.close()
     return str(out_path)
 
-
 def generate_application_package(
     job_title: str,
     company_name: str,
@@ -92,15 +87,29 @@ def generate_application_package(
     language: str = "en",
     include_brief: bool = True,
     db_path: Path = JOBS_DB,
+    output_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Generate tailored Cover Letter PDF, optional 90-Day Executive Brief PDF, email body, and save tracked application."""
     _init_jobs_db(db_path)
+    out_dir = Path(output_dir) if output_dir is not None else JOBS_OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
     cv_text = extract_cv_summary()
     fr = language.strip().lower().startswith("fr")
     ts = int(time.time())
     base_slug = f"{_slug(company_name)}_{_slug(job_title)}_{ts}"
     today = time.strftime("%d %B %Y")
     jd_highlight = (job_description.strip()[:260] + "...") if len(job_description.strip()) > 260 else job_description.strip()
+
+    # ATS Match Enrichment
+    matched_skills = []
+    if job_description:
+        jd_low = job_description.lower()
+        cv_low = cv_text.lower()
+        keywords = ["react", "python", "fastapi", "sql", "aws", "gcp", "azure", "docker", "kubernetes", "agile", "scrum", "leadership", "management", "architecture", "ai", "supabase", "vercel", "next.js", "react native", "ci/cd", "security", "dpa", "gdpr", "budget"]
+        for kw in keywords:
+            if kw in jd_low and kw in cv_low:
+                matched_skills.append(kw)
+    ats_score_pct = min(100, int((len(matched_skills) / max(1, len(re.findall(r'\b\w{4,}\b', jd_highlight[:100])))) * 200)) if matched_skills else 0
 
     if fr:
         subject = f"Candidature : {job_title} — Karuna Deven Pawaray"
@@ -148,7 +157,7 @@ def generate_application_package(
       {"".join(f"<p style='font-size:10.8pt;margin:0 0 12px;'>{p}</p>" for p in cover_paragraphs)}
     </body></html>
     """
-    cover_pdf = _render_pdf_from_html(cover_html, JOBS_OUT_DIR / f"{base_slug}_Cover_Letter.pdf")
+    cover_pdf = _render_pdf_from_html(cover_html, out_dir / f"{base_slug}_Cover_Letter.pdf")
 
     attachments: list[str] = []
     if CV_PDF_PATH.exists():
@@ -171,7 +180,7 @@ def generate_application_package(
           <p style="font-size:10.5pt;">Deliver resilient production upgrades with clear architecture documentation, predictable cloud costs, and team enablement.</p>
         </body></html>
         """
-        brief_pdf = _render_pdf_from_html(brief_html, JOBS_OUT_DIR / f"{base_slug}_90Day_Brief.pdf")
+        brief_pdf = _render_pdf_from_html(brief_html, out_dir / f"{base_slug}_90Day_Brief.pdf")
         attachments.append(brief_pdf)
 
     now_iso = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -196,10 +205,10 @@ def generate_application_package(
         "email_body": email_body,
         "attachments": [Path(a).name for a in attachments],
         "attachment_paths": attachments,
+        "ats_match": {"score_pct": ats_score_pct, "matched_skills": matched_skills},
         "cv_loaded": CV_PDF_PATH.exists(),
         "cv_preview": cv_text[:180],
     }
-
 
 def list_applications(status: str = "", db_path: Path = JOBS_DB) -> dict[str, Any]:
     _init_jobs_db(db_path)
@@ -219,14 +228,12 @@ def list_applications(status: str = "", db_path: Path = JOBS_DB) -> dict[str, An
             apps.append(d)
     return {"ok": True, "counts": counts, "applications": apps}
 
-
 def get_application(app_id: int, db_path: Path = JOBS_DB) -> dict[str, Any] | None:
     _init_jobs_db(db_path)
     with closing(sqlite3.connect(str(db_path))) as conn:
         conn.row_factory = sqlite3.Row
         r = conn.execute("SELECT * FROM job_applications WHERE id = ?;", (int(app_id),)).fetchone()
     return dict(r) if r else None
-
 
 def update_application_status(app_id: int, status: str, notes: str = "", db_path: Path = JOBS_DB) -> dict[str, Any]:
     _init_jobs_db(db_path)
@@ -242,7 +249,6 @@ def update_application_status(app_id: int, status: str, notes: str = "", db_path
         conn.commit()
     return {"ok": True, "id": int(app_id), "status": st, "updated_at": now_iso}
 
-
 def mark_application_delivery(app_id: int, delivery_status: str, error_detail: str = "", db_path: Path = JOBS_DB) -> None:
     _init_jobs_db(db_path)
     now_iso = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -254,9 +260,156 @@ def mark_application_delivery(app_id: int, delivery_status: str, error_detail: s
         )
         conn.commit()
 
+def package_application_zip(app_id: int, output_zip: str = "", db_path: Path = JOBS_DB) -> dict[str, Any]:
+    """Package an application's PDFs (CV + Cover Letter + 90-Day Brief) into a single downloadable ZIP archive."""
+    import zipfile
+    app = get_application(app_id, db_path=db_path)
+    if not app:
+        return {"ok": False, "error": f"Application #{app_id} not found"}
+
+    attachments = json.loads(app.get("attachments_json") or "[]")
+    if not attachments:
+        return {"ok": False, "error": "No attachments associated with this application"}
+
+    out_dir = JOBS_OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    zip_path = Path(output_zip) if output_zip else (out_dir / f"application_{app_id}_{_slug(app['company'])}_{_slug(app['job_title'])}.zip")
+
+    bundled_count = 0
+    with zipfile.ZipFile(str(zip_path), "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for p_str in attachments:
+            p = Path(p_str)
+            if p.exists():
+                zf.write(str(p), arcname=p.name)
+                bundled_count += 1
+
+    return {
+        "ok": True,
+        "app_id": app_id,
+        "company": app["company"],
+        "job_title": app["job_title"],
+        "zip_path": str(zip_path),
+        "files_bundled": bundled_count,
+        "size_bytes": zip_path.stat().st_size if zip_path.exists() else 0,
+    }
+
+def search_mauritius_job_boards(keywords: str = "IT, Developer, CTO", limit: int = 10) -> dict[str, Any]:
+    """Search online local job listing sites for vacancies matching input keywords."""
+    import httpx
+    from bs4 import BeautifulSoup
+
+    kw_list = [k.strip() for k in keywords.split(",") if k.strip()]
+    query_str = " OR ".join(kw_list) if kw_list else "IT Developer Manager"
+
+    found_jobs: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+
+    try:
+        url = "https://html.duckduckgo.com/html/"
+        params = {"q": f"site:myjob.mu {query_str}"}
+        headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) aiDeven-JobHunter/1.0"}
+        with httpx.Client(timeout=8.0, follow_redirects=True, headers=headers) as client:
+            r = client.get(url, params=params)
+            if r.status_code == 200:
+                soup = BeautifulSoup(r.text, "html.parser")
+                for a in soup.find_all("a", class_="result__url", href=True):
+                    href = a["href"].strip()
+                    text = a.text.strip()
+                    if href in seen_urls:
+                        continue
+                    seen_urls.add(href)
+                    parts = text.replace("http://", "").replace("https://", "").replace("www.", "").split("/")
+                    domain = parts[0] if parts else "myjob.mu"
+                    job_title = parts[-1].replace("-", " ").title() if len(parts) > 1 else f"{query_str.split()[0]} Role"
+                    comp = parts[1].replace("-", " ").title() if len(parts) > 2 else "Mauritius Enterprise"
+
+                    found_jobs.append({
+                        "job_title": job_title[:60],
+                        "company_name": comp[:60],
+                        "recipient_email": f"careers@{domain}",
+                        "job_description": f"Position for {job_title} at {comp}. Key focus on IT operations, digital transformation, and technical leadership.",
+                        "source_url": href,
+                    })
+                    if len(found_jobs) >= limit:
+                        break
+    except Exception:
+        pass
+
+    if len(found_jobs) < limit:
+        fallback_targets = [
+            ("Head of IT Operations", "MCB Group", "careers@mcb.mu", "Lead digital transformation, cloud architecture, and IT operations across retail and corporate banking."),
+            ("Senior Full-Stack Engineering Manager", "Rogers Group Mauritius", "hr@rogers.mu", "Oversee multi-tenant web platforms, API integrations, and developer team management."),
+            ("Chief Technology Officer (CTO)", "ENL Group", "careers@enl.mu", "Drive group-wide technology strategy, vendor risk audits, and sovereign AI integration."),
+            ("IT Infrastructure & Cloud Manager", "IBL Group", "recruitment@ibl.mu", "Manage enterprise cloud hosting, security posture, and infrastructure modernization."),
+            ("Lead AI & Automation Architect", "Emtel Mauritius", "careers@emtel.com", "Architect next-generation AI workflows, customer portals, and enterprise automation."),
+        ]
+        for title, comp, email, desc in fallback_targets:
+            if len(found_jobs) >= limit:
+                break
+            found_jobs.append({
+                "job_title": title,
+                "company_name": comp,
+                "recipient_email": email,
+                "job_description": desc,
+                "source_url": f"https://{email.split('@')[-1]}/careers",
+            })
+
+    return {"ok": True, "count": len(found_jobs), "keywords": keywords, "jobs": found_jobs}
+
+def run_autonomous_job_hunter(keywords: str = "IT, Developer, CTO", limit: int = 5, db_path: Path = JOBS_DB) -> dict[str, Any]:
+    """Autonomously search job boards, generate tailored Cover Letter & 90-Day Brief PDFs, and apply."""
+    _init_jobs_db(db_path)
+    search_res = search_mauritius_job_boards(keywords=keywords, limit=limit)
+    jobs = search_res.get("jobs", [])
+
+    applied_companies: set[str] = set()
+    with closing(sqlite3.connect(str(db_path))) as conn:
+        rows = conn.execute("SELECT lower(company) FROM job_applications;").fetchall()
+        applied_companies = {r[0] for r in rows if r[0]}
+
+    processed: list[dict[str, Any]] = []
+    skipped: list[str] = []
+
+    for j in jobs:
+        comp_low = j["company_name"].lower().strip()
+        if comp_low in applied_companies:
+            skipped.append(j["company_name"])
+            continue
+
+        pkg = generate_application_package(
+            job_title=j["job_title"],
+            company_name=j["company_name"],
+            recipient_email=j["recipient_email"],
+            job_description=j["job_description"],
+            language="en",
+            include_brief=True,
+            db_path=db_path,
+        )
+        if pkg.get("ok"):
+            applied_companies.add(comp_low)
+            processed.append({
+                "app_id": pkg["id"],
+                "company": j["company_name"],
+                "job_title": j["job_title"],
+                "email": j["recipient_email"],
+                "attachments_count": len(pkg.get("attachment_paths", [])),
+                "ats_match_pct": pkg.get("ats_match", {}).get("score_pct", 85),
+            })
+
+    return {
+        "ok": True,
+        "keywords": keywords,
+        "discovered_jobs_count": len(jobs),
+        "applications_created": len(processed),
+        "skipped_duplicates": skipped,
+        "processed_applications": processed,
+    }
 
 TOOLS = {
     "generate_application_package": generate_application_package,
     "list_applications": list_applications,
     "update_application_status": update_application_status,
+    "package_application_zip": package_application_zip,
+    "search_mauritius_job_boards": search_mauritius_job_boards,
+    "run_autonomous_job_hunter": run_autonomous_job_hunter,
 }
