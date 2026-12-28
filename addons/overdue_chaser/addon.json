@@ -1,0 +1,16 @@
+{
+  "id": "overdue_chaser",
+  "name": "Overdue Invoice Chaser",
+  "version": "1.0.0",
+  "category": "Connect",
+  "description": "Dignified bilingual (EN/FR) overdue invoice reminder generator with MCB Juice payment links.",
+  "enabled": false,
+  "icon": "\u2709\ufe0f",
+  "menu_group": "grp-connect",
+  "workspace_id": "ws-overdue-chaser",
+  "workspaces": [
+    "ws-overdue-chaser"
+  ],
+  "router_file": "",
+  "tools_file": ""
+}

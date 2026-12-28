@@ -5,10 +5,12 @@
   "category": "Intelligence & Ops",
   "description": "Executive career pipeline tracker, cover letter generator, and 90-day brief factory.",
   "enabled": true,
-  "icon": "📥",
+  "icon": "\ud83d\udce5",
   "menu_group": "grp-aux",
   "workspace_id": "ws-job-applications",
-  "workspaces": ["ws-job-applications"],
+  "workspaces": [
+    "ws-job-applications"
+  ],
   "router_file": "",
   "tools_file": ""
 }

@@ -1,0 +1,16 @@
+{
+  "id": "unified_inbox",
+  "name": "Unified Inbox & Harvester",
+  "version": "1.0.0",
+  "category": "Connect",
+  "description": "On-demand multi-inbox Gmail intelligence harvester for scanning and storing new leads in mau.db.",
+  "enabled": false,
+  "icon": "\ud83d\udce5",
+  "menu_group": "grp-connect",
+  "workspace_id": "ws-unified-inbox",
+  "workspaces": [
+    "ws-unified-inbox"
+  ],
+  "router_file": "",
+  "tools_file": ""
+}

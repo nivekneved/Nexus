@@ -1,0 +1,8 @@
+{
+  "ws-unified-inbox": {
+    "title": "Unified Inbox & Harvester",
+    "purpose": "On-demand multi-inbox email harvester.",
+    "does": "Scans configured Gmail accounts on demand and stores new leads into mau.db.",
+    "how": "Click 🤖 Launch Manual Inbox Harvester whenever you want to sync."
+  }
+}

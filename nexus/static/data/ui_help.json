@@ -45,12 +45,6 @@
     "does": "Scores market demand & willingness to pay (out of 10) and auto-builds dark-mode HTML sales pages.",
     "how": "Input product title, set demand & price parameters ➔ Click 🎯 Score Opportunity & Build Landing Page HTML."
   },
-  "ws-overdue-chaser": {
-    "title": "Overdue Invoice Chaser",
-    "purpose": "Dignified overdue invoice collection & client relationship preservation.",
-    "does": "Pre-drafts polite, non-pushy overdue reminders in English & French with attached 1-click MCB Juice deep-links.",
-    "how": "Select client & days overdue ➔ Click ✉️ Draft Gallant Overdue Reminder."
-  },
   "ws-security-policy": {
     "title": "Security & Policy Engine Guardian",
     "purpose": "Master gatekeeper enforcing Level 0–3 permissions and Human Operating Manual rules.",
@@ -147,12 +141,6 @@
     "purpose": "Log verified client payments into mau.db.",
     "does": "Records transaction date, client, amount (MUR), provider, and reference number.",
     "how": "Fill in the verified payment fields and click ➕ Add Verified Transaction."
-  },
-  "ws-unified-inbox": {
-    "title": "Unified Inbox & Harvester",
-    "purpose": "On-demand multi-inbox email harvester.",
-    "does": "Scans configured Gmail accounts on demand and stores new leads into mau.db.",
-    "how": "Click 🤖 Launch Manual Inbox Harvester whenever you want to sync."
   },
   "ws-skills-hub": {
     "title": "Skills Hub (21 Executable Skills)",
