@@ -1,6 +1,7 @@
 """Target lock-on and OSM company harvest helpers for Skill 11: target_intelligence."""
 
 from __future__ import annotations
+import logging
 
 import json
 import re
@@ -93,8 +94,8 @@ def _scrape_public_website(domain: str) -> tuple[list[str], str]:
                     em_l = em.lower()
                     if em_l.endswith(f"@{domain}") and em_l not in found_emails:
                         found_emails.append(em_l)
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return found_emails, title
 
 
@@ -136,8 +137,8 @@ def _search_public_domain_emails(domain: str, company_name: str = "") -> tuple[l
                     nm = m.group(1).strip()
                     if nm and nm not in found_names:
                         found_names.append(nm)
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return found_emails, found_phones, found_names
 
 
@@ -186,8 +187,8 @@ def _passive_osint_dns_and_ct(domain: str) -> dict[str, Any]:
                 security_gaps.append("Missing DMARC anti-spoofing policy")
         except Exception:
             security_gaps.append("Missing DMARC anti-spoofing policy (prime 48h IT Security Audit finding)")
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     try:
         with httpx.Client(timeout=5.0, headers={"User-Agent": "aiDeven-B2B-OSINT/1.0"}) as client:
@@ -202,8 +203,8 @@ def _passive_osint_dns_and_ct(domain: str) -> dict[str, Any]:
                             subdomains.append(sub)
                         if len(subdomains) >= 10:
                             break
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     return {"dns_stack": stack, "security_gaps": security_gaps, "subdomains": subdomains}
 
@@ -369,8 +370,8 @@ def _scan_target_website_pages(
                             decision_makers.append({"name": nm, "role": "Executive / Director", "email": pats[0] if pats else "", "patterns": pats, "source": f"website{path or '/'}"})
                 except Exception:
                     continue
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return website_title
 
 

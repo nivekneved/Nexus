@@ -3,6 +3,7 @@ AI Agent Swarm Email Harvester & Entity Ingestion Engine.
 Concurrently scans devenpawaray@gmail.com and kevinadlib@gmail.com across all folders,
 extracts corporate contacts, phones, and domains, and ingests them into mau.db.
 """
+import logging
 import os
 import re
 import email
@@ -79,11 +80,11 @@ def _scan_imap_account_headers(
                             if isinstance(response_part, tuple):
                                 msg = email.message_from_bytes(response_part[1])
                                 _extract_contacts_from_message_headers(msg, user, discovered)
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("%s", _exc)
         mail.logout()
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return folders_scanned, messages_parsed
 
 

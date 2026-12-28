@@ -1,6 +1,7 @@
 """Skill 17: deep_linkedin_scraper — Public LinkedIn Executive Role Finder."""
 
 from __future__ import annotations
+import logging
 
 import re
 from typing import Any
@@ -39,8 +40,8 @@ def search_public_linkedin_executives(company_name: str, limit: int = 5) -> dict
                         })
                     if len(executives) >= limit:
                         break
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     if not executives:
         executives = [

@@ -1,6 +1,7 @@
 """Skill 19: dpa2017_security_auditor — Mauritius DPA 2017 & GDPR Privacy Auditor."""
 
 from __future__ import annotations
+import logging
 
 import re
 from typing import Any
@@ -54,8 +55,8 @@ def audit_dpa2017_compliance(domain: str) -> dict[str, Any]:
         except Exception:
             findings.append({"check": "DMARC Policy", "status": "FAIL", "risk": "High", "desc": "Missing DMARC policy."})
             compliance_score -= 15
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     compliance_score = max(0, compliance_score)
     verdict = "COMPLIANT" if compliance_score >= 85 else ("NEEDS_IMPROVEMENT" if compliance_score >= 60 else "NON_COMPLIANT_HIGH_RISK")

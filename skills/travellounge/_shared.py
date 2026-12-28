@@ -1,6 +1,7 @@
 """Shared HITL guardrail and audit log helpers for travellounge & travellounge_dev skills."""
 
 from __future__ import annotations
+import logging
 
 from datetime import datetime, timezone
 import json
@@ -57,8 +58,8 @@ def log_tl_audit(
             conn.commit()
         finally:
             conn.close()
-    except sqlite3.Error:
-        pass
+    except sqlite3.Error as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
 
 def hitl_tl_gate(

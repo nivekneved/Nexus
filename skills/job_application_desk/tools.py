@@ -1,6 +1,7 @@
 """Skill 13: job_application_desk — Real CV Extraction, Tailored Cover Letter & Executive Brief PDF Generator, and SQLite Tracker."""
 
 from __future__ import annotations
+import logging
 
 import html
 import json
@@ -382,8 +383,8 @@ def search_mauritius_job_boards(keywords: str = "IT, Developer, CTO", limit: int
                     })
                     if len(found_jobs) >= limit:
                         break
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     if len(found_jobs) < limit:
         fallback_targets = [

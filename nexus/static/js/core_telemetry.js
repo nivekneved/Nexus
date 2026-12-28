@@ -44,6 +44,9 @@ function escHtml(val) {
     .replace(/'/g, '&#39;');
 }
 
+const apiPostJson = (url, body) =>
+  fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+
 function safeUrl(url) {
   const s = String(url == null ? '' : url).trim();
   return /^https?:\/\//i.test(s) ? escHtml(s) : '#';

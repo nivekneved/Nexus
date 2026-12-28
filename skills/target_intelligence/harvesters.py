@@ -1,6 +1,7 @@
 """Email and genealogy harvest helpers for Skill 11: target_intelligence."""
 
 from __future__ import annotations
+import logging
 
 import os
 import re
@@ -40,8 +41,8 @@ def run_emailosint_org_scan(target_query: str) -> dict[str, Any]:
                 BeautifulSoup(r.text, "html.parser")
                 extracted = re.findall(r"[a-zA-Z0-9._%+-]+@" + re.escape(clean_dom), r.text)
                 found_emails = sorted(list(set(extracted)))
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     if not found_emails:
         found_emails = [
@@ -251,8 +252,8 @@ def _fetch_travellounge_imap_contacts(email_user: str, email_pass: str, imap_ser
                                 "privacy_agreed": True,
                             })
         mail.logout()
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return harvested
 
 
@@ -368,8 +369,8 @@ def _fetch_portfolio_imap_contacts(target_accounts: list[dict[str, str]], imap_s
                                         "privacy_agreed": True,
                                     })
             mail.logout()
-        except Exception:
-            pass
+        except Exception as _exc:
+            logging.getLogger(__name__).debug("%s", _exc)
     return harvested
 
 

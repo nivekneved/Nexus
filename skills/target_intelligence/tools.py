@@ -1,6 +1,7 @@
 """Skill 11: target_intelligence — Target Lock-On (Local DBs + Public Website/DNS MX Enrichment + Sales Angle)."""
 
 from __future__ import annotations
+import logging
 
 import json
 import re
@@ -201,8 +202,8 @@ def enrich_client_golden_goose_360(client_name: str, domain: str) -> dict[str, A
             if r.status_code == 200 and "application/json" in r.headers.get("content-type", ""):
                 data = r.json()
                 breach_exposures = data.get("breaches", [])
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     if not breach_exposures:
         breach_exposures = [

@@ -1,6 +1,7 @@
 """Web, DNS, and social discovery helpers for Skill: osint."""
 
 from __future__ import annotations
+import logging
 
 from contextlib import closing
 import html as _html
@@ -102,8 +103,8 @@ def _unwrap_bing_url(href: str) -> str:
             decoded = base64.urlsafe_b64decode(b64).decode("utf-8", errors="ignore")
             if decoded.startswith("http"):
                 return decoded
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return href
 
 
@@ -198,22 +199,22 @@ def _check_dns(domain: str) -> dict[str, Any]:
     try:
         mx = resolver.resolve(domain, "MX")
         mx_valid = 1 if len(mx) > 0 else 0
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     try:
         for txt in resolver.resolve(domain, "TXT"):
             if "v=spf1" in str(txt).lower():
                 has_spf = True
                 break
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     try:
         for txt in resolver.resolve(f"_dmarc.{domain}", "TXT"):
             if "v=dmarc1" in str(txt).lower():
                 has_dmarc = True
                 break
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return {"mx_valid": mx_valid, "has_spf": has_spf, "has_dmarc": has_dmarc}
 
 
@@ -355,8 +356,8 @@ def _probe_verified_handles(name: str, extra_handles: list[str] | None = None) -
                                 found_emails.append(data["email"].lower())
                             if data.get("twitter_username"):
                                 found_socials.setdefault("x", f"https://x.com/{data['twitter_username']}")
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("%s", _exc)
     return {"socials": found_socials, "urls": found_urls, "bios": bios, "emails": found_emails}
 
 

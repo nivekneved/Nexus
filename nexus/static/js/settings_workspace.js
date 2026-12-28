@@ -34,9 +34,7 @@ function _setSettingsStatus(msg, isError) {
   el.style.color = isError ? 'var(--rose)' : 'var(--emerald)';
 }
 
-function _escapeAttr(val) {
-  return String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+const _escapeAttr = (val) => (typeof escHtml === 'function' ? escHtml(val) : String(val || ''));
 
 function _renderGuideHtml(key) {
   const g = (_settingsGuidesCache.keys || {})[key];
@@ -219,14 +217,10 @@ async function saveSettingsWorkspace() {
   };
   _setSettingsStatus('Saving settings...', false);
   try {
-    const r = await fetch('/api/system/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        updates,
-        clear_keys: Array.from(_settingsClearQueue),
-        tenant,
-      }),
+    const r = await apiPostJson('/api/system/settings', {
+      updates,
+      clear_keys: Array.from(_settingsClearQueue),
+      tenant,
     });
     const d = await r.json();
     if (!r.ok || !d.ok) {

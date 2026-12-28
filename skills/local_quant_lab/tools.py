@@ -1,6 +1,7 @@
 """Skill 6: local_quant_lab — Non-Custodial Local Market Screener, Backtester & Hard Risk Guardrail."""
 
 from __future__ import annotations
+import logging
 
 import hashlib
 import hmac
@@ -622,8 +623,8 @@ def fetch_realtime_market_price(symbol: str = "BTC/USD") -> dict[str, Any]:
                 r = client.get("https://api.binance.com/api/v3/ticker/price?symbol=ETHUSDT")
                 if r.status_code == 200:
                     price = float(r.json().get("price", price))
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     return {
         "ok": True,

@@ -9,6 +9,7 @@ Accepts ANY single anchor (name, phone/mobile, email, or domain) and runs:
 """
 
 from __future__ import annotations
+import logging
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing
@@ -178,8 +179,8 @@ def _resolve_entity_anchors(
             ls = json.loads(local_hit["social_links"])
             if isinstance(ls, dict):
                 discovered_socials.update(ls)
-        except Exception:
-            pass
+        except Exception as _exc:
+            logging.getLogger(__name__).debug("%s", _exc)
 
     return {
         "name": name,
