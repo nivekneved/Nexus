@@ -1,7 +1,8 @@
 """
 First-Run System Preflight Checker (read-only, zero secrets exposed).
 Checks Python, OS RAM, disk space, DB location (OneDrive risk), DB integrity,
-Ollama reachability, Node.js availability, and minimum required settings.
+installed software inventory (all / partial / missing), Ollama reachability,
+and minimum required settings.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import subprocess
 import sys
 from typing import Any
 
@@ -58,6 +60,60 @@ def _get_ram_gb() -> float | None:
         return None
 
 
+def _probe_cli_version(binary: str, args: tuple[str, ...] = ("--version",)) -> tuple[bool, str, str]:
+    """Return (installed, path, version_line) with a strict 3s timeout."""
+    found = shutil.which(binary)
+    if not found:
+        return False, "", ""
+    try:
+        proc = subprocess.run(
+            [found, *args],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+        out = (proc.stdout or proc.stderr or "").strip().splitlines()
+        return True, found, (out[0].strip()[:60] if out else "installed")
+    except Exception:
+        return True, found, "installed"
+
+
+def detect_installed_software() -> dict[str, Any]:
+    """Inventory installed prerequisite software so setup skips what already exists."""
+    sw_guides = (_load_guides().get("software") or {})
+    specs = (
+        ("python", "Python 3.12", "python", ("--version",), True, (sw_guides.get("python_312") or {}).get("url", "")),
+        ("ollama", "Ollama (Local AI)", "ollama", ("--version",), False, (sw_guides.get("ollama") or {}).get("url", "")),
+        ("node", "Node.js (WhatsApp Bridge)", "node", ("--version",), False, (sw_guides.get("nodejs") or {}).get("url", "")),
+        ("git", "Git (Updates)", "git", ("--version",), False, "https://git-scm.com/download/win"),
+        ("docker", "Docker (Optional)", "docker", ("--version",), False, "https://www.docker.com/products/docker-desktop/"),
+    )
+    items: list[dict[str, Any]] = []
+    for key, label, binary, args, required, url in specs:
+        ok, path, ver = _probe_cli_version(binary, args)
+        items.append({
+            "id": key,
+            "label": label,
+            "required": required,
+            "installed": ok,
+            "version": ver,
+            "path": path,
+            "action": "skip" if ok else ("install_required" if required else "install_optional"),
+            "url": "" if ok else url,
+        })
+    installed_count = sum(1 for i in items if i["installed"])
+    missing_required = [i["id"] for i in items if i["required"] and not i["installed"]]
+    state = "all_installed" if installed_count == len(items) else ("partial" if installed_count > 0 else "none")
+    return {
+        "state": state,
+        "installed_count": installed_count,
+        "total": len(items),
+        "missing_required": missing_required,
+        "items": items,
+    }
+
+
 def _check_ollama(base_url: str) -> tuple[bool, str]:
     target = (base_url or "http://127.0.0.1:11434").rstrip("/") + "/api/tags"
     try:
@@ -80,17 +136,17 @@ def _load_guides() -> dict[str, Any]:
 
 
 def run_preflight_checks() -> dict[str, Any]:
-    """Return structured PASS/WARN/MISSING checklist with official links and zero secrets."""
+    """Return structured PASS/WARN/MISSING checklist, software inventory, and guides."""
     guides = _load_guides()
     sw = guides.get("software") or {}
     env = read_env_map()
     tenant = load_tenant_config()
     brand = tenant.get("brand") or {}
     settlement = tenant.get("settlement") or {}
+    software_inventory = detect_installed_software()
 
     checks: list[dict[str, Any]] = []
 
-    # 1. Python
     py_ver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
     py_ok = sys.version_info[:2] == (3, 12)
     checks.append({
@@ -101,7 +157,6 @@ def run_preflight_checks() -> dict[str, Any]:
         "url": (sw.get("python_312") or {}).get("url", ""),
     })
 
-    # 2. Disk & RAM
     disk_gb = round(shutil.disk_usage(str(ROOT_DIR)).free / (1024 ** 3), 1)
     checks.append({
         "id": "disk",
@@ -120,7 +175,6 @@ def run_preflight_checks() -> dict[str, Any]:
             "url": "",
         })
 
-    # 3. DB location & integrity
     db_path = get_mau_db_path()
     in_onedrive = "onedrive" in str(db_path).lower()
     db_ok = False
@@ -141,7 +195,6 @@ def run_preflight_checks() -> dict[str, Any]:
         "url": "",
     })
 
-    # 4. AI readiness (Ollama OR at least 1 cloud key)
     ollama_url = env.get("OLLAMA_BASE_URL") or os.getenv("OLLAMA_BASE_URL") or "http://127.0.0.1:11434"
     ollama_ok, ollama_detail = _check_ollama(ollama_url)
     has_cloud = any(bool((env.get(k) or os.getenv(k) or "").strip()) for k in _CLOUD_AI_KEYS)
@@ -160,7 +213,6 @@ def run_preflight_checks() -> dict[str, Any]:
         "url": (guides.get("keys") or {}).get("GEMINI_API_KEY", {}).get("url", ""),
     })
 
-    # 5. Optional Node.js (WhatsApp bridge)
     node_bin = shutil.which("node")
     checks.append({
         "id": "nodejs",
@@ -170,7 +222,6 @@ def run_preflight_checks() -> dict[str, Any]:
         "url": (sw.get("nodejs") or {}).get("url", ""),
     })
 
-    # 6. White-label brand
     has_brand = bool(str(brand.get("operator_name") or "").strip()) and bool(str(settlement.get("account_number") or "").strip())
     checks.append({
         "id": "tenant",
@@ -185,6 +236,7 @@ def run_preflight_checks() -> dict[str, Any]:
     return {
         "ok": True,
         "summary": {"total": len(checks), "passed": passed, "missing": missing},
+        "software_inventory": software_inventory,
         "checks": checks,
         "guides": guides,
     }

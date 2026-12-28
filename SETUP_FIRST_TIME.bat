@@ -2,26 +2,28 @@
 setlocal enabledelayedexpansion
 
 REM aiDeven — Idempotent First-Time Laptop Setup (.bat Launcher)
-REM All configuration, key guides, and preflight logic live in Python / #ws-settings.
+REM Detects what is already installed (all / partial / none) and skips working steps.
 
 set "APP_DIR=%~dp0"
 if "%APP_DIR:~-1%"=="\" set "APP_DIR=%APP_DIR:~0,-1%"
 cd /d "%APP_DIR%"
 
 echo ================================================================
-echo   aiDeven — First-Time Laptop Setup
+echo   aiDeven — First-Time Laptop Setup (Smart Idempotent Check)
 echo ================================================================
 
 echo "%APP_DIR%" | findstr /i "OneDrive" >nul
 if not errorlevel 1 (
     echo [WARNING] This folder is inside OneDrive.
-    echo           When prompted for MAU_DB_PATH, keep the suggested path
-    echo           outside OneDrive (e.g. %LOCALAPPDATA%\aiDeven\mau.db).
+    echo           Keep MAU_DB_PATH outside OneDrive: %LOCALAPPDATA%\aiDeven\mau.db
     echo.
 )
 
-REM 1. Locate Python 3.12 (prefer py launcher to avoid Microsoft Store stub)
+REM --- Software Inventory (shows OK / MISSING for every tool) ---
+set "MISSING_REQ=0"
 set "PY_CMD="
+echo [1/5] Scanning already-installed software...
+
 where py >nul 2>&1
 if not errorlevel 1 (
     py -3.12 -c "import sys" >nul 2>&1
@@ -34,28 +36,55 @@ if not defined PY_CMD (
         if not errorlevel 1 set "PY_CMD=python"
     )
 )
-if not defined PY_CMD (
-    echo [ERROR] Python 3.12 (64-bit) was not found.
-    echo         1. Download: https://www.python.org/downloads/release/python-31210/
-    echo         2. Run installer and CHECK "Add python.exe to PATH".
-    echo         3. Re-run SETUP_FIRST_TIME.bat.
+if defined PY_CMD (
+    for /f "delims=" %%v in ('%PY_CMD% --version 2^>^&1') do echo   [OK]      Python 3.12  - %%v  (SKIP install)
+) else (
+    echo   [MISSING] Python 3.12  - https://www.python.org/downloads/release/python-31210/
+    echo             (CHECK "Add python.exe to PATH" during install)
+    set "MISSING_REQ=1"
+)
+
+where ollama >nul 2>&1
+if not errorlevel 1 (
+    for /f "delims=" %%v in ('ollama --version 2^>^&1') do echo   [OK]      Ollama       - %%v  (SKIP install)
+) else (
+    echo   [MISSING] Ollama       - Optional local AI: https://ollama.com/download/windows
+)
+
+where node >nul 2>&1
+if not errorlevel 1 (
+    for /f "delims=" %%v in ('node --version 2^>^&1') do echo   [OK]      Node.js      - %%v  (SKIP install)
+) else (
+    echo   [MISSING] Node.js      - Optional WhatsApp bridge: https://nodejs.org/en/download
+)
+
+where git >nul 2>&1
+if not errorlevel 1 (
+    for /f "delims=" %%v in ('git --version 2^>^&1') do echo   [OK]      Git          - %%v  (SKIP install)
+) else (
+    echo   [MISSING] Git          - Optional updates: https://git-scm.com/download/win
+)
+
+if "!MISSING_REQ!"=="1" (
+    echo.
+    echo [ACTION REQUIRED] Install the required missing software above, then re-run SETUP_FIRST_TIME.bat.
     pause
     exit /b 1
 )
 
-echo [1/5] Using Python: %PY_CMD%
-
-REM 2. Warn if port 8000 is already occupied
+REM --- Port 8000 conflict check ---
 netstat -ano | findstr ":8000 " | findstr "LISTENING" >nul 2>&1
 if not errorlevel 1 (
-    echo [WARNING] Port 8000 is already in use by another process.
-    echo           Close existing aiDeven windows before starting a new server.
-    netstat -ano | findstr ":8000 " | findstr "LISTENING"
     echo.
+    echo [WARNING] Port 8000 is already occupied. Close existing aiDeven windows before starting.
+    netstat -ano | findstr ":8000 " | findstr "LISTENING"
 )
 
-REM 3. Create virtual environment if missing
-if not exist "%APP_DIR%\.venv\Scripts\python.exe" (
+REM --- Virtual Environment (.venv): reuse if healthy ---
+echo.
+if exist "%APP_DIR%\.venv\Scripts\python.exe" (
+    echo [2/5] [OK] Existing .venv found - reusing (SKIP create).
+) else (
     echo [2/5] Creating virtual environment (.venv)...
     %PY_CMD% -m venv "%APP_DIR%\.venv"
     if errorlevel 1 (
@@ -63,34 +92,28 @@ if not exist "%APP_DIR%\.venv\Scripts\python.exe" (
         pause
         exit /b 1
     )
-) else (
-    echo [2/5] Existing .venv found. Reusing.
 )
 
-REM 4. Install / verify Python dependencies
-echo [3/5] Installing requirements.txt...
-"%APP_DIR%\.venv\Scripts\python.exe" -m pip install --upgrade pip >nul 2>&1
-"%APP_DIR%\.venv\Scripts\python.exe" -m pip install -r "%APP_DIR%\requirements.txt"
-if errorlevel 1 (
-    echo [ERROR] Dependency installation failed.
-    echo         Check your internet connection, proxy/antivirus, or firewall.
-    pause
-    exit /b 1
+REM --- Dependencies: skip pip install if core packages already import ---
+"%APP_DIR%\.venv\Scripts\python.exe" -c "import fastapi, uvicorn, httpx, sqlalchemy" >nul 2>&1
+if not errorlevel 1 (
+    echo [3/5] [OK] Core Python dependencies already installed (SKIP pip install).
+) else (
+    echo [3/5] Installing missing dependencies from requirements.txt...
+    "%APP_DIR%\.venv\Scripts\python.exe" -m pip install --upgrade pip >nul 2>&1
+    "%APP_DIR%\.venv\Scripts\python.exe" -m pip install -r "%APP_DIR%\requirements.txt"
+    if errorlevel 1 (
+        echo [ERROR] Dependency installation failed. Check internet/proxy/antivirus.
+        pause
+        exit /b 1
+    )
 )
 
-REM 5. Optional software check + launch interactive first-run wizard
-echo [4/5] Checking optional tools...
-where ollama >nul 2>&1
+REM --- Run preflight summary & launch interactive wizard ---
+echo [4/5] Running Python preflight check...
+"%APP_DIR%\.venv\Scripts\python.exe" "%APP_DIR%\scripts\first_run_setup.py" --check
 if errorlevel 1 (
-    echo         Ollama not found (optional local AI): https://ollama.com/download/windows
-) else (
-    echo         Ollama found.
-)
-where node >nul 2>&1
-if errorlevel 1 (
-    echo         Node.js not found (optional WhatsApp bridge): https://nodejs.org/en/download
-) else (
-    echo         Node.js found.
+    echo [WARNING] Preflight check returned warnings - continuing to wizard.
 )
 
 echo [5/5] Launching first-run setup wizard...
