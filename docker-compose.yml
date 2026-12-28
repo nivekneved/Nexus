@@ -1,0 +1,36 @@
+services:
+  aideven:
+    image: aideven:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aideven-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - AIDEVEN_ENV=production
+      - AIDEVEN_COOKIE_SECURE=false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./local_ai:/app/local_ai
+      - ./data:/app/data
+      - ./output:/app/output
+      - ./reports:/app/reports
+      - ./backups:/app/backups
+      - ./tenant_config.json:/app/tenant_config.json:ro
+
+  # Optional: only for Linux/VPS hosts WITHOUT native Ollama installed
+  ollama:
+    image: ollama/ollama:latest
+    container_name: aideven-ollama
+    profiles: ["bundled-ollama"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ./models/ollama:/root/.ollama
