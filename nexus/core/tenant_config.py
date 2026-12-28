@@ -6,6 +6,7 @@ details into `aiCodes/tenant_config.json` so the platform can be rebranded
 for a buyer or new tenant without editing source code.
 """
 from __future__ import annotations
+import logging
 
 import json
 import threading
@@ -54,8 +55,8 @@ def load_tenant_config() -> dict[str, Any]:
                 data = json.loads(TENANT_CONFIG_PATH.read_text(encoding="utf-8"))
                 if isinstance(data, dict):
                     return data
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("%s", _exc)
         return json.loads(json.dumps(_DEFAULT_CONFIG))
 
 

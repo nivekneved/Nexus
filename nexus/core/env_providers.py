@@ -1,5 +1,6 @@
 """Unified Provider & Key Registry — makes all configured .env keys safely discoverable across aiDeven."""
 from __future__ import annotations
+import logging
 
 import os
 from pathlib import Path
@@ -36,8 +37,8 @@ def get_configured_providers() -> dict[str, Any]:
                 has_tbl = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='whatsapp_messages'").fetchone()
                 if has_tbl:
                     baileys_msgs = conn.execute("SELECT COUNT(*) FROM whatsapp_messages").fetchone()[0]
-        except Exception:
-            pass
+        except Exception as _exc:
+            logging.getLogger(__name__).debug("%s", _exc)
     return {
         "ok": True,
         "llm": {

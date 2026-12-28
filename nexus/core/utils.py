@@ -1,6 +1,7 @@
 """Shared domain, environment, and utility helpers consolidated across aiDeven."""
 
 from __future__ import annotations
+import logging
 
 import os
 from pathlib import Path
@@ -40,8 +41,8 @@ def read_env_var(name: str, default: str = "", env_path: Path | None = None) -> 
                     if (raw.startswith('"') and raw.endswith('"')) or (raw.startswith("'") and raw.endswith("'")):
                         raw = raw[1:-1]
                     return raw.strip()
-        except OSError:
-            pass
+        except OSError as _exc:
+            logging.getLogger(__name__).debug("%s", _exc)
     return default
 
 

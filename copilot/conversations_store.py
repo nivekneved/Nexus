@@ -8,6 +8,7 @@ SQLite-backed conversation history per contacted client:
 """
 
 from __future__ import annotations
+import logging
 
 import email
 import imaplib
@@ -346,8 +347,8 @@ class ConversationsStore:
                 parsed = json.loads(raw_json)
                 if isinstance(parsed, list):
                     accounts = [a for a in parsed if isinstance(a, dict) and a.get("email") and a.get("password")]
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("%s", _exc)
 
         if not accounts:
             user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
@@ -423,6 +424,6 @@ class ConversationsStore:
                         if inserted:
                             new_replies.append({"from": sender_addr, "subject": subj, "account": acc_email, "company": comp_label})
             except Exception as exc:
-                pass
+                logging.getLogger(__name__).debug("%s", exc)
 
         return {"ok": True, "accounts_synced": len(accounts), "checked": total_checked, "new_replies": len(new_replies), "replies": new_replies}

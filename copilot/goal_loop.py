@@ -6,6 +6,7 @@ backed by `aideven_core.db` (`Objective`, `Task`), `HumanOperatingPolicy`,
 and `deven_mind` persona alignment.
 """
 from __future__ import annotations
+import logging
 
 import json
 import time
@@ -67,8 +68,8 @@ def critique_step_output(
         if isinstance(align, dict) and align.get("ok") and not align.get("aligned", True):
             issues.append(f"Persona alignment warning: {align.get('reason', 'tone/rule mismatch')}")
             score -= 0.15
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     final_score = round(max(0.0, min(1.0, score)), 2)
     passed = final_score >= float(min_score) and len(issues) == 0

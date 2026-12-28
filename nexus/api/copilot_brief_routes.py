@@ -2,6 +2,7 @@
 Morning Brief, Mauritius Morning Paper, RAG Search, Kreol & Copilot Skills/Models/Chat API Router.
 """
 from __future__ import annotations
+import logging
 
 import html as html_mod
 import inspect
@@ -106,8 +107,8 @@ def list_skills() -> dict[str, Any]:
                         "default": str(def_val) if def_val is not None else "",
                         "required": param.default == inspect.Parameter.empty,
                     })
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("%s", _exc)
             tools_dict[t_name] = {"doc": doc, "parameters": params}
         out[name] = {
             "name": name,
@@ -144,8 +145,8 @@ def get_skill_detail(skill_name: str) -> dict[str, Any]:
                     "required": param.default == inspect.Parameter.empty,
                     "type": ann,
                 })
-        except Exception:
-            pass
+        except Exception as _exc:
+            logging.getLogger(__name__).debug("%s", _exc)
         tools_dict[t_name] = {"doc": doc, "full_doc": full_doc, "parameters": params}
     doc_path = Path(info.get("doc_path") or "")
     doc_markdown = ""
@@ -277,8 +278,8 @@ def _load_morning_local_counts() -> tuple[int, int, int]:
     mau_companies = 0
     try:
         mau_companies = ops_repo.count_entities()
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     data_dir = PLATFORM_DIR / "data"
     leads_count = 0
@@ -293,8 +294,8 @@ def _load_morning_local_counts() -> tuple[int, int, int]:
                     leads_count = n
                 else:
                     contacts_count = n
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("%s", _exc)
     return mau_companies, leads_count, contacts_count
 
 
@@ -455,8 +456,8 @@ def mauritius_morning_paper(refresh: bool = False) -> dict[str, Any]:
                                     pub = (el.findtext("pubDate") or el.findtext("published") or "").strip()
                                     if t and len(t) > 12 and not t.lower().startswith("lexpress.mu | toute l'actualité"):
                                         items.append({"title": t, "url": link, "published": pub[:22] if pub else "Today"})
-                            except Exception:
-                                pass
+                            except Exception as _exc:
+                                logging.getLogger(__name__).debug("%s", _exc)
                         if items:
                             used_url = u
                             break

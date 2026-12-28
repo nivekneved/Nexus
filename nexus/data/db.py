@@ -1,6 +1,7 @@
 """Shared SQLite connection and single-result query helpers for nexus/data."""
 
 from __future__ import annotations
+import logging
 
 from contextlib import contextmanager
 from pathlib import Path
@@ -65,5 +66,5 @@ def ensure_mau_wal_and_indexes(db_path: Path | None = None) -> None:
                 "PRAGMA optimize;",
             ):
                 conn.execute(stmt)
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)

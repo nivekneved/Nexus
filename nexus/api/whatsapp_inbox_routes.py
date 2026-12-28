@@ -2,6 +2,7 @@
 WhatsApp Bridge, Unified Inbox, Campaigns & Content Funnel API Router.
 """
 from __future__ import annotations
+import logging
 
 import importlib.util
 import json
@@ -113,8 +114,8 @@ def api_whatsapp_rename_contact(payload: dict[str, str]) -> dict[str, Any]:
         cmap = json.loads(contacts_json.read_text(encoding="utf-8")) if contacts_json.exists() else {}
         cmap[jid] = name
         contacts_json.write_text(json.dumps(cmap, indent=2, ensure_ascii=False), encoding="utf-8")
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return {"ok": True, "updated_rows": updated_rows, "chat_jid": jid, "chat_name": name}
 
 
@@ -157,8 +158,8 @@ def api_whatsapp_sync() -> dict[str, Any]:
                 timeout=20,
             )
             live_ran = True
-        except Exception:
-            pass
+        except Exception as _exc:
+            logging.getLogger(__name__).debug("%s", _exc)
     out = api_whatsapp_messages(limit=300)
     out["live_sync_ran"] = live_ran
     return out
@@ -199,8 +200,8 @@ def api_whatsapp_draft_reply(payload: dict[str, str]) -> dict[str, Any]:
         draft = (res.get("text") or "").strip()
         if draft:
             return {"ok": True, "draft": draft, "source": "ollama"}
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     last_in = next((r["body"] for r in reversed(rows) if r["direction"] == "inbound"), "")
     fallback = f"Hi {name.split()[0]}, thanks for your message! I received it and will get back to you shortly." if last_in else f"Hi {name.split()[0]}, checking in — let me know if you need anything."
     return {"ok": True, "draft": fallback, "source": "deterministic"}

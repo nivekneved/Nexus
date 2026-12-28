@@ -7,6 +7,7 @@ aiDeven Autonomous Inter-Skill Synergy & Self-Healing Engine
 """
 
 from __future__ import annotations
+import logging
 
 import json
 import py_compile
@@ -146,8 +147,8 @@ def _repair_state_and_temp_files() -> list[str]:
                 try:
                     tmp.unlink()
                     auto_fixes.append(f"Removed stale temp file: {tmp.name}")
-                except OSError:
-                    pass
+                except OSError as _exc:
+                    logging.getLogger(__name__).debug("%s", _exc)
     return auto_fixes
 
 
@@ -157,8 +158,8 @@ def _distill_error_lessons(checked_files: int, syntax_errors: list[dict[str, str
         for ln in ERROR_JOURNAL.read_text(encoding="utf-8", errors="ignore").splitlines()[-20:]:
             try:
                 recent_errors.append(json.loads(ln))
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("%s", _exc)
     lessons: list[str] = []
     if recent_errors:
         sources = sorted({e.get("source", "unknown") for e in recent_errors})
@@ -204,8 +205,8 @@ def read_recent_logs(limit: int = 30) -> dict[str, Any]:
         for ln in p.read_text(encoding="utf-8", errors="ignore").splitlines()[-limit:]:
             try:
                 out.append(json.loads(ln))
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("%s", _exc)
         return list(reversed(out))
 
     return {

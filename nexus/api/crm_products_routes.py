@@ -2,6 +2,7 @@
 CRM Clients, Products Catalog, Client-Detail & Transactions Ledger API Router.
 """
 from __future__ import annotations
+import logging
 
 import re
 import shutil
@@ -405,8 +406,8 @@ def intake_client_hub(req: BatchIntakeReq) -> dict[str, Any]:
                     if not clean_email and r_data.get("primary_email"):
                         clean_email = r_data["primary_email"]
                     enriched_count += 1
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("%s", _exc)
 
         crm_write_repo.upsert_entity_intake(clean_name, item.district or "Mauritius", clean_dom, clean_email, clean_phone, db_path=mau_db)
         intaken_count += 1

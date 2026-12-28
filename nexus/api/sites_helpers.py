@@ -1,6 +1,7 @@
 """Helper functions and constants for Client Sites Monitor & Signed Maintenance Switch."""
 
 from __future__ import annotations
+import logging
 
 from datetime import datetime, timezone
 import hashlib
@@ -224,15 +225,15 @@ def _probe_dns_records(domain: str) -> tuple[list[str], str, str, str]:
     try:
         txts = [b"".join(r.strings).decode("utf-8", "ignore") for r in _resolve_dns_record(domain, "TXT")]
         spf = next((t for t in txts if "v=spf1" in t.lower()), "")
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     dmarc = ""
     try:
         txts = [b"".join(r.strings).decode("utf-8", "ignore") for r in _resolve_dns_record(f"_dmarc.{domain}", "TXT")]
         dmarc = next((t for t in txts if "v=dmarc1" in t.lower()), "")
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     return mxs, mx_error, spf, dmarc
 

@@ -1,6 +1,7 @@
 """10 Core Chief-of-Staff & Principal Engineering Functions for aiDeven."""
 
 from __future__ import annotations
+import logging
 
 from datetime import date
 from pathlib import Path
@@ -143,8 +144,8 @@ def verify_dpa_and_secret_hygiene() -> dict[str, Any]:
             low = line.strip().lower()
             if low.endswith((".env", ".key", ".pem", ".db", ".sqlite")) or "whatsapp_auth/" in low:
                 tracked_secrets.append(line.strip())
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return {
         "ok": not missing_patterns and not tracked_secrets,
         "missing_gitignore_patterns": missing_patterns,

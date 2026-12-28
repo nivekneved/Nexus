@@ -7,6 +7,7 @@ aiDeven Executive Morning Brief Service (Lightweight & Mauritius-First)
 """
 
 from __future__ import annotations
+import logging
 
 import time
 from datetime import date, datetime
@@ -165,8 +166,8 @@ def get_mauritius_weather_alerts() -> dict[str, Any]:
             _WEATHER_CACHE["ts"] = now
             _WEATHER_CACHE["data"] = data
             return data
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
 
     return {
         "ok": True,

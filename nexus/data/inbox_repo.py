@@ -1,6 +1,7 @@
 """Repository for WhatsApp messages, blocked contacts, and drip-campaign enrollment counts."""
 
 from __future__ import annotations
+import logging
 
 import json
 from pathlib import Path
@@ -161,8 +162,8 @@ def import_whatsapp_inbox(inbox_json: Path, contacts_json: Path, db_path: Path =
                     )
             _resolve_contact_names(conn, contacts_json)
             conn.commit()
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("%s", _exc)
     return imported
 
 

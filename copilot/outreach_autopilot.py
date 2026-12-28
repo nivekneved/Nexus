@@ -13,6 +13,7 @@ Built-in protections:
 """
 
 from __future__ import annotations
+import logging
 
 import json
 import os
@@ -150,8 +151,8 @@ class OutreachAutopilot:
             self.total_sent = int(d.get("total_sent", 0))
             self.last_run_ts = float(d.get("last_run_ts", 0.0))
             self.recent_runs = list(d.get("recent_runs", []))[-10:]
-        except Exception:
-            pass
+        except Exception as _exc:
+            logging.getLogger(__name__).debug("%s", _exc)
 
     def _save_state(self) -> None:
         STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
