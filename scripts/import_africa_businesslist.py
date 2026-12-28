@@ -18,8 +18,14 @@ DEFAULT_DB = Path(os.environ.get("MAU_DB_PATH") or r"C:\Users\deven\AppData\Loca
 BACKUP_DIR = Path(__file__).resolve().parent.parent / "backups"
 
 SOURCES = [
-    ("Kenya", "254", "https://www.businesslist.co.ke"),
-    ("Nigeria", "234", "https://www.businesslist.com.ng"),
+    ("Kenya",      "254", "https://www.businesslist.co.ke"),
+    ("Nigeria",    "234", "https://www.businesslist.com.ng"),
+    ("Zambia",     "260", "https://www.zambiayp.com"),
+    ("Zimbabwe",   "263", "https://www.zimbabweyp.com"),
+    ("Ethiopia",   "251", "https://www.ethyp.com"),
+    ("Namibia",    "264", "https://www.namibiayp.com"),
+    ("Rwanda",     "250", "https://www.rwandayp.com"),
+    ("Seychelles", "248", "https://www.seychellesyp.com"),
 ]
 _CARD_SPLIT_RE = re.compile(r'<div\s+class="company\b', re.I)
 
@@ -122,12 +128,16 @@ def main() -> None:
     ap.add_argument("--db", type=Path, default=DEFAULT_DB)
     ap.add_argument("--max-pages", type=int, default=2)
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--countries", type=str, default="", help="Comma-separated filter (e.g. Zambia,Zimbabwe)")
     args = ap.parse_args()
+
+    wanted = {c.strip().lower() for c in args.countries.split(",") if c.strip()}
+    active_sources = [s for s in SOURCES if not wanted or s[0].lower() in wanted]
 
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"}
     unique: dict[str, dict[str, str]] = {}
 
-    for country, cc, base_url in SOURCES:
+    for country, cc, base_url in active_sources:
         idx = httpx.get(f"{base_url}/browse-business-directory", timeout=12.0, headers=headers, follow_redirects=True, verify=False)
         if idx.status_code != 200:
             print(f"[{country}] skipped HTTP {idx.status_code}", flush=True)
