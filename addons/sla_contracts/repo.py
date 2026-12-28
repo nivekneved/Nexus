@@ -39,8 +39,13 @@ def get_sla_summary_rows() -> tuple[list[dict[str, Any]], float]:
         conn.row_factory = sqlite3.Row
         ensure_sla_table(conn)
         contracts = [dict(r) for r in conn.execute("SELECT * FROM sla_contracts ORDER BY id DESC").fetchall()]
-        catalog_mrr = float(
-            conn.execute("SELECT COALESCE(SUM(retainer_mur), 0) FROM products_catalog").fetchone()[0] or 0
+        has_catalog = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='products_catalog'"
+        ).fetchone()
+        catalog_mrr = (
+            float(conn.execute("SELECT COALESCE(SUM(retainer_mur), 0) FROM products_catalog").fetchone()[0] or 0)
+            if has_catalog
+            else 0.0
         )
     return contracts, catalog_mrr
 

@@ -23,6 +23,11 @@ def _ebook_sales_metrics(conn: sqlite3.Connection, ebook_id: str, title: str) ->
     tokens = [t for t in [ebook_id.lower(), title.lower()[:28]] if len(t) >= 4]
     if not tokens:
         return {"sales_count": 0, "revenue_mur": 0.0}
+    has_ledger = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='transactions_ledger'"
+    ).fetchone()
+    if not has_ledger:
+        return {"sales_count": 0, "revenue_mur": 0.0}
     rows = conn.execute(
         "SELECT description, amount_mur FROM transactions_ledger"
     ).fetchall()
@@ -44,6 +49,11 @@ def list_ebooks_with_sales() -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     with closing(sqlite3.connect(str(db_path), timeout=5.0)) as conn:
         conn.row_factory = sqlite3.Row
+        has_catalog = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='products_catalog'"
+        ).fetchone()
+        if not has_catalog:
+            return []
         rows = conn.execute(
             f"SELECT id, name, client, type, setup_fee_mur, buyout_mur, domain, status "
             f"FROM products_catalog WHERE {EBOOK_SQL_FILTER} ORDER BY setup_fee_mur DESC, name ASC"

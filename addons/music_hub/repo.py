@@ -36,6 +36,11 @@ def _music_sales_metrics(conn: sqlite3.Connection, title: str) -> dict[str, Any]
     tok = (title or "").strip().lower()
     if len(tok) < 3:
         return {"sales_count": 0, "revenue_mur": 0.0}
+    has_ledger = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='transactions_ledger'"
+    ).fetchone()
+    if not has_ledger:
+        return {"sales_count": 0, "revenue_mur": 0.0}
     rows = conn.execute("SELECT description, amount_mur FROM transactions_ledger").fetchall()
     cnt = 0
     rev = 0.0
