@@ -102,7 +102,7 @@ def _load_or_create_local_token() -> str:
 
 _LOCAL_SESSION_TOKEN = _load_or_create_local_token()
 _SESSION_COOKIE_NAME = "aideven_session"
-_AUTH_EXEMPT_PREFIXES = ("/api/webhooks/",)
+_AUTH_EXEMPT_PREFIXES = ("/api/webhooks/", "/api/health")
 
 
 @app.middleware("http")
@@ -124,19 +124,19 @@ async def _localhost_shield(request: _Request, call_next):
             o_host = (_urlparse(origin).hostname or "").lower()
             if o_host not in _ALLOWED_HOSTS:
                 return _JSONResponse({"ok": False, "error": "Cross-site request blocked"}, status_code=403)
-        if (
-            (_IS_PROD or host != "testserver")
-            and path_lower.startswith("/api/")
-            and not any(path_lower.startswith(p) for p in _AUTH_EXEMPT_PREFIXES)
-        ):
-            cookie_tok = request.cookies.get(_SESSION_COOKIE_NAME, "")
-            header_tok = request.headers.get("x-aideven-token", "")
-            supplied = header_tok or cookie_tok
-            if not supplied or not _secrets.compare_digest(supplied, _LOCAL_SESSION_TOKEN):
-                return _JSONResponse(
-                    {"ok": False, "error": "Unauthorized: open http://127.0.0.1:8000/ first or pass X-AiDeven-Token"},
-                    status_code=401,
-                )
+    if (
+        (_IS_PROD or host != "testserver")
+        and path_lower.startswith("/api/")
+        and not any(path_lower.startswith(p) for p in _AUTH_EXEMPT_PREFIXES)
+    ):
+        cookie_tok = request.cookies.get(_SESSION_COOKIE_NAME, "")
+        header_tok = request.headers.get("x-aideven-token", "")
+        supplied = header_tok or cookie_tok
+        if not supplied or not _secrets.compare_digest(supplied, _LOCAL_SESSION_TOKEN):
+            return _JSONResponse(
+                {"ok": False, "error": "Unauthorized: open http://127.0.0.1:8000/ first or pass X-AiDeven-Token"},
+                status_code=401,
+            )
     response = await call_next(request)
     if request.url.path.startswith("/output/products/"):
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
@@ -159,8 +159,16 @@ app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 
 def _init_mau_db_wal() -> None:
+    from nexus.core.db_path import get_mau_db_path
     from nexus.data.db import ensure_mau_wal_and_indexes
-    ensure_mau_wal_and_indexes(ROOT_DIR / "local_ai" / "mau.db")
+    from nexus.data.migrations import run_db_migrations
+
+    db_path = get_mau_db_path()
+    ensure_mau_wal_and_indexes(db_path)
+    try:
+        run_db_migrations(db_path=db_path, create_backup=False)
+    except Exception as exc:
+        log_error("startup.migrations", str(exc))
 
 
 _init_mau_db_wal()
@@ -212,7 +220,8 @@ try:
     from local_ai.app import app as mau_ai_app
     app.mount("/local-ai", mau_ai_app)
     MAU_MOUNTED = True
-except Exception:
+except Exception as exc:
+    log_error("startup.mount_local_ai", str(exc))
     MAU_MOUNTED = False
 
 

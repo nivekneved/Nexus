@@ -92,6 +92,7 @@ def upsert_ebook(
     buyout_mur: float,
     checkout_url: str,
     status: str,
+    owner: str = "",
 ) -> None:
     """Create or replace a proprietary ebook or lead magnet in products_catalog."""
     db_path = get_mau_db_path()
@@ -103,7 +104,7 @@ def upsert_ebook(
             (
                 slug,
                 title,
-                "Deven Pawaray",
+                owner,
                 category,
                 float(price_mur),
                 0.0,

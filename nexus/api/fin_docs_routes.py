@@ -102,17 +102,23 @@ def delete_fin_doc_api(req: FinDocDeleteReq) -> dict[str, Any]:
 @router.post("/api/payments/chaser-draft")
 def generate_chaser_draft_api(req: ChaserDraftReq) -> dict[str, Any]:
     """Generate a gallant, dignified overdue payment reminder (English/French)."""
-    juice_link = f"mcbjuice://pay?phone=+23058169420&amount={req.amount_mur}&ref={req.invoice_number}"
+    from nexus.core.tenant_config import get_juice_phone, get_operator_name
+
+    phone = get_juice_phone()
+    signer = get_operator_name() or "Accounts Team"
+    juice_link = f"mcbjuice://pay?phone={phone}&amount={req.amount_mur}&ref={req.invoice_number}" if phone else ""
+    juice_en = f"MCB Juice ({phone}, Ref: {req.invoice_number}) or " if phone else ""
+    juice_fr = f"MCB Juice ({phone}, Réf : {req.invoice_number}) ou " if phone else ""
 
     if req.days_overdue <= 3:
-        en_msg = f"Dear {req.client_name} Direction,\n\nI hope this message finds you well.\n\nThis is a courteous note to confirm whether Invoice #{req.invoice_number} (Rs {req.amount_mur:,.2f} MUR) has been scheduled for settlement on your end.\n\nFor your convenience, you may settle via MCB Juice (+230 5816 9420, Ref: {req.invoice_number}) or bank transfer.\n\nRespectfully,\nKaruna Deven Pawaray"
-        fr_msg = f"Monsieur/Madame {req.client_name},\n\nJ'espère que ce message vous trouve en bonne santé.\n\nJe me permets de vous rappeler avec courtoisie le règlement de la facture n° {req.invoice_number} d'un montant de Rs {req.amount_mur:,.2f} MUR.\n\nVous pouvez régler via MCB Juice (+230 5816 9420, Réf : {req.invoice_number}) ou virement bancaire.\n\nRespectueusement,\nKaruna Deven Pawaray"
+        en_msg = f"Dear {req.client_name} Direction,\n\nI hope this message finds you well.\n\nThis is a courteous note to confirm whether Invoice #{req.invoice_number} (Rs {req.amount_mur:,.2f} MUR) has been scheduled for settlement on your end.\n\nFor your convenience, you may settle via {juice_en}bank transfer.\n\nRespectfully,\n{signer}"
+        fr_msg = f"Monsieur/Madame {req.client_name},\n\nJ'espère que ce message vous trouve en bonne santé.\n\nJe me permets de vous rappeler avec courtoisie le règlement de la facture n° {req.invoice_number} d'un montant de Rs {req.amount_mur:,.2f} MUR.\n\nVous pouvez régler via {juice_fr}virement bancaire.\n\nRespectueusement,\n{signer}"
     elif req.days_overdue <= 14:
-        en_msg = f"Dear {req.client_name} Direction,\n\nI hope you are having a productive week.\n\nFollowing up on Invoice #{req.invoice_number} (Rs {req.amount_mur:,.2f} MUR), our record shows payment is currently pending.\n\nWe continue to maintain your site SLA and backups without interruption. Kindly confirm when settlement can be expected this week.\n\nRespectfully,\nKaruna Deven Pawaray"
-        fr_msg = f"Monsieur/Madame {req.client_name},\n\nSuite à notre facture n° {req.invoice_number} (Rs {req.amount_mur:,.2f} MUR), nos registres indiquent que le règlement est en attente.\n\nNous continuons d'assurer la maintenance et les sauvegardes de votre site sans interruption. Merci de me confirmer la date de règlement cette semaine.\n\nRespectueusement,\nKaruna Deven Pawaray"
+        en_msg = f"Dear {req.client_name} Direction,\n\nI hope you are having a productive week.\n\nFollowing up on Invoice #{req.invoice_number} (Rs {req.amount_mur:,.2f} MUR), our record shows payment is currently pending.\n\nWe continue to maintain your site SLA and backups without interruption. Kindly confirm when settlement can be expected this week.\n\nRespectfully,\n{signer}"
+        fr_msg = f"Monsieur/Madame {req.client_name},\n\nSuite à notre facture n° {req.invoice_number} (Rs {req.amount_mur:,.2f} MUR), nos registres indiquent que le règlement est en attente.\n\nNous continuons d'assurer la maintenance et les sauvegardes de votre site sans interruption. Merci de me confirmer la date de règlement cette semaine.\n\nRespectueusement,\n{signer}"
     else:
-        en_msg = f"Dear {req.client_name} Direction,\n\nI hope you are well.\n\nInvoice #{req.invoice_number} (Rs {req.amount_mur:,.2f} MUR) is now {req.days_overdue} days past due.\n\nTo maintain fiscal clarity while protecting our scheduling bandwidth, non-critical feature releases will pause until settlement is confirmed. Uptime and security monitoring remain 100% active.\n\nRespectfully,\nKaruna Deven Pawaray"
-        fr_msg = f"Monsieur/Madame {req.client_name},\n\nLa facture n° {req.invoice_number} (Rs {req.amount_mur:,.2f} MUR) présente un retard de {req.days_overdue} jours.\n\nAfin de préserver notre organisation, les nouveaux développements sont suspendus jusqu'à confirmation du règlement. La surveillance de votre site reste pleinement active.\n\nRespectueusement,\nKaruna Deven Pawaray"
+        en_msg = f"Dear {req.client_name} Direction,\n\nI hope you are well.\n\nInvoice #{req.invoice_number} (Rs {req.amount_mur:,.2f} MUR) is now {req.days_overdue} days past due.\n\nTo maintain fiscal clarity while protecting our scheduling bandwidth, non-critical feature releases will pause until settlement is confirmed. Uptime and security monitoring remain 100% active.\n\nRespectfully,\n{signer}"
+        fr_msg = f"Monsieur/Madame {req.client_name},\n\nLa facture n° {req.invoice_number} (Rs {req.amount_mur:,.2f} MUR) présente un retard de {req.days_overdue} jours.\n\nAfin de préserver notre organisation, les nouveaux développements sont suspendus jusqu'à confirmation du règlement. La surveillance de votre site reste pleinement active.\n\nRespectueusement,\n{signer}"
 
     return {
         "ok": True,
@@ -230,6 +236,9 @@ def api_generate_contract(req: ContractReq) -> dict[str, Any]:
     file_name = f"{req.contract_type.upper()}_{req.client_name.replace(' ', '_')}_{ts}.md"
     file_path = out_dir / file_name
 
+    from nexus.core.tenant_config import get_operator_name
+
+    signer = get_operator_name() or "Authorized Signatory"
     content = f"""# OFFICIAL LEGAL AGREEMENT
 **Client:** {req.client_name}
 **Agreement Type:** {req.contract_type.upper()}
@@ -245,7 +254,7 @@ Both parties agree to strict non-disclosure and full compliance with the Data Pr
 
 ## 3. Execution & Signatures
 ___________________________      ___________________________
-Karuna Deven Pawaray             {req.client_name}
+{signer:<33}{req.client_name}
 (Executive Architect)            (Authorized Signatory)
 """
     file_path.write_text(content, encoding="utf-8")

@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from addons.ebooks_hub import repo
 from addons.ebooks_hub.tools import build_ebook_funnel, resolve_ebook_assets
 from nexus.core.http_pool import http_get
+from nexus.core.tenant_config import get_juice_phone, get_operator_name
 from services.gumroad_mcp_client import GumroadMCPClient
 
 router = APIRouter(prefix="/api/addons/ebooks_hub", tags=["ebooks_hub"])
@@ -64,9 +65,10 @@ def api_ebooks_catalog() -> dict[str, Any]:
         assets = resolve_ebook_assets(item["id"])
         price_mur = float(item.get("setup_fee_mur") or 0)
         slug_ref = re.sub(r"[^A-Z0-9]", "", item["id"].upper())[:10] or "EBOOK"
+        juice_phone = get_juice_phone()
         mcb_juice = (
-            f"mcbjuice://pay?phone=+23058169420&amount={int(price_mur)}&ref={slug_ref}"
-            if price_mur > 0
+            f"mcbjuice://pay?phone={juice_phone}&amount={int(price_mur)}&ref={slug_ref}"
+            if (price_mur > 0 and juice_phone)
             else ""
         )
         item.update({
@@ -130,6 +132,7 @@ def api_ebooks_create(req: EbookCreateReq) -> dict[str, Any]:
         buyout_mur=float(req.buyout_mur),
         checkout_url=req.checkout_url.strip(),
         status=req.status.strip() or "Online",
+        owner=get_operator_name(),
     )
     return {"ok": True, "id": slug, "title": req.title.strip(), "price_mur": float(req.price_mur)}
 

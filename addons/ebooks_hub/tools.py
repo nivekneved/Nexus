@@ -3,11 +3,12 @@ Tools for Ebooks & Digital IP Hub Addon.
 """
 from __future__ import annotations
 
-from pathlib import Path
+import os
 import time
 from typing import Any
 
 from nexus.core.db_path import ROOT_DIR
+from nexus.core.tenant_config import get_juice_phone, get_settlement_line
 
 _FOLDER_ALIASES: dict[str, str] = {
     "nine_swallow_nutrition_guide": "nine_swallow_guide",
@@ -32,25 +33,29 @@ def resolve_ebook_assets(ebook_id: str) -> dict[str, str]:
 
 
 def build_ebook_funnel(ebook_title: str, price_usd: float = 15.0) -> dict[str, Any]:
-    """Generate a 5-day email sales sequence and dual Gumroad + MCB Juice checkout links."""
+    """Generate a 5-day email sales sequence and tenant-configured checkout links."""
     clean_t = (ebook_title or "").strip()
     price_mur = round(float(price_usd) * 46.0, 2)
     slug = clean_t.lower().replace(" ", "_")
     ref = "".join(ch for ch in clean_t.upper() if ch.isalnum())[:10] or "EBOOK"
+    gumroad_user = (os.getenv("GUMROAD_STORE_SLUG") or "").strip()
+    gumroad_url = f"https://{gumroad_user}.gumroad.com/l/{slug}" if gumroad_user else ""
+    juice_phone = get_juice_phone()
+    mcb_juice = f"mcbjuice://pay?phone={juice_phone}&amount={int(price_mur)}&ref={ref}" if (price_mur > 0 and juice_phone) else ""
     return {
         "ok": True,
         "ebook_title": clean_t,
         "price_usd": float(price_usd),
         "price_mur": price_mur,
         "checkout_links": {
-            "gumroad": f"https://devenpawaray.gumroad.com/l/{slug}",
-            "mcb_juice": f"mcbjuice://pay?phone=+23058169420&amount={int(price_mur)}&ref={ref}" if price_mur > 0 else "",
+            "gumroad": gumroad_url,
+            "mcb_juice": mcb_juice,
         },
-        "mcb_settlement": "Pamela Pawaray · Acc 000450431134 · SWIFT MCBLMUMU",
+        "mcb_settlement": get_settlement_line(),
         "email_funnel_5day": [
             {"day": 1, "subject": f"Welcome: Your {clean_t} PDF & Checklist"},
-            {"day": 3, "subject": f"How Mauritian operators apply {clean_t} in 15 minutes"},
-            {"day": 5, "subject": f"Final step: Full playbook + 1-click MCB Juice / Gumroad access"},
+            {"day": 3, "subject": f"How operators apply {clean_t} in 15 minutes"},
+            {"day": 5, "subject": f"Final step: Full playbook + instant checkout access"},
         ],
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }

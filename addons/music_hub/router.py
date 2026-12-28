@@ -34,7 +34,7 @@ def _probe_music_url(url: str) -> dict[str, Any]:
 class MusicReleaseSaveReq(BaseModel):
     id: str = ""
     title: str = Field(min_length=1)
-    artist: str = "The Hypercubes"
+    artist: str = ""
     format: str = "Album"
     release_date: str = ""
     status: str = "Draft"
@@ -60,7 +60,7 @@ def api_music_catalog() -> dict[str, Any]:
         "delivered_count": delivered,
         "in_review_count": in_review,
         "draft_count": drafts,
-        "royalties": {"balance_usd": 3.00, "pay_point_usd": 11.00, "total_earnings_usd": 235.88},
+        "royalties": {"balance_usd": 0.0, "pay_point_usd": 0.0, "total_earnings_usd": 0.0},
         "releases": releases,
     }
 
