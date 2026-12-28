@@ -17,48 +17,7 @@ from nexus.data import sites_repo
 
 MAU_DB = get_mau_db_path()
 
-DEFAULT_CLIENT_SITES: tuple[dict[str, str], ...] = (
-    {
-        "slug": "travellounge",
-        "name": "Travel Lounge Web App",
-        "domain": "travellounge.mu",
-        "url": "https://travellounge.mu",
-        "health_url": "https://travellounge.mu",
-        "control_url": "",
-        "stack": "nextjs",
-        "secret_env_key": "SITE_SECRET_TRAVELLOUNGE",
-    },
-    {
-        "slug": "travellounge-whatsapp",
-        "name": "Travel Lounge WhatsApp Flight AI",
-        "domain": "whatsapp-flight-addon.onrender.com",
-        "url": "https://whatsapp-flight-addon.onrender.com",
-        "health_url": "https://whatsapp-flight-addon.onrender.com/diagnostics",
-        "control_url": "",
-        "stack": "node",
-        "secret_env_key": "SITE_SECRET_TRAVELLOUNGE_WA",
-    },
-    {
-        "slug": "med360",
-        "name": "Med360",
-        "domain": "med360.mu",
-        "url": "https://med360.mu",
-        "health_url": "https://med360.mu",
-        "control_url": "",
-        "stack": "web",
-        "secret_env_key": "SITE_SECRET_MED360",
-    },
-    {
-        "slug": "ennrevennsourir",
-        "name": "ERES — ADIT Foundation",
-        "domain": "ennrevennsourir.org",
-        "url": "https://ennrevennsourir.vercel.app",
-        "health_url": "https://ennrevennsourir.vercel.app",
-        "control_url": "",
-        "stack": "nextjs",
-        "secret_env_key": "SITE_SECRET_ERES",
-    },
-)
+DEFAULT_CLIENT_SITES: tuple[dict[str, str], ...] = ()
 
 # In-memory state for local test-switch verification endpoint
 _TEST_SWITCH_STATE: dict[str, Any] = {

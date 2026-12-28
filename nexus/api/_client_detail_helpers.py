@@ -50,10 +50,6 @@ def _load_product_row(
         head = t.split("(")[0].split("—")[0].split(".")[0].strip()
         if head and len(head) >= 3 and head not in terms:
             terms.append(head)
-    if pid == "travellounge":
-        for extra in ("leena", "pravin", "jhugroo", "jughroo", "jugroo", "travellounge", "aurelie", "sales9"):
-            if extra not in terms:
-                terms.append(extra)
     return primary_product, c_query, d_query, terms
 
 
@@ -193,90 +189,54 @@ def _build_next_payment(
 ) -> dict[str, Any]:
     """Compute next expected payment date, amount, cadence, and note for a client product."""
     retainer_val = float((primary_product or {}).get("retainer_mur") or 0)
-    pitch_text = f"{(primary_product or {}).get('pitch_en') or ''} {datasheet_parsed.get('subtitle') or ''}".lower()
-    if pid == "ennrevennsourir" or "jan 2027" in pitch_text:
-        return {
-            "expected_date": "Jan 2027",
-            "expected_amount_mur": retainer_val or 8400.0,
-            "cadence": "Monthly SLA Retainer (2026 Settled in Full)",
-            "note": f"2026 settled in full (Rs {total_paid_mur:,.0f} MUR across {tx_count} payments). Next maintenance due Jan 2027.",
-        }
-    if pid == "travellounge":
-        remaining_scope = max(0.0, 267000.0 - total_paid_mur)
-        return {
-            "expected_date": f"Rs {remaining_scope:,.0f} Scope Balance · 15h/yr Free Maint. EXCEEDED",
-            "expected_amount_mur": remaining_scope,
-            "cadence": "Free 15h/yr Exceeded (since 12-09-2026) · Pay-As-You-Go",
-            "note": f"Year 1 Scope: Rs 267,000 MUR (Web+Apps Rs 200k, WhatsApp AI Rs 40k, Gemini AI API Rs 12k — ALREADY PAID, Supabase Pro + 5GB Rs 15k). Verified Paid: Rs {total_paid_mur:,.0f} MUR ({tx_count} MCB payments). Remaining balance: Rs {remaining_scope:,.0f} MUR.",
-        }
-    if pid == "med360":
-        return {
-            "expected_date": "On-Demand (2026 Settled)",
-            "expected_amount_mur": 0.0,
-            "cadence": "Pay-As-You-Go Maintenance",
-            "note": "All 2026 payments settled. Next billing triggers on requested feature/support work.",
-        }
+    setup_fee = float((primary_product or {}).get("setup_fee_mur") or 0)
+    balance = max(0.0, setup_fee - total_paid_mur)
     if retainer_val > 0:
         return {
-            "expected_date": "Jan 2027",
+            "expected_date": "Next Billing Cycle",
             "expected_amount_mur": retainer_val,
-            "cadence": "Monthly Retainer",
-            "note": f"Recurring monthly SLA retainer of Rs {retainer_val:,.0f} MUR.",
+            "cadence": "Monthly SLA Retainer",
+            "note": f"Recurring monthly SLA retainer of Rs {retainer_val:,.0f} MUR. Verified paid: Rs {total_paid_mur:,.0f} MUR ({tx_count} payments).",
+        }
+    if balance > 0:
+        return {
+            "expected_date": f"Rs {balance:,.0f} Balance",
+            "expected_amount_mur": balance,
+            "cadence": "Milestone / Scope Balance",
+            "note": f"Configured scope fee: Rs {setup_fee:,.0f} MUR. Verified paid: Rs {total_paid_mur:,.0f} MUR ({tx_count} payments). Remaining balance: Rs {balance:,.0f} MUR.",
         }
     return {
         "expected_date": "Pay-As-You-Go",
         "expected_amount_mur": 0.0,
         "cadence": "Per-Project / On-Demand",
-        "note": "No fixed monthly retainer; billed per milestone or add-on.",
+        "note": f"No open balance or fixed retainer. Verified paid: Rs {total_paid_mur:,.0f} MUR ({tx_count} payments).",
     }
 
 
 def _build_growth_proposals(
-    pid: str,
+    _pid: str,
     primary_product: dict[str, Any] | None,
     datasheet_parsed: dict[str, Any],
 ) -> list[dict[str, str]]:
-    """Return tailored growth/upsell proposals for the client product."""
+    """Return generic growth/upsell proposals tailored to the product's tech stack."""
     stack_list = datasheet_parsed.get("stack_chips") or []
     stack_label = ", ".join(stack_list) if stack_list else ((primary_product or {}).get("tech_stack") or "Existing Web Stack")
-    proposals_by_pid: dict[str, list[tuple[str, str, str]]] = {
-        "ennrevennsourir": [
-            ("1-Click MCB Juice & Instant QR Donation Tiers", "Higher Conversion", f"Add sticky Donate CTAs with preset MUR tiers (Rs 250 / Rs 500 / Rs 1,500 / Rs 5,000) and instant MCB Juice QR + automated WhatsApp/email thank-you receipts directly on {stack_label}."),
-            ("Recurring Monthly Micro-Donor Club ('Sponsor a Smile')", "Predictable NGO Cashflow", "Convert one-time donors into recurring monthly supporters (Rs 200–1,000/mo) tracked in Supabase with automated monthly impact summaries."),
-            ("Corporate CSR Partner Portal & Tax-Ready Impact Certificates", "Larger B2B Donations", "Launch a dedicated Mauritian CSR Sponsor page with downloadable donation certificates, sponsor logo wall, and transparent project fund allocation."),
-            ("Live Cause Thermometers & 1-Tap WhatsApp Share Cards", "Organic Viral Reach", "Display real-time fundraising progress bars per community drive (food packs, school kits) with dynamic OpenGraph cards for WhatsApp/Facebook sharing."),
-        ],
-        "med360": [
-            ("Pre-Paid Teleconsultation & Deposit Booking", "Zero No-Shows", f"Collect consultation deposits via MCB Juice/card before confirming slots on {stack_label}."),
-            ("Automated WhatsApp Follow-Up & Chronic Care Recall", "Repeat Patient Visits", "Send DPA-2017 compliant check-up reminders and lab-result notifications to boost patient retention."),
-            ("Corporate Wellness & Annual Screening Packages", "B2B Retainer Revenue", "Offer Mauritian SMEs bundled annual medical check-up portals billed per employee batch."),
-        ],
-        "travellounge": [
-            ("WhatsApp Abandoned-Quote Recovery & Auto-Follow-Up", "More Confirmed Bookings", "Automatically follow up on unbooked GolIBE flight/hotel inquiries with live fare updates and 1-tap MCB Juice deposit links."),
-            ("Seasonal Rodrigues & Outbound Flash-Deal Landing Cards", "Higher Seasonal Volume", "Promote high-margin seasonal packages with direct WhatsApp Flight Concierge handoff."),
-        ],
-    }
-    default_items = [
-        ("Direct Checkout & Bundle Upsell", "Higher Average Order Value", f"Bundle complementary products on {stack_label} with 1-click MCB Juice / Gumroad checkout."),
-        ("Lead Capture & Automated Social Proof", "More Repeat Buyers", "Collect buyer WhatsApp/email opt-ins for launch announcements and seasonal promos."),
+    items = [
+        ("Monthly SLA & Uptime Monitoring Retainer", "Predictable Cashflow", f"Offer proactive monitoring, backups, and security updates on {stack_label}."),
+        ("Direct Checkout & Bundle Upsell", "Higher Average Order Value", f"Bundle complementary services on {stack_label} with 1-click checkout links."),
+        ("Lead Capture & Automated Follow-Up", "More Repeat Buyers", "Collect customer opt-ins for launch announcements and renewal reminders."),
     ]
-    items = proposals_by_pid.get(pid, default_items)
     return [{"title": t, "impact": i, "detail": d} for t, i, d in items]
 
 
 def _compute_contract_balance(
-    pid: str,
+    _pid: str,
     primary_product: dict[str, Any] | None,
     total_paid_mur: float,
 ) -> tuple[float, float]:
-    """Compute total contract value and remaining balance in MUR."""
+    """Compute total contract value and remaining balance in MUR from DB fields."""
     setup_fee = float((primary_product or {}).get("setup_fee_mur") or 0)
-    if pid == "travellounge":
-        total_contract_mur = 267000.0
-    elif pid in ("ennrevennsourir", "med360"):
-        total_contract_mur = total_paid_mur if total_paid_mur > 0 else setup_fee
-    else:
-        total_contract_mur = max(total_paid_mur, setup_fee)
+    total_contract_mur = max(total_paid_mur, setup_fee)
     return total_contract_mur, max(0.0, total_contract_mur - total_paid_mur)
 
 

@@ -51,12 +51,8 @@ def list_registered_products() -> list[dict[str, Any]]:
         rows = conn.execute(
             """SELECT * FROM products_catalog
                ORDER BY CASE
-                   WHEN id = 'ennrevennsourir' THEN 1
-                   WHEN id = 'travellounge' THEN 2
-                   WHEN id = 'whatsapp_flight_enquiry_booking' THEN 3
-                   WHEN id = 'med360' THEN 4
-                   WHEN LOWER(COALESCE(type, '')) LIKE '%web app%' THEN 5
-                   ELSE 10
+                   WHEN LOWER(COALESCE(type, '')) LIKE '%web app%' THEN 1
+                   ELSE 2
                END, rowid ASC"""
         ).fetchall()
         return [dict(r) for r in rows]
