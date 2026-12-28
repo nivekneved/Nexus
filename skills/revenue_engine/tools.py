@@ -51,20 +51,14 @@ def score_opportunity(
         "is_viable": total_score >= 7.0
     }
 
-def generate_landing_page(
+def _render_landing_page_html(
     offer_name: str,
     price_mur: float,
     value_proposition: str,
-    target_audience: str
-) -> Dict[str, Any]:
-    """
-    Generates a functional, clean HTML landing page tailored to the 'JARVIS' dark aesthetic.
-    Produces an actual file, fulfilling the 'no mock' directive.
-    """
-    filename = f"{offer_name.lower().replace(' ', '_')}.html"
-    filepath = OUTPUT_DIR / filename
-
-    html = f"""<!DOCTYPE html>
+    target_audience: str,
+) -> str:
+    """Render the dark-aesthetic HTML landing page markup for an offer."""
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -157,7 +151,27 @@ def generate_landing_page(
 </html>
 """
 
-    filepath.write_text(html, encoding='utf-8')
+
+def _write_landing_page_file(offer_name: str, html_content: str) -> Path:
+    """Write rendered landing page HTML into OUTPUT_DIR and return the file path."""
+    filename = f"{offer_name.lower().replace(' ', '_')}.html"
+    filepath = OUTPUT_DIR / filename
+    filepath.write_text(html_content, encoding='utf-8')
+    return filepath
+
+
+def generate_landing_page(
+    offer_name: str,
+    price_mur: float,
+    value_proposition: str,
+    target_audience: str
+) -> Dict[str, Any]:
+    """
+    Generates a functional, clean HTML landing page tailored to the 'JARVIS' dark aesthetic.
+    Produces an actual file, fulfilling the 'no mock' directive.
+    """
+    html = _render_landing_page_html(offer_name, price_mur, value_proposition, target_audience)
+    filepath = _write_landing_page_file(offer_name, html)
 
     return {
         "ok": True,

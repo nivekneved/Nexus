@@ -1,0 +1,14 @@
+{
+  "id": "job_applications",
+  "name": "Executive Job Applications Desk",
+  "version": "1.0.0",
+  "category": "Intelligence & Ops",
+  "description": "Executive career pipeline tracker, cover letter generator, and 90-day brief factory.",
+  "enabled": true,
+  "icon": "📥",
+  "menu_group": "grp-aux",
+  "workspace_id": "ws-job-applications",
+  "workspaces": ["ws-job-applications"],
+  "router_file": "",
+  "tools_file": ""
+}

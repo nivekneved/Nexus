@@ -180,24 +180,9 @@ def _sign_binance_query(params: dict[str, Any], secret: str) -> str:
     sig = hmac.new(secret.encode("utf-8"), qs.encode("utf-8"), hashlib.sha256).hexdigest()
     return f"{qs}&signature={sig}"
 
-def get_binance_portfolio(usd_to_mur: float = 46.0) -> dict[str, Any]:
-    """Strictly READ-ONLY Binance Spot Portfolio Tracker (GET /api/v3/account + public prices + openOrders). Zero trade/withdrawal endpoints."""
+def _fetch_binance_account_snapshot(base_url: str, api_key: str, api_secret: str) -> dict[str, Any]:
+    """Fetch read-only Binance account, 24h ticker map, and open spot orders."""
     import httpx
-
-    api_key = (os.getenv("BINANCE_API_KEY") or "").strip()
-    api_secret = (os.getenv("BINANCE_API_SECRET") or "").strip()
-    base_url = (os.getenv("BINANCE_BASE_URL") or "https://api.binance.com").rstrip("/")
-
-    if not api_key or not api_secret:
-        return {
-            "ok": False,
-            "configured": False,
-            "mode": "READ_ONLY_NON_CUSTODIAL",
-            "message": "Binance Read-Only API keys not configured yet. Add BINANCE_API_KEY and BINANCE_API_SECRET (with ONLY 'Enable Reading' checked) to aiDeven/.env.",
-            "holdings": [],
-            "total_usdt": 0.0,
-            "total_mur": 0.0,
-        }
 
     headers = {"X-MBX-APIKEY": api_key}
     ts = int(time.time() * 1000)
@@ -207,15 +192,9 @@ def get_binance_portfolio(usd_to_mur: float = 46.0) -> dict[str, Any]:
         with httpx.Client(timeout=15.0) as client:
             r_acct = client.get(f"{base_url}/api/v3/account?{acct_qs}", headers=headers)
             if r_acct.status_code != 200:
-                return {
-                    "ok": False,
-                    "configured": True,
-                    "mode": "READ_ONLY_NON_CUSTODIAL",
-                    "error": f"Binance HTTP {r_acct.status_code}: {r_acct.text[:220]}",
-                }
+                return {"ok": False, "error": f"Binance HTTP {r_acct.status_code}: {r_acct.text[:220]}"}
             acct = r_acct.json()
 
-            # Public 24h prices (no auth needed)
             r_px = client.get(f"{base_url}/api/v3/ticker/24hr")
             px_map: dict[str, tuple[float, float]] = {}
             if r_px.status_code == 200:
@@ -226,36 +205,45 @@ def get_binance_portfolio(usd_to_mur: float = 46.0) -> dict[str, Any]:
                     except ValueError:
                         continue
 
-            # Open Spot Orders (strictly GET)
             ord_qs = _sign_binance_query({"timestamp": int(time.time() * 1000), "recvWindow": 10000}, api_secret)
             r_ord = client.get(f"{base_url}/api/v3/openOrders?{ord_qs}", headers=headers)
             open_orders = r_ord.json() if r_ord.status_code == 200 and isinstance(r_ord.json(), list) else []
     except Exception as exc:
-        return {"ok": False, "configured": True, "mode": "READ_ONLY_NON_CUSTODIAL", "error": str(exc)}
+        return {"ok": False, "error": str(exc)}
 
+    return {"ok": True, "acct": acct, "px_map": px_map, "open_orders": open_orders}
+
+
+def _price_binance_asset(asset: str, px_map: dict[str, tuple[float, float]]) -> tuple[float, float]:
+    """Resolve spot USDT price and 24h change percentage for a Binance asset."""
     stables = {"USDT", "USDC", "FDUSD", "BUSD", "TUSD", "DAI", "USD"}
+    if asset in stables:
+        return 1.0, 0.0
+    if f"{asset}USDT" in px_map:
+        return px_map[f"{asset}USDT"]
+    if f"{asset}USDC" in px_map:
+        return px_map[f"{asset}USDC"]
+    if f"{asset}BTC" in px_map and "BTCUSDT" in px_map:
+        btc_p, chg = px_map[f"{asset}BTC"]
+        return btc_p * px_map["BTCUSDT"][0], chg
+    return 0.0, 0.0
+
+
+def _build_binance_holdings(
+    balances: list[dict[str, Any]], px_map: dict[str, tuple[float, float]]
+) -> tuple[list[dict[str, Any]], float]:
+    """Compute sorted non-dust holdings with USDT valuations and allocation percentages."""
     holdings: list[dict[str, Any]] = []
     total_usdt = 0.0
 
-    for bal in acct.get("balances", []):
+    for bal in balances:
         asset = str(bal.get("asset") or "").upper()
         free = float(bal.get("free") or 0.0)
         locked = float(bal.get("locked") or 0.0)
         qty = free + locked
         if qty <= 0:
             continue
-        if asset in stables:
-            price, chg = 1.0, 0.0
-        elif f"{asset}USDT" in px_map:
-            price, chg = px_map[f"{asset}USDT"]
-        elif f"{asset}USDC" in px_map:
-            price, chg = px_map[f"{asset}USDC"]
-        elif f"{asset}BTC" in px_map and "BTCUSDT" in px_map:
-            btc_p, chg = px_map[f"{asset}BTC"]
-            price = btc_p * px_map["BTCUSDT"][0]
-        else:
-            price, chg = 0.0, 0.0
-
+        price, chg = _price_binance_asset(asset, px_map)
         val_usdt = qty * price
         if val_usdt < 0.01 and qty < 1e-6:
             continue
@@ -275,6 +263,39 @@ def get_binance_portfolio(usd_to_mur: float = 46.0) -> dict[str, Any]:
     holdings.sort(key=lambda x: x["value_usdt"], reverse=True)
     for h in holdings:
         h["allocation_pct"] = round((h["value_usdt"] / total_usdt) * 100.0, 2) if total_usdt > 0 else 0.0
+    return holdings, total_usdt
+
+
+def get_binance_portfolio(usd_to_mur: float = 46.0) -> dict[str, Any]:
+    """Strictly READ-ONLY Binance Spot Portfolio Tracker (GET /api/v3/account + public prices + openOrders). Zero trade/withdrawal endpoints."""
+    api_key = (os.getenv("BINANCE_API_KEY") or "").strip()
+    api_secret = (os.getenv("BINANCE_API_SECRET") or "").strip()
+    base_url = (os.getenv("BINANCE_BASE_URL") or "https://api.binance.com").rstrip("/")
+
+    if not api_key or not api_secret:
+        return {
+            "ok": False,
+            "configured": False,
+            "mode": "READ_ONLY_NON_CUSTODIAL",
+            "message": "Binance Read-Only API keys not configured yet. Add BINANCE_API_KEY and BINANCE_API_SECRET (with ONLY 'Enable Reading' checked) to aiDeven/.env.",
+            "holdings": [],
+            "total_usdt": 0.0,
+            "total_mur": 0.0,
+        }
+
+    snap = _fetch_binance_account_snapshot(base_url, api_key, api_secret)
+    if not snap.get("ok"):
+        return {
+            "ok": False,
+            "configured": True,
+            "mode": "READ_ONLY_NON_CUSTODIAL",
+            "error": snap.get("error", "Unknown Binance error"),
+        }
+
+    acct = snap["acct"]
+    px_map = snap["px_map"]
+    open_orders = snap["open_orders"]
+    holdings, total_usdt = _build_binance_holdings(acct.get("balances", []), px_map)
 
     return {
         "ok": True,
@@ -390,34 +411,26 @@ def screen_binance_spot(
         "results": rows,
     }
 
-def backtest_binance_spot(
-    symbol: str = "BTCUSDT",
-    fast_window: int = 10,
-    slow_window: int = 30,
-    interval: str = "1d",
-    limit: int = 180,
-    slippage_bps: float = 10.0,
-) -> dict[str, Any]:
-    """Spot-Only, Long-Only Binance SMA Crossover Backtester returning Sharpe, Max Drawdown, Win Rate, and SVG-ready Equity Curves."""
+def _fetch_binance_klines(
+    base_url: str, symbol: str, interval: str, limit: int
+) -> tuple[list[float], list[str], str | None]:
+    """Fetch public Binance spot klines and return (closes, dates, error)."""
     import httpx
 
-    base_url = (os.getenv("BINANCE_BASE_URL") or "https://api.binance.com").rstrip("/")
-    sym = symbol.strip().upper()
-    fw = max(2, int(fast_window))
-    sw = max(fw + 2, int(slow_window))
-    lim = max(sw + 20, min(int(limit), 365))
-
     with httpx.Client(timeout=15.0) as client:
-        r = client.get(f"{base_url}/api/v3/klines", params={"symbol": sym, "interval": interval, "limit": lim})
+        r = client.get(f"{base_url}/api/v3/klines", params={"symbol": symbol, "interval": interval, "limit": limit})
         if r.status_code != 200:
-            return {"ok": False, "symbol": sym, "error": f"Binance HTTP {r.status_code}"}
+            return [], [], f"Binance HTTP {r.status_code}"
         kl = r.json()
-
     closes = [float(k[4]) for k in kl]
     dates = [time.strftime("%m-%d", time.gmtime(int(k[0]) / 1000)) for k in kl]
-    if len(closes) <= sw + 5:
-        return {"ok": False, "symbol": sym, "error": "Insufficient Binance history"}
+    return closes, dates, None
 
+
+def _simulate_sma_crossover(
+    closes: list[float], fw: int, sw: int, slippage_bps: float
+) -> tuple[list[float], list[float], list[float], int, int, int]:
+    """Simulate spot long-only SMA crossover returning (eq, bh, strat_rets, flips, active_wins, active_days)."""
     eq = [100.0]
     bh = [100.0]
     strat_rets: list[float] = []
@@ -448,6 +461,13 @@ def backtest_binance_spot(
         eq.append(round(eq[-1] * (1.0 + s_ret), 2))
         pos = new_pos
 
+    return eq, bh, strat_rets, flips, active_wins, active_days
+
+
+def _compute_backtest_metrics(
+    eq: list[float], strat_rets: list[float], active_wins: int, active_days: int
+) -> tuple[float, float, float]:
+    """Compute (max_drawdown_pct, sharpe_ratio, win_rate_pct) from equity and return series."""
     peak = 100.0
     max_dd = 0.0
     for v in eq:
@@ -461,8 +481,33 @@ def backtest_binance_spot(
     std_r = math.sqrt(var_r)
     sharpe = round((mean_r / std_r) * math.sqrt(365), 2) if std_r > 1e-9 else 0.0
     win_rate = round((active_wins / active_days) * 100.0, 1) if active_days else 0.0
+    return max_dd, sharpe, win_rate
 
-    # Downsample curves to <= 60 points for ultra-crisp SVG rendering
+
+def backtest_binance_spot(
+    symbol: str = "BTCUSDT",
+    fast_window: int = 10,
+    slow_window: int = 30,
+    interval: str = "1d",
+    limit: int = 180,
+    slippage_bps: float = 10.0,
+) -> dict[str, Any]:
+    """Spot-Only, Long-Only Binance SMA Crossover Backtester returning Sharpe, Max Drawdown, Win Rate, and SVG-ready Equity Curves."""
+    base_url = (os.getenv("BINANCE_BASE_URL") or "https://api.binance.com").rstrip("/")
+    sym = symbol.strip().upper()
+    fw = max(2, int(fast_window))
+    sw = max(fw + 2, int(slow_window))
+    lim = max(sw + 20, min(int(limit), 365))
+
+    closes, dates, err = _fetch_binance_klines(base_url, sym, interval, lim)
+    if err:
+        return {"ok": False, "symbol": sym, "error": err}
+    if len(closes) <= sw + 5:
+        return {"ok": False, "symbol": sym, "error": "Insufficient Binance history"}
+
+    eq, bh, strat_rets, flips, active_wins, active_days = _simulate_sma_crossover(closes, fw, sw, slippage_bps)
+    max_dd, sharpe, win_rate = _compute_backtest_metrics(eq, strat_rets, active_wins, active_days)
+
     step = max(1, len(eq) // 60)
     return {
         "ok": True,

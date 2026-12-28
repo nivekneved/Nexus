@@ -1,0 +1,13 @@
+{
+  "id": "ebooks_hub",
+  "name": "Ebooks & Digital IP Hub",
+  "version": "1.0.0",
+  "category": "Revenue Engine",
+  "description": "Dedicated catalog, local PDF links, Gumroad/MCB Juice checkout, and 5-day sales funnel generator for proprietary ebooks.",
+  "enabled": true,
+  "icon": "📚",
+  "menu_group": "grp-products",
+  "workspace_id": "ws-ebook-storefront",
+  "router_file": "router.py",
+  "tools_file": "tools.py"
+}

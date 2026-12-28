@@ -1,0 +1,13 @@
+{
+  "id": "sla_contracts",
+  "name": "Assignable SLA Contracts & MRR Engine",
+  "version": "1.0.0",
+  "category": "Revenue Engine",
+  "description": "Generates Mauritius-law assignable monthly SLA retainer contracts and tracks recurring MRR.",
+  "enabled": true,
+  "icon": "📜",
+  "menu_group": "grp-products",
+  "workspace_id": "ws-turnkey-platforms",
+  "router_file": "router.py",
+  "tools_file": "tools.py"
+}

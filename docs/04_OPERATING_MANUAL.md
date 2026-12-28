@@ -1,27 +1,25 @@
 # 🕹️ EXECUTIVE OPERATING MANUAL
 
-> **Consolidated Master Doc #4** — Workspace guide and UI/UX engineering standards (`6,070` CRM entities, `11` active products, `35` skills in `local_ai/mau.db`).
+> **Consolidated Master Doc #4** — Workspace guide, revenue & SLA workflows, and UI/UX engineering standards.
 
 ---
 
 ## Workspace Map (`#ws-...`)
-- **Executive Briefing (`#ws-executive-briefing`):** True Cash Ledger + MCB settlement details (`000450431134` / `000443260370`), **Live Website Status** tile (with `↻ Check` + flashing offline alert bar), and **Active Products and Services** DataTable (Product Name above Client Name, clickable to Client 360 `#ws-product-client-detail`).
-- **Unified Inbox & Harvester (`#ws-unified-inbox`):** Syncs `devenpawaray@gmail.com` and `kevinadlib@gmail.com` into `mau.db` on demand.
-- **WhatsApp Brief & Direct Chats (`#ws-whatsapp-brief`):** 2-column contact list + instant chat summary, Baileys QR linking, and multi-select contact blocklist.
-- **Morning Paper (`#ws-morning-paper`):** Daily Mauritian newspaper headlines table with click-to-read view.
-- **Site Monitor & Pause (`#ws-site-monitor`):** Live HTTP checks, incident log, and signed maintenance pause/resume across all 4 client web apps.
-- **Skills Hub & Skill Detail (`#ws-skills-hub`, `#ws-skill-detail`):** Searchable 35-skill cards (**What / Why**); clicking any card opens its full `#ws-skill-detail` page with `SKILL.md`, DataTable of tools, and interactive parameter runner.
-- **Revenue Engine:** Create New Quote (`#ws-create-quote`), Create Tax Invoice (`#ws-create-invoice`), Record Payment (`#ws-record-payment`), Overdue Chaser (`#ws-overdue-chaser`), Client Directory (`#ws-client-directory` with `OSINT Selected`, `OSINT All Records`, `Delete Selected`, and `Print`).
-- **Product & Growth Studios:** Ebook Storefront (`#ws-ebook-storefront`), Music Catalog (`#ws-music-catalog`), Target Intel & OSINT (`#ws-target-intel`), Advisory & Contracts, Job Applications Desk, and Dark/Light Mode toggle.
+- **Daily Command:** Executive Briefing (`#ws-executive-briefing`), Site Monitor & Pause (`#ws-site-monitor`), Skills Hub & Detail (`#ws-skills-hub`, `#ws-skill-detail`).
+- **Connect (Unified Outreach):** Unified Inbox & Harvester (`#ws-unified-inbox`), WhatsApp Brief & Direct (`#ws-whatsapp-brief`), Prospects & OSINT (`#ws-target-intel`), Overdue Invoice Chaser (`#ws-overdue-chaser`).
+- **Revenue Engine:** Quotes (`#ws-create-quote` → `#ws-quote-editor`), Invoices (`#ws-create-invoice` → `#ws-invoice-editor`), Payments (`#ws-record-payment` → `#ws-payment-editor`), FinDoc A4 Preview (`#ws-fin-doc-preview`), Client Directory (`#ws-client-directory` → `#ws-client-datasheet`), Client 360 (`#ws-product-client-detail`).
+- **Product Hub & Marketing:** Turnkey Platform Hub (`#ws-turnkey-platforms`), Digital IP & Ebook Storefront (`#ws-ebook-storefront`), Music Sync & CD Catalog (`#ws-music-catalog`).
+- **Intelligence & Governance:** Job Applications Desk (`#ws-job-applications`), Backup & System Audit (`#ws-disaster-recovery`), Goal Loop & Meta-Audit (`#ws-self-improvement`), QA Audit (`#ws-qa-audit`), Global Page Help (`#ws-page-help`).
 
 ---
 
 ## Non-Negotiable UI/UX & Engineering Standards
-1. **Full Workspace Pages Only:** No custom popups or overlay modals (`alert()`/`confirm()` allowed). Every detail/inside view has a `← Back` button and `localStorage` input retention.
-2. **DataTables + Row CRUD Everywhere:** Left-side multi-select checkboxes + `#` row number column, live Search, clickable Sort (`↕`) on every column header, entry counter, `+ Add`, and per-row `✏️ Edit` + `🗑️ Delete`.
-3. **On-Demand Only:** No background polling loops unless triggered by a button click — **except** the live client uptime monitor (`/api/sites/uptime-signal`).
-4. **Single Source of Truth & Hygiene:** All products/clients/invoices live in `mau.db`; Python `def` functions precede `TOOLS = {...}`; JS uses `.trim()`; caches use `threading.Lock()` + TTL.
-
-## Official Banking Credentials
-- **Primary MCB:** Pamela Pawaray — `000450431134`
-- **Secondary MCB:** Deven Pawaray — `000443260370` | IBAN: `MU57MCBL0944000443260370000MUR` | SWIFT: `MCBLMUMU`
+1. **Full Workspace Pages & Single Navigation:** No custom popups/modals (`alert()`/`confirm()` allowed). One dark-pill `← Back` button inside `.hero` on the right; one global `❓ Help` button in the top-right header strip opening `#ws-page-help`; `localStorage` state retention across reloads.
+2. **DataTables, Resizable Columns & Row CRUD Everywhere:** Full `100%` width with text wrapping, **right-aligned Price/Value/Amount columns**, **drag-to-resize columns** (`initResizableTables`), **clickable rows** (`initClickableTableRows`), left-side multi-select checkboxes + `#` row number column, Search with native `<datalist>` autocomplete, clickable Sort (`↕`) on every column, entry counter, `+ Add`, `✏️ Edit`, and `🗑️ Delete`.
+3. **Single-Line Toolbars & Collapsible Sections:** Every `.card-head` and filter toolbar uses `flex-wrap:nowrap`, `white-space:nowrap`; collapsible headers span `100%` width (`initCollapsibleCards`).
+4. **On-Demand Only:** No background polling loops unless clicked — **except** `/api/sites/uptime-signal`.
+5. **Total Separation of Concerns, `<= 700` Lines & Single-Result Helpers:**
+   - All SQL in `nexus/data/`; static UI data in `nexus/static/data/` (`ui_help.json`) and `tenant_config.json`; utility CSS in `styles_utilities.css`.
+   - Every `.py`, `.js`, `.css`, `.html` file `<= 700` lines; single `bootAiDevenApp()` hook; consolidated helpers in `nexus/core/utils.py` and `skills/travellounge/_shared.py`.
+   - Automated gates: `audit_ui_ux_standards()`, `audit_html_js_integrity()`, `node --check`, and `94` unit + Playwright E2E tests.
+6. **White-Label Branding & Multi-Theme:** Brand, issuers, logos, and primary settlement details live in `tenant_config.json`, with 5 color themes + Light/Dark mode.

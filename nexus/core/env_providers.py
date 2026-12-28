@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 
 from dotenv import load_dotenv
 import httpx
+from nexus.core.http_pool import get_http_client, http_get, http_post
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(ROOT_DIR / ".env", override=False)
@@ -58,6 +59,11 @@ def get_configured_providers() -> dict[str, Any]:
             "supabase": {"configured": _has("SUPABASE_URL", "SUPABASE_KEY")},
             "gumroad": {"configured": _has("GUMROAD_ACCESS_TOKEN")},
             "amazon_associates": {"configured": _has("AMAZON_ASSOCIATE_TAG"), "tag": os.getenv("AMAZON_ASSOCIATE_TAG", "")},
+            "bluehost_cpanel": {
+                "configured": _has("BLUEHOST_CPANEL_HOST", "BLUEHOST_CPANEL_USER", "BLUEHOST_CPANEL_API_TOKEN"),
+                "host": os.getenv("BLUEHOST_CPANEL_HOST", ""),
+                "user": os.getenv("BLUEHOST_CPANEL_USER", ""),
+            },
         },
     }
 
@@ -88,7 +94,7 @@ def call_openai_compat(provider: str, prompt: str, system: str = "", model: str 
     payload: dict[str, Any] = {"model": chosen_model, "messages": messages, "stream": False}
     if p != "ollama_cloud":
         payload["temperature"] = 0.2
-    r = httpx.post(url, headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}, json=payload, timeout=45.0)
+    r = http_post(url, headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}, json=payload, timeout=45.0)
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
     if r.status_code >= 400:
         return {"ok": False, "provider": p, "model": chosen_model, "status_code": r.status_code, "error": r.text[:300]}
@@ -110,7 +116,7 @@ def send_green_api_whatsapp(phone_or_jid: str, message: str) -> dict[str, Any]:
         return {"ok": False, "error": "GREEN_API_INSTANCE_ID / GREEN_API_TOKEN not set"}
     chat_id = phone_or_jid if "@" in phone_or_jid else f"{re.sub(r'\\D', '', phone_or_jid)}@c.us"
     url = f"https://{inst[:4]}.api.greenapi.com/waInstance{inst}/sendMessage/{tok}"
-    r = httpx.post(url, json={"chatId": chat_id, "message": message[:2000]}, timeout=15.0)
+    r = http_post(url, json={"chatId": chat_id, "message": message[:2000]}, timeout=15.0)
     if r.status_code in (200, 201):
         return {"ok": True, "mode": "green_api", "response": r.json()}
     return {"ok": False, "mode": "green_api", "status_code": r.status_code, "error": r.text[:200]}
@@ -129,64 +135,68 @@ def build_amazon_affiliate_url(url_or_asin: str) -> str:
     return f"https://www.amazon.com/dp/{raw}?{urlencode({'tag': tag})}"
 
 
-def validate_all_providers() -> dict[str, Any]:
-    """On-demand live validation of all configured .env API keys and SMTP logins (zero secrets exposed)."""
-    load_dotenv(ROOT_DIR / ".env", override=True)
+def call_bluehost_cpanel(module: str, function: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Call Bluehost cPanel UAPI using BLUEHOST_CPANEL_* from .env (never exposes token)."""
+    load_dotenv(ROOT_DIR / ".env", override=False)
+    host = (os.getenv("BLUEHOST_CPANEL_HOST") or "").strip()
+    user = (os.getenv("BLUEHOST_CPANEL_USER") or "").strip()
+    tok = (os.getenv("BLUEHOST_CPANEL_API_TOKEN") or "").strip()
+    if not (host and user and tok):
+        return {"ok": False, "error": "BLUEHOST_CPANEL_HOST / USER / API_TOKEN not set in .env"}
+    url = f"https://{host}:2083/execute/{module}/{function}"
+    r = http_get(url, headers={"Authorization": f"cpanel {user}:{tok}"}, params=params or {}, timeout=15.0)
+    if r.status_code >= 400:
+        return {"ok": False, "status_code": r.status_code, "error": r.text[:200]}
+    body = r.json()
+    return {"ok": bool(body.get("status", 1)), "data": body.get("data"), "errors": body.get("errors")}
+
+
+def _safe_probe(fn: Any) -> dict[str, Any]:
+    try:
+        return fn()
+    except Exception as exc:
+        return {"ok": False, "detail": exc.__class__.__name__}
+
+
+def _check_ai_and_git_providers(client: Any) -> dict[str, dict[str, Any]]:
+    results: dict[str, dict[str, Any]] = {}
+    if gh := (os.getenv("GITHUB_TOKEN") or "").strip():
+        results["github"] = _safe_probe(lambda: (lambda r: {"ok": r.status_code == 200, "status": r.status_code, "detail": r.json().get("login", "") if r.status_code == 200 else r.text[:100]})(client.get("https://api.github.com/user", headers={"Authorization": f"Bearer {gh}", "Accept": "application/vnd.github+json"})))
+    if oa := (os.getenv("OPENAI_API_KEY") or "").strip():
+        results["openai"] = _safe_probe(lambda: (lambda r: {"ok": r.status_code == 200, "status": r.status_code})(client.get("https://api.openai.com/v1/models", headers={"Authorization": f"Bearer {oa}"})))
+    if ds := (os.getenv("DEEPSEEK_API_KEY") or "").strip():
+        results["deepseek"] = _safe_probe(lambda: (lambda r: {"ok": r.status_code == 200, "status": r.status_code, "balance": r.json().get("balance_infos", []) if r.status_code == 200 else []})(client.get("https://api.deepseek.com/user/balance", headers={"Authorization": f"Bearer {ds}"})))
+    if gem := (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip():
+        results["gemini"] = _safe_probe(lambda: (lambda r: {"ok": r.status_code == 200, "status": r.status_code, "models": len(r.json().get("models", [])) if r.status_code == 200 else 0})(client.get("https://generativelanguage.googleapis.com/v1beta/models", params={"key": gem})))
+    if ol := (os.getenv("OLLAMA_API_KEY") or "").strip():
+        results["ollama_cloud"] = _safe_probe(lambda: (lambda r: {"ok": r.status_code == 200, "status": r.status_code, "models": len(r.json().get("models", [])) if r.status_code == 200 else 0})(client.get("https://ollama.com/api/tags", headers={"Authorization": f"Bearer {ol}"})))
+    return results
+
+
+def _check_comms_and_hosting_providers(client: Any) -> dict[str, dict[str, Any]]:
+    results: dict[str, dict[str, Any]] = {}
+    gid = (os.getenv("GREEN_API_INSTANCE_ID") or "").strip()
+    gtok = (os.getenv("GREEN_API_TOKEN") or "").strip()
+    if gid and gtok:
+        def _probe_green() -> dict[str, Any]:
+            r = client.get(f"https://{gid[:4]}.api.greenapi.com/waInstance{gid}/getStateInstance/{gtok}")
+            return {"ok": r.status_code == 200, "status": r.status_code, "state": r.json().get("stateInstance", "") if r.status_code == 200 else ""}
+        results["green_api"] = _safe_probe(_probe_green)
+    bh_host = (os.getenv("BLUEHOST_CPANEL_HOST") or "").strip()
+    bh_user = (os.getenv("BLUEHOST_CPANEL_USER") or "").strip()
+    bh_tok = (os.getenv("BLUEHOST_CPANEL_API_TOKEN") or "").strip()
+    if bh_host and bh_user and bh_tok:
+        def _probe_bh() -> dict[str, Any]:
+            r = client.get(f"https://{bh_host}:2083/execute/Email/list_pops", headers={"Authorization": f"cpanel {bh_user}:{bh_tok}"})
+            body = r.json() if r.status_code == 200 else {}
+            return {"ok": r.status_code == 200 and bool(body.get("status")), "status": r.status_code, "mailboxes": len(body.get("data") or []) if r.status_code == 200 else 0}
+        results["bluehost_cpanel"] = _safe_probe(_probe_bh)
+    return results
+
+
+def _check_smtp_providers() -> dict[str, dict[str, Any]]:
     import smtplib
     results: dict[str, dict[str, Any]] = {}
-
-    with httpx.Client(timeout=12.0) as client:
-        gh = (os.getenv("GITHUB_TOKEN") or "").strip()
-        if gh:
-            try:
-                r = client.get("https://api.github.com/user", headers={"Authorization": f"Bearer {gh}", "Accept": "application/vnd.github+json"})
-                results["github"] = {"ok": r.status_code == 200, "status": r.status_code, "detail": r.json().get("login", "") if r.status_code == 200 else r.text[:100]}
-            except Exception as exc:
-                results["github"] = {"ok": False, "detail": exc.__class__.__name__}
-
-        oa = (os.getenv("OPENAI_API_KEY") or "").strip()
-        if oa:
-            try:
-                r = client.get("https://api.openai.com/v1/models", headers={"Authorization": f"Bearer {oa}"})
-                results["openai"] = {"ok": r.status_code == 200, "status": r.status_code}
-            except Exception as exc:
-                results["openai"] = {"ok": False, "detail": exc.__class__.__name__}
-
-        ds = (os.getenv("DEEPSEEK_API_KEY") or "").strip()
-        if ds:
-            try:
-                r = client.get("https://api.deepseek.com/user/balance", headers={"Authorization": f"Bearer {ds}"})
-                bal = r.json().get("balance_infos", []) if r.status_code == 200 else []
-                results["deepseek"] = {"ok": r.status_code == 200, "status": r.status_code, "balance": bal}
-            except Exception as exc:
-                results["deepseek"] = {"ok": False, "detail": exc.__class__.__name__}
-
-        gem = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
-        if gem:
-            try:
-                r = client.get("https://generativelanguage.googleapis.com/v1beta/models", params={"key": gem})
-                results["gemini"] = {"ok": r.status_code == 200, "status": r.status_code, "models": len(r.json().get("models", [])) if r.status_code == 200 else 0}
-            except Exception as exc:
-                results["gemini"] = {"ok": False, "detail": exc.__class__.__name__}
-
-        ol = (os.getenv("OLLAMA_API_KEY") or "").strip()
-        if ol:
-            try:
-                r = client.get("https://ollama.com/api/tags", headers={"Authorization": f"Bearer {ol}"})
-                results["ollama_cloud"] = {"ok": r.status_code == 200, "status": r.status_code, "models": len(r.json().get("models", [])) if r.status_code == 200 else 0}
-            except Exception as exc:
-                results["ollama_cloud"] = {"ok": False, "detail": exc.__class__.__name__}
-
-        gid = (os.getenv("GREEN_API_INSTANCE_ID") or "").strip()
-        gtok = (os.getenv("GREEN_API_TOKEN") or "").strip()
-        if gid and gtok:
-            try:
-                r = client.get(f"https://{gid[:4]}.api.greenapi.com/waInstance{gid}/getStateInstance/{gtok}")
-                state = r.json().get("stateInstance", "") if r.status_code == 200 else ""
-                results["green_api"] = {"ok": r.status_code == 200, "status": r.status_code, "state": state}
-            except Exception as exc:
-                results["green_api"] = {"ok": False, "detail": exc.__class__.__name__}
-
     host = (os.getenv("EMAIL_SMTP_SERVER") or os.getenv("SMTP_SERVER") or "smtp.gmail.com").strip()
     for label, uk, pk in [("smtp_primary", "EMAIL_USER", "EMAIL_PASSWORD"), ("smtp_secondary", "EMAIL_USER_2", "EMAIL_PASS_2")]:
         u = (os.getenv(uk) or "").strip()
@@ -198,5 +208,16 @@ def validate_all_providers() -> dict[str, Any]:
                 results[label] = {"ok": True, "user": u}
             except Exception as exc:
                 results[label] = {"ok": False, "user": u, "detail": exc.__class__.__name__}
+    return results
 
+
+def validate_all_providers() -> dict[str, Any]:
+    """On-demand live validation of all configured .env API keys and SMTP logins (zero secrets exposed)."""
+    load_dotenv(ROOT_DIR / ".env", override=True)
+    client = get_http_client()
+    results = {
+        **_check_ai_and_git_providers(client),
+        **_check_comms_and_hosting_providers(client),
+        **_check_smtp_providers(),
+    }
     return {"ok": True, "validated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "results": results}

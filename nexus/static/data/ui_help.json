@@ -1,0 +1,244 @@
+{
+  "ws-executive-briefing": {
+    "title": "Executive Briefing & True Cash Overview",
+    "purpose": "Master daily command center showing live cash ledger, website uptime, and active client products.",
+    "does": "Displays verified revenue totals, live HTTP uptime across all active client platforms, and your Active Products & Services DataTable.",
+    "features": [
+      "Live KPI strip: True Cash Collected, Pending Receivables, and Active Client Platforms.",
+      "Live Website Status tile polling /api/sites/uptime-signal on demand or on open.",
+      "Active Products & Services DataTable with search, category tabs, column sorting, and + Add Product."
+    ],
+    "steps": [
+      "1. Review the top KPI cards for cash position and platform health.",
+      "2. Click ↻ Check on Live Website Status to verify client URLs.",
+      "3. Click any product row to open Client 360 (#ws-product-client-detail) or click + Add Product to register a new offering."
+    ],
+    "notes": "All data is backed by local_ai/mau.db. No background email/inbox polling runs automatically.",
+    "how": "Click any product row to open Client 360, or click ↻ Check on the Live Website Status tile."
+  },
+  "ws-client-directory": {
+    "title": "Client Directory (CRM)",
+    "purpose": "Searchable Mauritian corporate & prospect directory backed by mau.db.",
+    "does": "Filters, sorts, OSINT-enriches, prints, and manages 6,000+ client/prospect records.",
+    "features": [
+      "Instant Search with district filter, column sorting, multi-select checkboxes, and resizable columns.",
+      "1-click row click opens the full Client Datasheet (#ws-client-datasheet).",
+      "On-demand OSINT enrichment for selected rows or bulk records."
+    ],
+    "steps": [
+      "1. Type a company name, domain, email, or title in the Search box (or filter by District).",
+      "2. Click any row to view/edit its Client Datasheet, BRN, contacts, and notes.",
+      "3. Or tick checkboxes and run OSINT Selected to enrich missing domains/emails."
+    ],
+    "notes": "Unverified OSINT fields remain blank—never fabricated.",
+    "how": "Search or select rows, click any row to open its Client Datasheet, or run OSINT Selected / OSINT All Records."
+  },
+  "ws-client-datasheet": {
+    "title": "Client Datasheet & Case File",
+    "purpose": "Full corporate profile, BRN, contacts, and OSINT dossier for a single client.",
+    "does": "Edits and persists client metadata, emails, phones, WhatsApp, and notes directly to mau.db.",
+    "how": "Update fields and click 💾 Save Client Datasheet, or run 🔍 OSINT Social Search."
+  },
+  "ws-opportunity-scorer": {
+    "title": "Opportunity Scorer & Asset Factory",
+    "purpose": "Commercial opportunity valuation and automated HTML sales page asset factory.",
+    "does": "Scores market demand & willingness to pay (out of 10) and auto-builds dark-mode HTML sales pages.",
+    "how": "Input product title, set demand & price parameters ➔ Click 🎯 Score Opportunity & Build Landing Page HTML."
+  },
+  "ws-overdue-chaser": {
+    "title": "Overdue Invoice Chaser",
+    "purpose": "Dignified overdue invoice collection & client relationship preservation.",
+    "does": "Pre-drafts polite, non-pushy overdue reminders in English & French with attached 1-click MCB Juice deep-links.",
+    "how": "Select client & days overdue ➔ Click ✉️ Draft Gallant Overdue Reminder."
+  },
+  "ws-ebook-storefront": {
+    "title": "Ebook Storefront",
+    "purpose": "Proprietary digital PDF catalog and Gumroad checkout hub.",
+    "does": "Lists all proprietary ebooks with live pricing, Gumroad links, and direct sales metrics.",
+    "how": "Browse or click any ebook row/link to open its Gumroad checkout or edit catalog details."
+  },
+  "ws-music-catalog": {
+    "title": "Music Catalog & Sync Licensing (AD LIB RECORDS)",
+    "purpose": "Global electronic music discography (CD Baby, Spotify, Apple Music, Last.fm) & Commercial Sync Licensing.",
+    "does": "Tracks all 8 CD Baby releases (2 Delivered, 1 In Review, 5 Drafts), UPC metadata, tracklists, and streaming links. Royalties: Balance $3.00 ($8.00 away from $11 Pay Point · 27%), Total Earnings $235.88.",
+    "how": "Filter or search releases below, click any row to inspect metadata, or open Spotify / Apple Music artist profiles."
+  },
+  "ws-security-policy": {
+    "title": "Security & Policy Engine Guardian",
+    "purpose": "Master gatekeeper enforcing Level 0–3 permissions and Human Operating Manual rules.",
+    "does": "Blocks aggressive sales triggers (Rule 07), intercepts Level 2 external email/payment actions, and audits logs.",
+    "how": "Toggle Creator Override or inspect policy logs in real-time."
+  },
+  "ws-disaster-recovery": {
+    "title": "Disaster Recovery & Local Backup Manager",
+    "purpose": "Creating timestamped local database backups to guarantee data sovereignty.",
+    "does": "Backs up aideven_core.db, mau.db, deal_room.db, and .env config.",
+    "how": "Click ⚡ Create Instant Local Backup Snapshot to write a timestamped backup folder."
+  },
+  "ws-windows-packaging": {
+    "title": "Standalone Windows Packaging Studio",
+    "purpose": "Compiling the entire application into a standalone Windows 11 executable (.exe).",
+    "does": "Generates aiDeven.spec PyInstaller configuration and checks runtime dependencies.",
+    "how": "Run pyinstaller aiDeven.spec in Windows PowerShell."
+  },
+  "ws-self-improvement": {
+    "title": "Self-Improvement & Recursive Goal-Seeking Loop",
+    "purpose": "Running weekly post-mortem audits and bounded Plan → Execute → Critique → Iterate goal loops.",
+    "does": "Records metric/syntax learnings to self_improvement_log.jsonl and executes multi-step objectives with self-critique and Level-2 HITL approval gates.",
+    "how": "Click 🔄 Execute Weekly Meta-Audit Loop, or enter an objective and click ▶ Run Goal Loop."
+  },
+  "ws-qa-audit": {
+    "title": "Master System Verification & QA Audit",
+    "purpose": "Running complete automated unit tests and static syntax audits.",
+    "does": "Verifies unit tests, Python AST syntax parsing, JS syntax, and UI/UX compliance gates.",
+    "how": "Click 🛡️ Run Full QA Audit Suite."
+  },
+  "ws-target-intel": {
+    "title": "Target Intelligence & Public OSINT",
+    "purpose": "Live domain & company OSINT reconnaissance before outreach.",
+    "does": "Inspects target websites, DNS/MX health, public contacts, and builds intelligence briefs.",
+    "how": "Enter a target domain (e.g. clientdomain.mu) and run OSINT reconnaissance."
+  },
+  "ws-turnkey-platforms": {
+    "title": "Turnkey Platform Hub",
+    "purpose": "Central hub for turnkey client web platform telemetry, SLA maintenance tracking, and monthly client Proof-of-Work reporting.",
+    "does": "Aggregates active client project status, SLA uptime/maintenance metrics, and compiles downloadable Monthly Proof-of-Work reports for retainer billing.",
+    "features": [
+      "Turnkey Uptime & Maintenance Tracker (#activeProjectsInfraBox) showing live project health and maintenance state.",
+      "1-click Monthly Proof-of-Work Report generator via POST /api/reports/real-proof-of-work.",
+      "Pairs with Client Sites Monitor (#ws-site-monitor) for live HTTP probes, DNS/MX email checks, and signed HMAC pause/resume."
+    ],
+    "steps": [
+      "1. Review the Turnkey Uptime & Maintenance Tracker panel for active client platform telemetry.",
+      "2. Click 📊 Generate Monthly Proof-of-Work Report to compile the client report file.",
+      "3. Retrieve the generated report from output/reports/<file_name> (shown in the confirmation alert) to attach to monthly retainer invoices."
+    ],
+    "notes": "For live HTTP probes, MX/SPF/DMARC email diagnostics, or emergency maintenance pause/resume, use Client Sites Monitor (#ws-site-monitor).",
+    "how": "Click 📊 Generate Monthly Proof-of-Work Report."
+  },
+  "ws-create-quote": {
+    "title": "Quotations & Proposals Ledger",
+    "purpose": "Search, manage, preview, edit, and create client quotations.",
+    "does": "Lists all saved quotations from mau.db with live search, sorting, and row actions.",
+    "features": [
+      "Full-width Saved Quotations DataTable with multi-select, column resize, sorting, and search.",
+      "Clicking any row or ✏️ Edit opens the dedicated Quotation Editor (#ws-quote-editor).",
+      "Direct 👁️ Preview / Print and 🗑️ Delete actions per row."
+    ],
+    "steps": [
+      "1. Search or sort existing quotes in the ledger.",
+      "2. Click + New Quote to draft a new proposal, or click an existing row to edit/preview it."
+    ],
+    "how": "Click + New Quote to draft a new quotation, or click any row / ✏️ Edit to modify an existing one."
+  },
+  "ws-quote-editor": {
+    "title": "Create / Edit Quotation & Proposal",
+    "purpose": "Draft or update branded A4 Portrait quotations with itemized MUR pricing.",
+    "does": "Supports DevenWeb / IntelliWeb / The Hypercubes letterheads, product catalog picker, 15% MRA VAT, A4 PDF generation, and 1-click conversion to Invoice.",
+    "features": [
+      "Company letterhead selector (DevenWeb, IntelliWeb, The Hypercubes) with logo & primary MCB settlement details only.",
+      "Catalog picker (+ Add Product from Catalog) + custom line items + 15% MRA VAT toggle.",
+      "1-click Client Approved? Convert to Invoice ➔ copies all items into a new Tax Invoice."
+    ],
+    "steps": [
+      "1. Select Company letterhead and Client (from mau.db).",
+      "2. Add deliverables from the catalog or type custom line items and MUR amounts.",
+      "3. Click ⚡ Save Quote & Generate Printable PDF, then 👁️ Preview Quote or Convert to Invoice."
+    ],
+    "how": "Select client, add line items, click ⚡ Save Quote & Generate Printable PDF or 👁️ Preview Quote."
+  },
+  "ws-morning-paper": {
+    "title": "Mauritius Morning Paper",
+    "purpose": "Daily Mauritian news headlines digest.",
+    "does": "Fetches and displays searchable, sortable Mauritian newspaper headlines.",
+    "how": "Click any headline row or Read button to open the article."
+  },
+  "ws-create-invoice": {
+    "title": "Tax Invoices Ledger",
+    "purpose": "Search, manage, preview, edit, and create tax invoices.",
+    "does": "Lists all saved invoices from mau.db with live search, sorting, and row actions.",
+    "how": "Click + New Invoice to create an invoice, or click any row / ✏️ Edit to update one."
+  },
+  "ws-invoice-editor": {
+    "title": "Create / Edit Tax Invoice",
+    "purpose": "Generate branded A4 Portrait tax invoices with MCB settlement & MCB Juice links.",
+    "does": "Calculates subtotal, optional 15% MRA VAT, generates an A4 Portrait PDF, and outputs a 1-click MCB Juice payment link.",
+    "how": "Select client, set due date (+14D preset), add items, and click ⚡ Save Invoice & Generate Printable PDF."
+  },
+  "ws-fin-doc-preview": {
+    "title": "Quotation / Invoice A4 Preview & Sendout",
+    "purpose": "Print-ready A4 Portrait document view with direct Gmail & WhatsApp sendout.",
+    "does": "Formats the quotation or invoice cleanly for A4 Portrait printing/PDF export and pre-fills Email/WhatsApp drafts.",
+    "how": "Click 🖨️ Print / Save PDF to save A4 PDF, or ✉️ / 💬 Sendout Ready to dispatch to the client."
+  },
+  "ws-record-payment": {
+    "title": "Payments & Settlements Ledger",
+    "purpose": "Verified transaction receipts and cash breakdown ledger.",
+    "does": "Displays all verified client payments from mau.db with search, sorting, and totals.",
+    "how": "Click + New Payment to record a verified transaction with date and reference."
+  },
+  "ws-payment-editor": {
+    "title": "Record New Payment & Settlement",
+    "purpose": "Log verified client payments into mau.db.",
+    "does": "Records transaction date, client, amount (MUR), provider, and reference number.",
+    "how": "Fill in the verified payment fields and click ➕ Add Verified Transaction."
+  },
+  "ws-unified-inbox": {
+    "title": "Unified Inbox & Harvester",
+    "purpose": "On-demand multi-inbox email harvester.",
+    "does": "Scans configured Gmail accounts on demand and stores new leads into mau.db.",
+    "how": "Click 🤖 Launch Manual Inbox Harvester whenever you want to sync."
+  },
+  "ws-whatsapp-brief": {
+    "title": "WhatsApp Brief & Direct Chats",
+    "purpose": "Local direct WhatsApp inbox, AI chat summary, and contact blocklist (Baileys).",
+    "does": "Syncs personal/business WhatsApp chats into mau.db, summarizes unread threads, and blocks spam contacts.",
+    "how": "Click 🔗 Link / Refresh QR for first-time pairing, or 🔄 Sync / Refresh WhatsApp to load latest messages."
+  },
+  "ws-job-applications": {
+    "title": "Executive Job Pipeline Tracker",
+    "purpose": "Track executive job applications and salary bands.",
+    "does": "Manages target companies, executive roles, salary bands, and application status in mau.db.",
+    "how": "Add a new opportunity above or click/update rows in the pipeline table."
+  },
+  "ws-site-monitor": {
+    "title": "Client Sites Monitor & Maintenance Switch",
+    "purpose": "Real-time uptime monitoring, email diagnostics, and signed HMAC maintenance pause/resume.",
+    "does": "Probes HTTP health across all client webapps, tests domain MX/SPF/DMARC/SMTP email health, and controls maintenance mode.",
+    "features": [
+      "Live Visual KPI & Alert Strip: Sites Health, Last Operation status, Latency Avg/Max, and Email/MX summary.",
+      "Live Operations Log (#siteMonitorOpsLog): shows behind-the-scenes DNS, SMTP, HTTP, and HMAC actions in real time.",
+      "Per-row 🔍 Check Live, ✉️ Test Email (MX/SPF/DMARC/SMTP + optional test email), ⏸ Pause / ▶ Resume, and Snippet."
+    ],
+    "steps": [
+      "1. Click 🔍 Run Live Health Check to probe all monitored platforms at once.",
+      "2. Click ✉️ Test Email on any platform to inspect MX/SPF/DMARC and SMTP port 25, then click 📤 Send Test Email to Myself if needed.",
+      "3. Use ⏸ Pause / ▶ Resume to toggle signed HMAC maintenance mode (HTTP 503) on any client site."
+    ],
+    "how": "Click 🔍 Run Live Health Check, ✉️ Test Email on any client row, or ⏸ Pause / ▶ Resume."
+  },
+  "ws-skills-hub": {
+    "title": "Skills Hub (21 Executable Skills)",
+    "purpose": "Central directory of all 21 aiDeven runtime skills.",
+    "does": "Search and browse What / Why descriptions for every installed skill.",
+    "how": "Click any skill card to open its Skill Detail runner."
+  },
+  "ws-skill-detail": {
+    "title": "Skill Detail & Interactive Tool Runner",
+    "purpose": "Inspect SKILL.md documentation and execute individual skill tools directly.",
+    "does": "Lists every Python tool in the selected skill with parameters and live execution.",
+    "how": "Select a tool row, fill parameters, and run it interactively."
+  },
+  "ws-addons-hub": {
+    "title": "Addons & Optional Modules",
+    "purpose": "Activate or deactivate client-specific vertical modules (Ebooks, Music, WebApps, OSINT, WhatsApp, Jobs, SLAs).",
+    "does": "Lists every installed addon in aiCodes/addons/, updates its enabled state in addon.json, and shows/hides its sidebar modules immediately.",
+    "how": "Filter by keyword or category, then click Activate / Deactivate on any addon row."
+  },
+  "ws-product-client-detail": {
+    "title": "Client 360 & Product Detail",
+    "purpose": "Unified view of a client, their web app/product, and linked transactions.",
+    "does": "Displays product metadata, live site status, and full DataTable CRUD for products and receipts.",
+    "how": "Use Search, + Add, ✏️ Edit, or 🗑️ Delete directly on the client’s tables."
+  }
+}

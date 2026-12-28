@@ -1,0 +1,14 @@
+{
+  "id": "osint_intel",
+  "name": "Prospects & Public OSINT",
+  "version": "1.0.0",
+  "category": "Connect",
+  "description": "Mauritian corporate OSINT enrichment, LinkedIn public search, and domain/email harvesting.",
+  "enabled": true,
+  "icon": "📡",
+  "menu_group": "grp-connect",
+  "workspace_id": "ws-target-intel",
+  "workspaces": ["ws-target-intel"],
+  "router_file": "",
+  "tools_file": ""
+}

@@ -1,0 +1,13 @@
+{
+  "id": "music_hub",
+  "name": "Music & Sync Licensing Hub",
+  "version": "1.0.0",
+  "category": "Product Hub & Marketing",
+  "description": "CD Baby / streaming release catalog, live availability checks, royalty/sales tracking, and full CRUD.",
+  "enabled": true,
+  "icon": "🎵",
+  "menu_group": "grp-products",
+  "workspace_id": "ws-music-catalog",
+  "router_file": "router.py",
+  "tools_file": "tools.py"
+}

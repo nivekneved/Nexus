@@ -79,6 +79,136 @@ def _render_pdf_from_html(doc_html: str, out_path: Path) -> str:
     writer.close()
     return str(out_path)
 
+def _compute_ats_match(job_description: str, cv_text: str, jd_highlight: str) -> dict[str, Any]:
+    """Compute keyword-based ATS match percentage and matched skills list."""
+    matched_skills = []
+    if job_description:
+        jd_low = job_description.lower()
+        cv_low = cv_text.lower()
+        keywords = [
+            "react", "python", "fastapi", "sql", "aws", "gcp", "azure", "docker",
+            "kubernetes", "agile", "scrum", "leadership", "management", "architecture",
+            "ai", "supabase", "vercel", "next.js", "react native", "ci/cd", "security",
+            "dpa", "gdpr", "budget",
+        ]
+        for kw in keywords:
+            if kw in jd_low and kw in cv_low:
+                matched_skills.append(kw)
+    ats_score_pct = (
+        min(100, int((len(matched_skills) / max(1, len(re.findall(r'\b\w{4,}\b', jd_highlight[:100])))) * 200))
+        if matched_skills
+        else 0
+    )
+    return {"score_pct": ats_score_pct, "matched_skills": matched_skills}
+
+
+def _compose_application_copy(
+    job_title: str,
+    company_name: str,
+    jd_highlight: str,
+    fr: bool,
+    include_brief: bool,
+) -> tuple[str, list[str], str]:
+    """Compose email subject, cover letter paragraphs, and email body in EN or FR."""
+    if fr:
+        subject = f"Candidature : {job_title} — Karuna Deven Pawaray"
+        cover_paragraphs = [
+            "Madame, Monsieur,",
+            f"C'est avec un vif intérêt que je vous soumets ma candidature pour le poste de <strong>{html.escape(job_title)}</strong> au sein de <strong>{html.escape(company_name)}</strong>.",
+            "Fort de plus de 20 ans d'expérience en direction informatique, gestion de projets et architecture logicielle à Maurice (B.Eng. Computer Science — ex-IT Operations Manager chez DEVENWEB LTD, IT Project Manager chez EBOX LTD et Dev Team Lead chez AGILEUM LTD) et créateur d'<strong>aiDeven</strong> — la première IA souveraine 100 % mauricienne (Anglais, Français, Kreol Morisien) — j'accompagne les organisations dans la modernisation technique, l'automatisation IA et la livraison fiable de plateformes web et mobiles (React, Python/FastAPI, Supabase, Cloud CI/CD).",
+            (f"Concernant vos priorités ({html.escape(jd_highlight)}), mon approche combine gouvernance pragmatique, réduction des coûts d'infrastructure et résultats mesurables dès les 90 premiers jours." if jd_highlight else "Mon approche combine gouvernance technique pragmatique, maîtrise des prestataires et livraison rapide de résultats mesurables dès les 90 premiers jours."),
+            "Vous trouverez ci-joint mon CV complet ainsi qu'un bref plan d'impact à 90 jours. Je reste à votre disposition pour un entretien à votre convenance.",
+            "Cordialement,<br/><strong>Karuna Deven Pawaray</strong><br/>Mauritius · EN / FR / Kreol Morisien",
+        ]
+        email_body = (
+            f"Bonjour,\n\n"
+            f"Veuillez trouver ci-joint ma candidature complète (CV + Lettre de Motivation"
+            f"{' + Plan d’Impact 90 Jours' if include_brief else ''}) pour le poste de {job_title} chez {company_name}.\n\n"
+            f"Avec plus de 20 ans d'expérience en direction IT, architecture web/mobile et automatisation IA à Maurice, "
+            f"je serais ravi d'échanger avec vous sur la manière dont je peux contribuer immédiatement à vos objectifs.\n\n"
+            f"Cordialement,\nKaruna Deven Pawaray"
+        )
+    else:
+        subject = f"Application: {job_title} — Karuna Deven Pawaray"
+        cover_paragraphs = [
+            f"Dear Hiring Team at <strong>{html.escape(company_name)}</strong>,",
+            f"I am writing to apply for the <strong>{html.escape(job_title)}</strong> role at <strong>{html.escape(company_name)}</strong>.",
+            "With over 20 years of leadership across IT Operations, Project Management, and Full-Stack Architecture in Mauritius (B.Eng. Computer Science; former IT Operations Manager at DEVENWEB LTD, IT Project Manager at EBOX LTD, and Dev Team Lead at AGILEUM LTD) — and as the creator of <strong>aiDeven</strong>, the first 100% Mauritian-first sovereign AI (English, French &amp; Kreol Morisien) — I specialize in turning complex business requirements into reliable, scalable web, mobile, and AI-automated platforms (React, Next.js, Python/FastAPI, Supabase, Vercel, Render, Docker).",
+            (f"Addressing your stated needs ({html.escape(jd_highlight)}), I bring executive-level governance, vendor oversight, cost discipline, and hands-on architectural clarity from Day 1." if jd_highlight else "I bring executive-level governance, vendor & team leadership, cloud cost discipline, and hands-on architectural clarity from Day 1."),
+            f"I have attached my full CV and a concise 90-Day Impact Brief tailored to {html.escape(company_name)}. I would welcome the opportunity to discuss how I can deliver measurable results for your team.",
+            "Best regards,<br/><strong>Karuna Deven Pawaray</strong><br/>Mauritius · Fluent in English, French &amp; Kreol Morisien",
+        ]
+        email_body = (
+            f"Dear Hiring Team,\n\n"
+            f"Please find attached my application package (CV + tailored Cover Letter"
+            f"{' + 90-Day Executive Impact Brief' if include_brief else ''}) for the {job_title} position at {company_name}.\n\n"
+            f"With 20+ years of IT operations, project leadership, and full-stack/AI architecture experience in Mauritius, "
+            f"I would welcome a brief conversation to discuss how I can add immediate value to {company_name}.\n\n"
+            f"Best regards,\nKaruna Deven Pawaray"
+        )
+    return subject, cover_paragraphs, email_body
+
+
+def _render_cover_letter_pdf(
+    job_title: str, company_name: str, today: str, cover_paragraphs: list[str], out_path: Path
+) -> str:
+    """Render the tailored cover letter HTML to PDF."""
+    cover_html = f"""
+    <html><body style="font-family:Helvetica,Arial,sans-serif;color:#0f172a;line-height:1.6;">
+      <p style="font-size:9.5pt;letter-spacing:2px;color:#9a6b16;text-transform:uppercase;margin:0;">Karuna Deven Pawaray · Mauritius</p>
+      <h1 style="font-size:20pt;margin:6px 0 4px;color:#080b12;">{html.escape(job_title)}</h1>
+      <p style="font-size:10.5pt;color:#475569;margin:0 0 18px;">{html.escape(company_name)} · {today}</p>
+      <hr style="border:0;border-top:2px solid #9a6b16;margin-bottom:20px;"/>
+      {"".join(f"<p style='font-size:10.8pt;margin:0 0 12px;'>{p}</p>" for p in cover_paragraphs)}
+    </body></html>
+    """
+    return _render_pdf_from_html(cover_html, out_path)
+
+
+def _render_90day_brief_pdf(job_title: str, company_name: str, today: str, out_path: Path) -> str:
+    """Render the 90-Day Executive Impact Brief HTML to PDF."""
+    brief_html = f"""
+    <html><body style="font-family:Helvetica,Arial,sans-serif;color:#0f172a;line-height:1.6;">
+      <p style="font-size:9.5pt;letter-spacing:2px;color:#9a6b16;text-transform:uppercase;margin:0;">90-Day Impact Brief</p>
+      <h1 style="font-size:19pt;margin:6px 0 4px;">{html.escape(job_title)} — {html.escape(company_name)}</h1>
+      <p style="font-size:10pt;color:#475569;margin:0 0 16px;">Prepared by Karuna Deven Pawaray · {today}</p>
+      <hr style="border:0;border-top:2px solid #9a6b16;margin-bottom:16px;"/>
+      <h2 style="font-size:13pt;color:#0f172a;">Days 1–30: Technical &amp; Operational Audit</h2>
+      <p style="font-size:10.5pt;">Map current systems, cloud/vendor spend, security &amp; Mauritius DPA 2017 posture, and eliminate immediate delivery bottlenecks.</p>
+      <h2 style="font-size:13pt;color:#0f172a;">Days 31–60: Quick-Win Automation &amp; Governance</h2>
+      <p style="font-size:10.5pt;">Deploy high-ROI workflow automations, standardize CI/CD &amp; documentation, and align dev/vendor milestones to measurable KPIs.</p>
+      <h2 style="font-size:13pt;color:#0f172a;">Days 61–90: Scalable Architecture &amp; Handover</h2>
+      <p style="font-size:10.5pt;">Deliver resilient production upgrades with clear architecture documentation, predictable cloud costs, and team enablement.</p>
+    </body></html>
+    """
+    return _render_pdf_from_html(brief_html, out_path)
+
+
+def _save_application_record(
+    db_path: Path,
+    job_title: str,
+    company_name: str,
+    recipient_email: str,
+    lang: str,
+    subject: str,
+    email_body: str,
+    attachments: list[str],
+) -> int | None:
+    """Insert a tracked draft application into SQLite and return its row ID."""
+    now_iso = time.strftime("%Y-%m-%d %H:%M:%S")
+    with closing(sqlite3.connect(str(db_path))) as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO job_applications(job_title, company, recipient_email, language, subject, email_body, attachments_json, status, delivery_status, created_at, updated_at)
+            VALUES (?,?,?,?,?,?,?, 'draft', 'draft', ?, ?);
+            """,
+            (job_title.strip(), company_name.strip(), recipient_email.strip(), lang, subject, email_body, json.dumps(attachments), now_iso, now_iso),
+        )
+        app_id = cur.lastrowid
+        conn.commit()
+    return app_id
+
+
 def generate_application_package(
     job_title: str,
     company_name: str,
@@ -100,100 +230,20 @@ def generate_application_package(
     today = time.strftime("%d %B %Y")
     jd_highlight = (job_description.strip()[:260] + "...") if len(job_description.strip()) > 260 else job_description.strip()
 
-    # ATS Match Enrichment
-    matched_skills = []
-    if job_description:
-        jd_low = job_description.lower()
-        cv_low = cv_text.lower()
-        keywords = ["react", "python", "fastapi", "sql", "aws", "gcp", "azure", "docker", "kubernetes", "agile", "scrum", "leadership", "management", "architecture", "ai", "supabase", "vercel", "next.js", "react native", "ci/cd", "security", "dpa", "gdpr", "budget"]
-        for kw in keywords:
-            if kw in jd_low and kw in cv_low:
-                matched_skills.append(kw)
-    ats_score_pct = min(100, int((len(matched_skills) / max(1, len(re.findall(r'\b\w{4,}\b', jd_highlight[:100])))) * 200)) if matched_skills else 0
-
-    if fr:
-        subject = f"Candidature : {job_title} — Karuna Deven Pawaray"
-        cover_paragraphs = [
-            f"Madame, Monsieur,",
-            f"C'est avec un vif intérêt que je vous soumets ma candidature pour le poste de <strong>{html.escape(job_title)}</strong> au sein de <strong>{html.escape(company_name)}</strong>.",
-            f"Fort de plus de 20 ans d'expérience en direction informatique, gestion de projets et architecture logicielle à Maurice (B.Eng. Computer Science — ex-IT Operations Manager chez DEVENWEB LTD, IT Project Manager chez EBOX LTD et Dev Team Lead chez AGILEUM LTD) et créateur d'<strong>aiDeven</strong> — la première IA souveraine 100 % mauricienne (Anglais, Français, Kreol Morisien) — j'accompagne les organisations dans la modernisation technique, l'automatisation IA et la livraison fiable de plateformes web et mobiles (React, Python/FastAPI, Supabase, Cloud CI/CD).",
-            (f"Concernant vos priorités ({html.escape(jd_highlight)}), mon approche combine gouvernance pragmatique, réduction des coûts d'infrastructure et résultats mesurables dès les 90 premiers jours." if jd_highlight else "Mon approche combine gouvernance technique pragmatique, maîtrise des prestataires et livraison rapide de résultats mesurables dès les 90 premiers jours."),
-            f"Vous trouverez ci-joint mon CV complet ainsi qu'un bref plan d'impact à 90 jours. Je reste à votre disposition pour un entretien à votre convenance.",
-            f"Cordialement,<br/><strong>Karuna Deven Pawaray</strong><br/>Mauritius · EN / FR / Kreol Morisien",
-        ]
-        email_body = (
-            f"Bonjour,\n\n"
-            f"Veuillez trouver ci-joint ma candidature complète (CV + Lettre de Motivation"
-            f"{' + Plan d’Impact 90 Jours' if include_brief else ''}) pour le poste de {job_title} chez {company_name}.\n\n"
-            f"Avec plus de 20 ans d'expérience en direction IT, architecture web/mobile et automatisation IA à Maurice, "
-            f"je serais ravi d'échanger avec vous sur la manière dont je peux contribuer immédiatement à vos objectifs.\n\n"
-            f"Cordialement,\nKaruna Deven Pawaray"
-        )
-    else:
-        subject = f"Application: {job_title} — Karuna Deven Pawaray"
-        cover_paragraphs = [
-            f"Dear Hiring Team at <strong>{html.escape(company_name)}</strong>,",
-            f"I am writing to apply for the <strong>{html.escape(job_title)}</strong> role at <strong>{html.escape(company_name)}</strong>.",
-            f"With over 20 years of leadership across IT Operations, Project Management, and Full-Stack Architecture in Mauritius (B.Eng. Computer Science; former IT Operations Manager at DEVENWEB LTD, IT Project Manager at EBOX LTD, and Dev Team Lead at AGILEUM LTD) — and as the creator of <strong>aiDeven</strong>, the first 100% Mauritian-first sovereign AI (English, French &amp; Kreol Morisien) — I specialize in turning complex business requirements into reliable, scalable web, mobile, and AI-automated platforms (React, Next.js, Python/FastAPI, Supabase, Vercel, Render, Docker).",
-            (f"Addressing your stated needs ({html.escape(jd_highlight)}), I bring executive-level governance, vendor oversight, cost discipline, and hands-on architectural clarity from Day 1." if jd_highlight else "I bring executive-level governance, vendor & team leadership, cloud cost discipline, and hands-on architectural clarity from Day 1."),
-            f"I have attached my full CV and a concise 90-Day Impact Brief tailored to {html.escape(company_name)}. I would welcome the opportunity to discuss how I can deliver measurable results for your team.",
-            f"Best regards,<br/><strong>Karuna Deven Pawaray</strong><br/>Mauritius · Fluent in English, French &amp; Kreol Morisien",
-        ]
-        email_body = (
-            f"Dear Hiring Team,\n\n"
-            f"Please find attached my application package (CV + tailored Cover Letter"
-            f"{' + 90-Day Executive Impact Brief' if include_brief else ''}) for the {job_title} position at {company_name}.\n\n"
-            f"With 20+ years of IT operations, project leadership, and full-stack/AI architecture experience in Mauritius, "
-            f"I would welcome a brief conversation to discuss how I can add immediate value to {company_name}.\n\n"
-            f"Best regards,\nKaruna Deven Pawaray"
-        )
-
-    cover_html = f"""
-    <html><body style="font-family:Helvetica,Arial,sans-serif;color:#0f172a;line-height:1.6;">
-      <p style="font-size:9.5pt;letter-spacing:2px;color:#9a6b16;text-transform:uppercase;margin:0;">Karuna Deven Pawaray · Mauritius</p>
-      <h1 style="font-size:20pt;margin:6px 0 4px;color:#080b12;">{html.escape(job_title)}</h1>
-      <p style="font-size:10.5pt;color:#475569;margin:0 0 18px;">{html.escape(company_name)} · {today}</p>
-      <hr style="border:0;border-top:2px solid #9a6b16;margin-bottom:20px;"/>
-      {"".join(f"<p style='font-size:10.8pt;margin:0 0 12px;'>{p}</p>" for p in cover_paragraphs)}
-    </body></html>
-    """
-    cover_pdf = _render_pdf_from_html(cover_html, out_dir / f"{base_slug}_Cover_Letter.pdf")
+    ats_match = _compute_ats_match(job_description, cv_text, jd_highlight)
+    subject, cover_paragraphs, email_body = _compose_application_copy(job_title, company_name, jd_highlight, fr, include_brief)
+    cover_pdf = _render_cover_letter_pdf(job_title, company_name, today, cover_paragraphs, out_dir / f"{base_slug}_Cover_Letter.pdf")
 
     attachments: list[str] = []
     if CV_PDF_PATH.exists():
         attachments.append(str(CV_PDF_PATH))
     attachments.append(cover_pdf)
-
-    brief_pdf = ""
     if include_brief:
-        brief_html = f"""
-        <html><body style="font-family:Helvetica,Arial,sans-serif;color:#0f172a;line-height:1.6;">
-          <p style="font-size:9.5pt;letter-spacing:2px;color:#9a6b16;text-transform:uppercase;margin:0;">90-Day Impact Brief</p>
-          <h1 style="font-size:19pt;margin:6px 0 4px;">{html.escape(job_title)} — {html.escape(company_name)}</h1>
-          <p style="font-size:10pt;color:#475569;margin:0 0 16px;">Prepared by Karuna Deven Pawaray · {today}</p>
-          <hr style="border:0;border-top:2px solid #9a6b16;margin-bottom:16px;"/>
-          <h2 style="font-size:13pt;color:#0f172a;">Days 1–30: Technical &amp; Operational Audit</h2>
-          <p style="font-size:10.5pt;">Map current systems, cloud/vendor spend, security &amp; Mauritius DPA 2017 posture, and eliminate immediate delivery bottlenecks.</p>
-          <h2 style="font-size:13pt;color:#0f172a;">Days 31–60: Quick-Win Automation &amp; Governance</h2>
-          <p style="font-size:10.5pt;">Deploy high-ROI workflow automations, standardize CI/CD &amp; documentation, and align dev/vendor milestones to measurable KPIs.</p>
-          <h2 style="font-size:13pt;color:#0f172a;">Days 61–90: Scalable Architecture &amp; Handover</h2>
-          <p style="font-size:10.5pt;">Deliver resilient production upgrades with clear architecture documentation, predictable cloud costs, and team enablement.</p>
-        </body></html>
-        """
-        brief_pdf = _render_pdf_from_html(brief_html, out_dir / f"{base_slug}_90Day_Brief.pdf")
-        attachments.append(brief_pdf)
+        attachments.append(_render_90day_brief_pdf(job_title, company_name, today, out_dir / f"{base_slug}_90Day_Brief.pdf"))
 
-    now_iso = time.strftime("%Y-%m-%d %H:%M:%S")
-    with closing(sqlite3.connect(str(db_path))) as conn:
-        cur = conn.execute(
-            """
-            INSERT INTO job_applications(job_title, company, recipient_email, language, subject, email_body, attachments_json, status, delivery_status, created_at, updated_at)
-            VALUES (?,?,?,?,?,?,?, 'draft', 'draft', ?, ?);
-            """,
-            (job_title.strip(), company_name.strip(), recipient_email.strip(), "fr" if fr else "en", subject, email_body, json.dumps(attachments), now_iso, now_iso),
-        )
-        app_id = cur.lastrowid
-        conn.commit()
+    app_id = _save_application_record(
+        db_path, job_title, company_name, recipient_email, "fr" if fr else "en", subject, email_body, attachments
+    )
 
     return {
         "ok": True,
@@ -205,7 +255,7 @@ def generate_application_package(
         "email_body": email_body,
         "attachments": [Path(a).name for a in attachments],
         "attachment_paths": attachments,
-        "ats_match": {"score_pct": ats_score_pct, "matched_skills": matched_skills},
+        "ats_match": ats_match,
         "cv_loaded": CV_PDF_PATH.exists(),
         "cv_preview": cv_text[:180],
     }

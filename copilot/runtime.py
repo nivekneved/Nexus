@@ -33,20 +33,14 @@ SYSTEM_PROMPT_PATH = ROOT_DIR / "SYSTEM_PROMPT.md"
 SKILLS_DIR = ROOT_DIR / "skills"
 
 SKILL_NAMES = [
-    "ip_packager",
-    "advisory_engine",
-    "workflow_productizer",
     "bandwidth_guardian",
     "rapid_cashflow_hunter",
     "local_quant_lab",
-    "micro_saas_factory",
     "digital_ip_monetizer",
     "content_studio",
-    "content_monetizer",
     "target_intelligence",
     "kreol_morisien",
     "job_application_desk",
-    "storefront_cro_optimizer",
     "financial_invoice_pack",
     "osint",
     "travellounge",
@@ -56,16 +50,8 @@ SKILL_NAMES = [
     "deep_linkedin_scraper",
     "payment_gateway",
     "revenue_engine",
-    "skill_installer",
-    "whatsapp_broadcast_engine",
-    "agentshield-security-scanner",
-    "context-memory-instincts",
     "ebook-sales-funnel-engine",
     "human_operating_manual",
-    "mcp-connector-suite",
-    "spec-driven-development",
-    "systematic-debugging-and-triage",
-    "telemetry_motion_ui",
     "tiktok-viral-video-factory",
     "email_deliverability_shield",
 ]
@@ -182,14 +168,26 @@ def get_all_tool_callables() -> list[Callable[..., Any]]:
     callables: list[Callable[..., Any]] = []
     for info in discover_skills().values():
         callables.extend(info["tools"].values())
+    try:
+        from nexus.core.addon_loader import get_addon_tools
+        for tools_dict in get_addon_tools().values():
+            callables.extend(tools_dict.values())
+    except Exception:
+        pass
     return callables
 
 def run_tool(skill_name: str, tool_name: str, **kwargs: Any) -> dict[str, Any]:
-    """Execute a specific skill tool directly (deterministic, local, instant)."""
+    """Execute a specific skill or enabled addon tool directly (deterministic, local, instant)."""
     skills = discover_skills()
-    if skill_name not in skills:
+    tools: dict[str, Any] | None = skills[skill_name]["tools"] if skill_name in skills else None
+    if tools is None:
+        try:
+            from nexus.core.addon_loader import get_addon_tools
+            tools = get_addon_tools().get(skill_name)
+        except Exception:
+            tools = None
+    if tools is None:
         raise ValueError(f"Unknown skill '{skill_name}'. Available: {list(skills.keys())}")
-    tools = skills[skill_name]["tools"]
     if tool_name not in tools:
         raise ValueError(f"Unknown tool '{tool_name}' in '{skill_name}'. Available: {list(tools.keys())}")
     fn = tools[tool_name]
@@ -544,14 +542,8 @@ def auto_route_skill(prompt: str) -> dict[str, Any] | None:
         (("job application", "applications", "job hunt"), "job_application_desk", "list_applications", {}),
         (("skill drift", "audit ui", "code quality", "ui/ux audit"), "code_quality_guardian", "check_doc_and_skill_drift", {}),
         (("operating manual", "human manual", "rule 07", "rule 84"), "human_operating_manual", "search_human_manual", {"query": "", "limit": 5}),
-        (("mcp connector", "mcp server"), "mcp-connector-suite", "load_mcp_connectors", {}),
         (("tiktok", "viral video", "short video script"), "tiktok-viral-video-factory", "generate_tiktok_script", {"product_name": prompt[:80]}),
         (("ebook funnel", "lose weight"), "ebook-sales-funnel-engine", "generate_ebook_sales_funnel", {"ebook_title": prompt[:80]}),
-        (("prd", "product spec"), "spec-driven-development", "create_prd_spec", {"feature_title": prompt[:80]}),
-        (("triage bug", "stack trace", "debug error"), "systematic-debugging-and-triage", "triage_system_bug", {"error_message": prompt[:300]}),
-        (("security scan", "secret leak", "api key scan"), "agentshield-security-scanner", "scan_security_leakage", {"text_content": prompt}),
-        (("needs reply", "waiting on whatsapp", "unanswered whatsapp"), "whatsapp_broadcast_engine", "whatsapp_brief_summary", {"needs_reply_only": True}),
-        (("whatsapp", "anoush"), "whatsapp_broadcast_engine", "whatsapp_brief_summary", {"contact_query": "anoush" if "anoush" in low else ""}),
     ]
 
     for keywords, skill_name, tool_name, kwargs in routes:

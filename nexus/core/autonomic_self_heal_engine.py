@@ -2,6 +2,7 @@
 Self-Healing Autonomic Code & Repair Engine.
 Diagnoses latency spikes, fixes broken queries, and logs patches autonomously.
 """
+from contextlib import closing
 import time
 import sqlite3
 from pathlib import Path
@@ -17,7 +18,7 @@ class AutonomicSelfHealEngine:
         # 1. Database Index & Vacuum Optimization
         mau_db = Path(__file__).resolve().parent.parent.parent / "local_ai" / "mau.db"
         if mau_db.exists():
-            with sqlite3.connect(str(mau_db)) as conn:
+            with closing(sqlite3.connect(str(mau_db))) as conn:
                 conn.execute("REINDEX;")
                 conn.commit()
             repairs_executed.append("Optimized SQLite indexes for mau.db")

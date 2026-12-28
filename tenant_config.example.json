@@ -1,0 +1,28 @@
+{
+  "primary_issuer": "agency",
+  "brand": {
+    "app_name": "YourPlatform",
+    "brand_title": "AGENCY COMMAND",
+    "brand_tag": "MU",
+    "operator_name": "Managing Director",
+    "operator_title": "Technical Director"
+  },
+  "issuers": {
+    "agency": {
+      "name": "Your Agency Name",
+      "tagline": "Digital Solutions & Automation",
+      "sub": "Port Louis, Mauritius",
+      "contact": "+230 50 00 00 00 · hello@youragency.mu",
+      "logo": "/output/brand/logo.png",
+      "logo_file": "logo.png"
+    }
+  },
+  "settlement": {
+    "bank_name": "MCB",
+    "account_holder": "Company Legal Name",
+    "account_number": "000000000000",
+    "swift": "MCBLMUMU",
+    "juice_phone": "+23050000000",
+    "currency": "MUR"
+  }
+}

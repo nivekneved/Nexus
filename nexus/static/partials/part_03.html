@@ -1,0 +1,569 @@
+    <section id="ws-morning-paper" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Sovereignty &amp; Daily Press</div>
+          <h1>Mauritius Morning Paper — Today's Headlines</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="loadMorningPaper(true)">
+            🔄 Refresh Headlines
+          </button>
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-executive-briefing', this)">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+
+      <div class="card span-12" style="background:var(--card); border:1px solid var(--border-strong); padding:18px;">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:nowrap; overflow-x:auto; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap; flex:1; white-space:nowrap;">
+            <input class="field-input" id="morningPaperSearch" type="text" placeholder="Search headlines or newspaper..." style="min-width:240px; flex:1; max-width:380px; font-size:0.82rem;" oninput="filterMorningPaperTable()" />
+            <select class="field-select" id="morningPaperSourceFilter" style="width:auto; min-width:170px; font-size:0.82rem;" onchange="filterMorningPaperTable()">
+              <option value="ALL">All Newspapers</option>
+              <option value="Le Mauricien">Le Mauricien</option>
+              <option value="L'Express">L'Express</option>
+              <option value="Défi Média">Défi Média</option>
+              <option value="ION News">ION News</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge" id="morningPaperCount" style="background:var(--accent-soft); color:var(--accent);">0 Headlines</span>
+            <span id="morningPaperUpdated" style="font-size:0.75rem; color:var(--muted);" class="mono">Click Refresh to load</span>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table id="morningPaperTable" style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+            <thead>
+              <tr style="text-align:left; border-bottom:1px solid var(--border); color:var(--muted); font-size:0.74rem; text-transform:uppercase; letter-spacing:0.05em;">
+                <th style="padding:10px 8px; width:34px;">
+                  <input type="checkbox" id="morningPaperSelectAll" onchange="toggleMorningPaperSelectAll(this.checked)" />
+                </th>
+                <th style="padding:10px 8px; width:44px; cursor:pointer;" onclick="sortMorningPaper('idx')"># ↕</th>
+                <th style="padding:10px 8px; width:140px; cursor:pointer;" onclick="sortMorningPaper('source')">Newspaper ↕</th>
+                <th style="padding:10px 8px; cursor:pointer;" onclick="sortMorningPaper('title')">Big Title / Headline ↕</th>
+                <th style="padding:10px 8px; width:170px; cursor:pointer;" onclick="sortMorningPaper('published')">Published ↕</th>
+                <th style="padding:10px 8px; width:150px; text-align:right; cursor:pointer;" onclick="sortMorningPaper('source')">Action ↕</th>
+              </tr>
+            </thead>
+            <tbody id="morningPaperTableBody">
+              <tr>
+                <td colspan="6" style="padding:24px; text-align:center; color:var(--muted);">Loading Mauritius Morning Paper headlines...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE: INVOICES -->
+    <section id="ws-create-invoice" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Revenue Engine</div>
+          <h1>Tax Invoices</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+
+      <div class="card span-12" id="savedInvoicesCard" style="margin-bottom:16px; padding:18px; border:1px solid var(--border-strong);">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:12px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;">
+            <span class="card-title">🧾 Saved Tax Invoices Ledger</span>
+            <span class="badge" id="invoicesCountBadge" style="background:var(--emerald-soft); color:var(--emerald);">0 Invoices</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-left:auto;">
+            <input class="field-input" id="invoicesTableSearch" placeholder="🔍 Search invoices..." style="font-size:0.8rem; width:210px;" oninput="renderFinDocsTable('invoice')" />
+            <button type="button" class="btn-primary" style="background:var(--emerald); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px; white-space:nowrap;" onclick="resetFinDocEditor('invoice')">+ New Invoice</button>
+            <button type="button" class="chip" style="white-space:nowrap;" onclick="loadFinDocsTable('invoice')">↻ Refresh</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="savedInvoicesTable" style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+            <thead style="background:rgba(128,128,128,0.08); border-bottom:1px solid var(--border);">
+              <tr>
+                <th style="padding:8px 4px; width:28px; text-align:center;"><input type="checkbox" onclick="document.querySelectorAll('#savedInvoicesTbody .fd-cb').forEach(c=>c.checked=this.checked);" /></th>
+                <th style="padding:8px 6px; width:34px; cursor:pointer;" onclick="sortHtmlTable(this, 1)"># ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 2)">Invoice # ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 3)">Client ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 4)">Date ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 5)">Line Items ↕</th>
+                <th style="padding:8px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 6)">Subtotal ↕</th>
+                <th style="padding:8px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 7)">Total (MUR) ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 8)">Status ↕</th>
+                <th style="padding:8px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="savedInvoicesTbody"><tr><td colspan="10" style="padding:14px; text-align:center; color:var(--muted);">Loading invoices...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE: CREATE / EDIT TAX INVOICE PAGE -->
+    <section id="ws-invoice-editor" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Revenue Engine</div>
+          <h1 id="invoiceEditorPageTitle">Create / Edit Tax Invoice</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-create-invoice')">
+            ← Back to Invoices
+          </button>
+        </div>
+      </div>
+      <div class="card span-12" id="invoiceEditorCard" style="background:var(--card); border:1px solid var(--border-strong);">
+        <div class="card-head">
+          <span class="card-title">Tax Invoice Form</span>
+          <span class="badge" style="background:var(--emerald-soft); color:var(--emerald);">Invoice Ref: INV-MU-2026-AUTO</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px;">
+          <!-- Left Col -->
+          <div style="display:grid; gap:10px; background:rgba(128,128,128,0.06); padding:16px; border-radius:8px;">
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Issuing Company:</label>
+              <select class="field-select" id="invIssuerSelect" style="font-size:0.82rem; margin-top:3px;" onchange="applyIssuerCompany('invoice', this.value)">
+                <option value="devenweb">DevenWeb Innovative Business Solutions</option>
+                <option value="intelliweb">IntelliWeb</option>
+                <option value="hypercubes">The Hypercubes / Ad Lib Records</option>
+              </select>
+            </div>
+            <div id="invExistingClientBox">
+              <label style="font-size:0.75rem; color:var(--muted);">Select Existing Client:</label>
+              <select class="field-select" id="invExistingClientSelect" style="font-size:0.82rem; margin-top:3px;">
+                <option value="">Loading clients from mau.db...</option>
+              </select>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label style="font-size:0.75rem; color:var(--muted);">Payment Method:</label>
+                <select class="field-select" id="invPaymentMethod" style="font-size:0.82rem;">
+                  <option value="MCB_JUICE">MCB Juice (+230 5816 9420)</option>
+                  <option value="BANK_WIRE">MCB SWIFT Bank Wire</option>
+                  <option value="GUMROAD">Gumroad Direct</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; color:var(--muted);">Invoice Payment Due Date:</label>
+                <div style="display:flex; gap:4px; margin-top:3px;">
+                  <input class="field-input" id="invDueDate" type="date" style="font-size:0.82rem; flex:1;" />
+                  <button type="button" class="chip" style="background:var(--emerald-soft); color:var(--emerald); font-weight:bold; cursor:pointer;" onclick="setInvoiceDueDatePreset(14)">⚡ +14D</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Right Col -->
+          <div style="background:rgba(128,128,128,0.06); padding:16px; border-radius:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:6px; margin-bottom:8px;">
+              <span style="font-weight:700; color:var(--emerald); font-size:0.85rem;" class="mono">Invoice Line Items &amp; Prices</span>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <select id="invProductPicker" class="field-select" style="font-size:0.72rem; padding:3px 8px; max-width:210px;" onchange="addProductToQuoteFromPicker(this, 'invoice')">
+                  <option value="">+ Add Product from Catalog...</option>
+                </select>
+                <button class="chip" style="font-size:0.72rem; padding:3px 10px; background:var(--emerald-soft); color:var(--emerald);" onclick="addInvLineItem()">+ Add Item</button>
+              </div>
+            </div>
+            <div id="invLineItemsContainer" style="display:grid; gap:6px;">
+              <div class="inv-item-row" style="display:grid; grid-template-columns: 2fr 1fr 30px; gap:6px; align-items:center;">
+                <input class="field-input i-desc" placeholder="Service / Job task description" style="font-size:0.8rem;" value="Monthly SLA Maintenance Retainer" />
+                <input class="field-input i-amt" type="number" placeholder="Price (MUR)" style="font-size:0.8rem;" value="35000" oninput="calcLiveInvoiceTotal()" />
+                <button class="chip" style="color:var(--rose); padding:2px; font-size:0.75rem;" onclick="removeInvRow(this)">✕</button>
+              </div>
+            </div>
+            <div style="margin-top:12px; padding-top:8px; border-top:1px solid var(--border);">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                <input type="checkbox" id="invApplyVat" style="width:16px; height:16px; cursor:pointer;" onchange="calcLiveInvoiceTotal()" />
+                <label for="invApplyVat" style="font-size:0.8rem; color:var(--text); cursor:pointer;">Apply 15% MRA VAT (Taxable Invoice)</label>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:var(--muted); font-size:0.85rem;">AUTO-CALCULATED TOTAL:</span>
+                <strong id="liveInvTotalMur" style="font-size:1.3rem; color:var(--gold);" class="mono">Rs 35,000 MUR</strong>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:12px;">
+              <button type="button" class="btn-primary" style="width:100%; background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.85rem;" onclick="previewFinDoc('invoice')">
+                👁️ Preview Invoice
+              </button>
+              <button class="btn-primary" style="width:100%; background:var(--emerald); color:#090a0f; font-weight:bold; font-size:0.85rem;" onclick="submitInvoiceForm()">
+                ⚡ Save Invoice &amp; Generate Printable PDF
+              </button>
+            </div>
+            <div id="invOutputBox" style="font-size:0.8rem; color:var(--text); line-height:1.5; font-family:monospace; background:rgba(0,0,0,0.3); border:1px solid var(--border); padding:10px; border-radius:6px; margin-top:10px; min-height:80px; white-space:pre-wrap;">
+Fill invoice parameters above and click '⚡ Save Invoice' to output generated tax invoice &amp; MCB Juice payment link...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE: QUOTATION / TAX INVOICE FULL-PAGE PREVIEW -->
+    <section id="ws-fin-doc-preview" style="display:none;">
+      <div class="hero" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; margin-bottom:16px;">
+        <div>
+          <div class="eyebrow">Revenue Engine · Document Preview</div>
+          <h1 id="finDocPreviewHeading">Quotation / Invoice Preview</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.82rem; padding:8px 16px;" onclick="window.print()">🖨️ Print / Save PDF</button>
+          <button type="button" class="btn-primary" style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); font-weight:700; font-size:0.82rem; padding:8px 14px;" onclick="toggleFinDocSendout(true)">✉️ / 💬 Sendout Ready</button>
+          <button type="button" class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">← Back to Overview</button>
+        </div>
+      </div>
+      <div id="finDocPreviewSheet" class="card span-12" style="padding:28px; border:1px solid var(--border-strong); max-width:920px; margin:0 auto;"></div>
+      <div id="finDocSendoutPanel" class="card span-12" style="display:none; padding:20px; border:1px solid var(--border-strong); max-width:920px; margin:16px auto 0;">
+        <div class="mono" style="font-size:0.78rem; font-weight:700; color:var(--accent); margin-bottom:10px;">✉️ / 💬 CLIENT SENDOUT READY (EMAIL + WHATSAPP)</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="font-size:0.74rem; color:var(--muted);">Recipient Email:</label>
+            <input class="field-input" id="fdSendEmailTo" placeholder="client@company.mu" style="font-size:0.82rem; margin-top:3px;" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem; color:var(--muted);">Email Subject:</label>
+            <input class="field-input" id="fdSendEmailSubj" placeholder="Quotation / Invoice" style="font-size:0.82rem; margin-top:3px;" />
+          </div>
+          <div>
+            <label style="font-size:0.74rem; color:var(--muted);">WhatsApp Phone / JID:</label>
+            <input class="field-input" id="fdSendWaTarget" placeholder="+2305xxxxxxx" style="font-size:0.82rem; margin-top:3px;" />
+          </div>
+        </div>
+        <label style="font-size:0.74rem; color:var(--muted);">Message Body (editable before sending):</label>
+        <textarea class="field-input" id="fdSendBody" rows="7" style="font-size:0.82rem; margin-top:4px; width:100%; font-family:monospace;"></textarea>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.82rem; padding:8px 16px;" onclick="sendFinDocViaEmail()">✉️ Send Email Now</button>
+          <button type="button" class="btn-primary" style="background:rgba(46,213,115,0.16); color:var(--emerald); border:1px solid var(--emerald); font-weight:700; font-size:0.82rem; padding:8px 16px;" onclick="sendFinDocViaWhatsApp()">💬 Send WhatsApp Now</button>
+          <button type="button" class="chip" onclick="toggleFinDocSendout(false)">Close</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE: PAYMENTS & SETTLEMENTS -->
+    <section id="ws-record-payment" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Revenue Engine</div>
+          <h1>Payments &amp; Settlements</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+
+      <!-- ITEMIZED VERIFIED CASH BREAKDOWN TABLE -->
+      <div class="card" id="paymentsLedgerCard" style="border:1px solid var(--border-strong);">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:12px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;">
+            <span class="card-title" style="color:var(--accent); font-size:0.95rem;">📊 Itemized Verified Cash Breakdown &amp; Transaction Receipts</span>
+            <span class="badge" style="background:var(--emerald-soft); color:var(--emerald);">100% Database Verified</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-left:auto;">
+            <input class="field-input" id="paymentsTableSearch" placeholder="🔍 Search payments..." style="font-size:0.8rem; width:210px;" oninput="filterHtmlTable('stage12LedgerTable', this.value)" />
+            <button type="button" class="btn-primary" style="background:var(--emerald); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px; white-space:nowrap;" onclick="openPaymentEditor()">+ New Payment</button>
+            <button type="button" class="chip" style="white-space:nowrap;" onclick="loadVerifiedTransactionsTable()">↻ Refresh</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto; margin-top:8px;">
+          <table id="stage12LedgerTable" style="width:100%; border-collapse:collapse; text-align:left; font-size:0.84rem;">
+            <thead style="background:rgba(128,128,128,0.08); border-bottom:1px solid var(--border);">
+              <tr>
+                <th style="padding:8px 6px; width:30px; text-align:center;"><input type="checkbox" onclick="document.querySelectorAll('#stage12LedgerTableBody .tx-cb').forEach(c=>c.checked=this.checked);" /></th>
+                <th style="padding:8px 6px; width:36px; color:var(--muted); cursor:pointer;" onclick="sortHtmlTable(this, 1)"># ↕</th>
+                <th style="padding:8px 10px; cursor:pointer;" onclick="sortHtmlTable(this, 2)">Ref # ↕</th>
+                <th style="padding:8px 10px; cursor:pointer;" onclick="sortHtmlTable(this, 3)">Client / Source ↕</th>
+                <th style="padding:8px 10px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 4)">Amount (MUR) ↕</th>
+                <th style="padding:8px 10px; cursor:pointer;" onclick="sortHtmlTable(this, 5)">Provider ↕</th>
+                <th style="padding:8px 10px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 6)">Status ↕</th>
+              </tr>
+            </thead>
+            <tbody id="stage12LedgerTableBody">
+              <tr>
+                <td colspan="7" style="padding:20px; text-align:center; color:var(--muted);">No transactions recorded yet. Click '+ New Payment' above to record real payments.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE: RECORD NEW PAYMENT PAGE -->
+    <section id="ws-payment-editor" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Revenue Engine</div>
+          <h1 id="paymentEditorPageTitle">Record New Payment &amp; Settlement</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-record-payment')">
+            ← Back to Payments
+          </button>
+        </div>
+      </div>
+
+      <!-- ADD NEW VERIFIED TRANSACTION FORM -->
+      <div class="card" id="paymentEditorCard" style="margin-bottom:16px; background:var(--card); border:1px solid var(--border-strong);">
+        <div class="card-head">
+          <span class="card-title">➕ Add New Verified Transaction with Date</span>
+          <span class="badge" style="background:var(--emerald-soft); color:var(--emerald);">100% Verified</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items:end; margin-top:12px;">
+          <div>
+            <label style="font-size:0.75rem; color:var(--muted);">Transaction Date *</label>
+            <input class="field-input" id="newTxDate" type="date" style="font-size:0.86rem; margin-top:4px;" />
+          </div>
+          <div>
+            <label style="font-size:0.75rem; color:var(--muted);">Client / Source Name *</label>
+            <input class="field-input" id="newTxClientName" placeholder="e.g. Client Legal Name" style="font-size:0.86rem; margin-top:4px;" />
+          </div>
+          <div>
+            <label style="font-size:0.75rem; color:var(--muted);">Description *</label>
+            <input class="field-input" id="newTxDesc" placeholder="e.g. Monthly SLA Retainer Payment" style="font-size:0.86rem; margin-top:4px;" />
+          </div>
+          <div>
+            <label style="font-size:0.75rem; color:var(--muted);">Amount (MUR) *</label>
+            <input class="field-input" id="newTxAmount" type="number" placeholder="0" style="font-size:0.86rem; margin-top:4px;" />
+          </div>
+          <div>
+            <label style="font-size:0.75rem; color:var(--muted);">Payment Provider *</label>
+            <select class="field-select" id="newTxProvider" style="font-size:0.86rem; margin-top:4px;">
+              <option value="MCB_JUICE">MCB Juice (+230 5816 9420)</option>
+              <option value="BANK_WIRE">MCB SWIFT Wire</option>
+              <option value="GUMROAD">Gumroad Direct</option>
+              <option value="STRIPE">Stripe Gateway</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.75rem; color:var(--muted);">Transaction Ref # *</label>
+            <input class="field-input" id="newTxRefNum" placeholder="e.g. JUICE-REF-001" style="font-size:0.86rem; margin-top:4px;" />
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <button class="btn-primary" style="background:var(--emerald); color:#090a0f; font-weight:bold; font-size:0.9rem; padding:12px 24px; width:100%;" onclick="submitNewTransactionWithDate()">
+            ➕ Add Verified Transaction
+          </button>
+        </div>
+        <div id="newTxOutputBox" style="font-size:0.8rem; color:var(--text); margin-top:10px; font-family:monospace; min-height:24px;"></div>
+      </div>
+    </section>
+
+    <!-- MISSING WORKSPACE: UNIFIED INBOX & HARVESTER -->
+    <section id="ws-unified-inbox" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Daily Command</div>
+          <h1>Unified Inbox &amp; Harvester</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+      <div class="card span-12" style="background:var(--card); border:1px solid var(--border-strong);">
+        <div class="card-head">
+          <span class="card-title">Multi-Inbox Intelligence Harvester</span>
+          <button class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.8rem; padding:6px 14px;" onclick="launchAiSwarmEmailHarvest()">
+            🤖 Launch Manual Inbox Harvester
+          </button>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text); line-height:1.5;">
+          On-Demand Multi-Inbox Harvester for <code>devenpawaray@gmail.com</code>, <code>kevinadlib@gmail.com</code>, and <code>nivekneved@gmail.com</code>. Click above whenever you want to scan and store new leads in <code>mau.db</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- WORKSPACE: WHATSAPP BRIEF & DIRECT CHATS -->
+    <section id="ws-whatsapp-brief" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Direct Messaging &amp; Brief</div>
+          <h1>WhatsApp Brief &amp; Direct Chats</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn-primary" style="background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent); font-weight:700; font-size:0.82rem; padding:8px 16px;" onclick="startWhatsAppLink()">
+            🔗 Link / Refresh QR
+          </button>
+          <button type="button" class="btn-primary" style="background:var(--emerald); color:#090a0f; font-weight:700; font-size:0.82rem; padding:8px 16px;" onclick="loadWhatsAppMessages(true)">
+            🔄 Sync / Refresh WhatsApp
+          </button>
+          <button type="button" class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-executive-briefing', this)">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+
+      <div class="card span-12" style="background:var(--card); border:1px solid var(--border-strong); padding:18px;">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:12px; margin-bottom:12px;">
+          <div>
+            <span class="card-title">📱 Local Direct WhatsApp Chats (Baileys · $0)</span>
+            <span id="waSyncBadge" class="mono" style="margin-left:8px; font-size:0.74rem; color:var(--muted);">Click Refresh to load</span>
+          </div>
+          <div style="font-size:0.75rem; color:var(--muted);">
+            First-time link: <code>cd aiCodes\whatsapp_bridge; npm run sync</code> (scan QR once)
+          </div>
+        </div>
+
+        <!-- 2-COLUMN LAYOUT: LEFT = CONTACTS LIST, RIGHT = SUMMARY + MESSAGES -->
+        <div style="display:grid; grid-template-columns:300px 1fr; gap:16px; align-items:start;">
+          <!-- LEFT COL: WHATSAPP CONTACTS -->
+          <div style="background:rgba(128,128,128,0.05); border-radius:8px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px;">
+              <span class="mono" style="font-size:0.74rem; font-weight:700; color:var(--accent); letter-spacing:0.06em;">WHATSAPP CONTACTS</span>
+              <span id="waContactsCount" class="mono" style="font-size:0.72rem; color:var(--muted);">0</span>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
+              <input type="checkbox" id="waContactsSelectAll" title="Select all visible contacts" onchange="document.querySelectorAll('.wa-contact-cb').forEach(c=>c.checked=this.checked)" style="width:16px; height:16px; flex-shrink:0; cursor:pointer;" />
+              <input id="waContactSearch" class="field-input" placeholder="🔍 Filter contacts..." style="flex:1; min-width:0; padding:6px 9px; font-size:0.78rem;" oninput="renderWhatsAppContactsList()" />
+              <button type="button" class="chip" style="background:rgba(255,71,87,0.16); color:var(--rose); border:1px solid var(--rose); font-weight:700; cursor:pointer; white-space:nowrap; flex-shrink:0;" onclick="blockSelectedWhatsAppContacts()" title="Remove / block all checked contacts">🚫 Block</button>
+            </div>
+            <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px;">
+              <button type="button" class="chip wa-filter-chip" onclick="setWhatsAppFilterMode('all', this)" style="background:var(--accent-soft); color:var(--accent); font-weight:700; cursor:pointer;">All</button>
+              <button type="button" class="chip wa-filter-chip" onclick="setWhatsAppFilterMode('needs_reply', this)" style="cursor:pointer;">⏳ Needs Reply</button>
+              <button type="button" class="chip wa-filter-chip" onclick="setWhatsAppFilterMode('direct', this)" style="cursor:pointer;">👤 Direct</button>
+              <button type="button" class="chip wa-filter-chip" onclick="setWhatsAppFilterMode('groups', this)" style="cursor:pointer;">👥 Groups</button>
+            </div>
+            <div id="waContactsList" style="display:grid; gap:6px; max-height:440px; overflow-y:auto;">
+              <div style="font-size:0.78rem; color:var(--muted); padding:8px;">Click "🔄 Sync / Refresh WhatsApp" to load contacts.</div>
+            </div>
+            <details style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:0.76rem;">
+              <summary style="cursor:pointer; color:var(--muted); font-weight:600;" class="mono">🚫 Blocked Contacts (<span id="waBlockedCount">0</span>)</summary>
+              <div id="waBlockedList" style="display:grid; gap:5px; margin-top:8px; max-height:180px; overflow-y:auto;"></div>
+            </details>
+          </div>
+
+          <!-- RIGHT COL: CONTACT BRIEF SUMMARY + SEND + MESSAGES TABLE -->
+          <div style="min-width:0;">
+            <div id="waQrBox" style="display:none; margin-bottom:12px; padding:14px; border-radius:8px; background:rgba(255,255,255,0.04); text-align:center;">
+              <div class="mono" style="font-size:0.76rem; color:var(--accent); font-weight:700; margin-bottom:8px;">SCAN WITH WHATSAPP → LINKED DEVICES → LINK A DEVICE</div>
+              <div id="waQrSvgWrap" style="display:inline-block; background:#ffffff; padding:12px; border-radius:10px;"></div>
+              <div id="waQrHint" style="font-size:0.75rem; color:var(--muted); margin-top:8px;">After scanning, wait 10–15s then click "🔄 Sync / Refresh WhatsApp".</div>
+            </div>
+            <div id="waBriefBox" style="margin-bottom:12px; padding:12px 14px; border-radius:8px; background:rgba(46,213,115,0.06);">
+              <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:nowrap; white-space:nowrap;">
+                <div class="mono" style="font-size:0.74rem; color:var(--emerald); font-weight:700; letter-spacing:0.06em;">WHATSAPP BRIEF &amp; SUMMARY</div>
+                <button type="button" id="waAiBriefBtn" class="chip" style="background:var(--accent-soft); color:var(--accent); font-weight:bold; cursor:pointer; display:none;" onclick="generateWhatsAppAiBrief()">⚡ AI Summary</button>
+              </div>
+              <div id="waBriefContent" style="font-size:0.82rem; color:var(--muted); margin-top:4px;">Select a contact on the left to view and generate their chat summary.</div>
+              <div id="waFilteredBrief" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:0.82rem; color:var(--text); line-height:1.5;"></div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:180px 1fr auto auto; gap:8px; margin-bottom:10px; align-items:center;">
+              <input id="waSendTarget" class="field-input" placeholder="Phone (e.g. 23059407701) or JID" style="font-size:0.76rem; padding:6px 8px;" />
+              <input id="waSendBody" class="field-input" placeholder="Write a WhatsApp message or click ✨ Draft Reply..." style="font-size:0.76rem; padding:6px 8px;" />
+              <button type="button" class="btn-primary" style="background:rgba(236,204,104,0.18); color:var(--gold); border:1px solid var(--gold); font-weight:700; font-size:0.76rem; padding:6px 12px;" onclick="draftWhatsAppReply()">✨ Draft Reply</button>
+              <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.76rem; padding:6px 14px;" onclick="sendWhatsAppMessage()">📤 Send</button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <input id="waSearchInput" class="field-input" placeholder="🔍 Search messages in selected chat..." style="flex:1; max-width:340px; padding:6px 10px; font-size:0.78rem;" oninput="renderWhatsAppTable()" />
+              <button type="button" class="chip" style="cursor:pointer;" onclick="selectWhatsAppContact('', '')">Show All Chats</button>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; font-size:0.8rem; text-align:left;">
+                <thead><tr style="border-bottom:1px solid var(--border); color:var(--muted);">
+                  <th style="padding:6px 4px; width:24px; text-align:center;"><input type="checkbox" onclick="toggleTableSelectAll(this)" /></th>
+                  <th style="padding:6px 6px; width:28px; color:var(--muted); cursor:pointer;" onclick="sortWhatsAppMessages('iso_time')"># ↕</th>
+                  <th style="padding:6px 8px; cursor:pointer;" onclick="sortWhatsAppMessages('iso_time')">Date ↕</th>
+                  <th style="padding:6px 8px; cursor:pointer;" onclick="sortWhatsAppMessages('chat_name')">Chat / Contact ↕</th>
+                  <th style="padding:6px 8px; cursor:pointer;" onclick="sortWhatsAppMessages('sender_name')">Sender ↕</th>
+                  <th style="padding:6px 8px; cursor:pointer;" onclick="sortWhatsAppMessages('direction')">Direction ↕</th>
+                  <th style="padding:6px 8px; cursor:pointer;" onclick="sortWhatsAppMessages('body')">Message ↕</th>
+                  <th style="padding:6px 8px; text-align:right; cursor:pointer;" onclick="sortWhatsAppMessages('chat_name')">Actions ↕</th>
+                </tr></thead>
+                <tbody id="waMessagesTbody">
+                  <tr><td colspan="8" style="padding:12px; color:var(--muted);">Click "🔄 Sync / Refresh WhatsApp" to load synced chats.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSING WORKSPACE: JOB APPLICATIONS DESK -->
+    <section id="ws-job-applications" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Intelligence &amp; Ops</div>
+          <h1>Executive Job Pipeline Tracker</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+      <div class="card span-12" style="background:var(--card); border:1px solid var(--border-strong);">
+        <div class="card-head">
+          <span class="card-title">Job Application Pipeline</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap:8px; padding:12px; background:rgba(0,0,0,0.2); border-bottom:1px solid var(--border); align-items:end;">
+          <div>
+            <label style="font-size:0.7rem; color:var(--muted);">Target Company</label>
+            <input id="jobTargetCompany" class="field-input" placeholder="e.g. MCB Group" style="font-size:0.75rem; margin-top:3px;" />
+          </div>
+          <div>
+            <label style="font-size:0.7rem; color:var(--muted);">Executive Role</label>
+            <input id="jobExecRole" class="field-input" placeholder="e.g. Head of IT" style="font-size:0.75rem; margin-top:3px;" />
+          </div>
+          <div>
+            <label style="font-size:0.7rem; color:var(--muted);">Salary Band</label>
+            <input id="jobSalaryBand" class="field-input" placeholder="e.g. Rs 150k MUR" style="font-size:0.75rem; margin-top:3px;" />
+          </div>
+          <div>
+            <label style="font-size:0.7rem; color:var(--muted);">Pipeline Status</label>
+            <select id="jobStatus" class="field-select" style="font-size:0.75rem; margin-top:3px;">
+              <option value="CV Sent">CV Sent</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Offer Stage">Offer Stage</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.75rem; padding:8px 12px; margin-bottom:2px;" onclick="addJobOpportunity()">
+            ➕ Add Opportunity
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.82rem;">
+            <thead style="background:rgba(128,128,128,0.08); border-bottom:1px solid var(--border);">
+              <tr>
+                <th style="padding:8px 6px; width:30px; text-align:center;"><input type="checkbox" onclick="document.querySelectorAll('#jobPipelineTableBody .job-cb').forEach(c=>c.checked=this.checked);" /></th>
+                <th style="padding:8px 6px; width:36px; color:var(--muted); cursor:pointer;" onclick="sortHtmlTable(this, 1)"># ↕</th>
+                <th style="padding:8px 10px; cursor:pointer;" onclick="sortHtmlTable(this, 2)">Target Company ↕</th>
+                <th style="padding:8px 10px; cursor:pointer;" onclick="sortHtmlTable(this, 3)">Executive Role ↕</th>
+                <th style="padding:8px 10px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 4)">Salary Band ↕</th>
+                <th style="padding:8px 10px; cursor:pointer;" onclick="sortHtmlTable(this, 5)">Pipeline Status ↕</th>
+                <th style="padding:8px 10px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobPipelineTableBody">
+              <tr><td colspan="7" style="padding:16px; text-align:center; color:var(--muted);">Loading job pipeline...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+  <!-- Executive Dossier / Local AI Reply Drawer -->
+  <div class="dossier" id="dossierBox">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+      <strong id="dossierTitle" style="font-size:0.95rem; color:var(--accent); text-align:left;">aiDeven Local</strong>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn-ghost" id="dossierRefreshBtn" style="display:none;" onclick="loadMorningBrief()">Refresh</button>
+        <button class="btn-ghost" onclick="copyDossier()">Copy</button>
+        <button class="btn-ghost" onclick="closeDossier()">Close</button>
+      </div>
+    </div>
+    <div class="dossier-body" id="dossierBody" style="text-align:left;"></div>
+  </div>
+
+  <!-- CLIENT SITES MONITOR & SIGNED MAINTENANCE SWITCH -->

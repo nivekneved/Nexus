@@ -184,19 +184,34 @@ def audit_diff_constraints(target_dir: str = "") -> dict[str, Any]:
     }
 
 
-def audit_ui_ux_standards() -> dict[str, Any]:
-    """Verify aiDeven UI/UX and on-demand performance invariants against regressions."""
-    app_js = ROOT_DIR / "nexus" / "static" / "js" / "app.js"
+def _read_all_static_js() -> tuple[str, list[Path]]:
+    js_dir = ROOT_DIR / "nexus" / "static" / "js"
+    files = sorted(js_dir.glob("*.js")) if js_dir.exists() else []
+    ordered = [p for p in files if p.name != "app.js"] + [p for p in files if p.name == "app.js"]
+    return "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in ordered), ordered
+
+
+def _read_all_static_html() -> str:
     index_html = ROOT_DIR / "nexus" / "static" / "index.html"
+    parts = [index_html.read_text(encoding="utf-8", errors="ignore")] if index_html.exists() else []
+    partials_dir = ROOT_DIR / "nexus" / "static" / "partials"
+    if partials_dir.exists():
+        for p in sorted(partials_dir.glob("*.html")):
+            parts.append(p.read_text(encoding="utf-8", errors="ignore"))
+    return "\n".join(parts)
+
+
+def audit_ui_ux_standards() -> dict[str, Any]:
+    """Verify aiDeven UI/UX, file-size cap (<=700 lines), and on-demand performance invariants."""
     server_py = ROOT_DIR / "nexus" / "server.py"
 
     violations: list[str] = []
-    js_text = app_js.read_text(encoding="utf-8", errors="ignore") if app_js.exists() else ""
-    html_text = index_html.read_text(encoding="utf-8", errors="ignore") if index_html.exists() else ""
+    js_text, js_files = _read_all_static_js()
+    html_text = _read_all_static_html()
     srv_text = server_py.read_text(encoding="utf-8", errors="ignore") if server_py.exists() else ""
 
     if re.search(r"\.strip\(", js_text):
-        violations.append("Found Python .strip() in app.js (must use .trim()).")
+        violations.append("Found Python .strip() in static JS (must use .trim()).")
 
     if "setInterval(launchAiSwarmEmailHarvestBackground" in js_text:
         violations.append("Background email-harvest setInterval violates on-demand-only rule.")
@@ -207,30 +222,94 @@ def audit_ui_ux_standards() -> dict[str, Any]:
     if re.search(r"threading\.Thread\(target=_background_autosync_worker", srv_text):
         violations.append("_background_autosync_worker auto-start in server.py violates on-demand-only rule.")
 
-    if app_js.exists():
+    dom_boot_count = len(re.findall(r"addEventListener\(\s*['\"]DOMContentLoaded['\"]", js_text))
+    if dom_boot_count > 1:
+        violations.append(f"Found {dom_boot_count} DOMContentLoaded listeners in static JS (consolidate into single bootAiDevenApp()).")
+
+    uptime_poll_count = len(re.findall(r"setInterval\([^)]*refreshOfflineSignal", js_text))
+    if uptime_poll_count > 1:
+        violations.append(f"Found {uptime_poll_count} refreshOfflineSignal setInterval calls in static JS (must be at most 1 guarded timer).")
+
+    if js_files:
         import shutil as _shutil
         if _shutil.which("node"):
-            proc = subprocess.run(
-                ["node", "-e", "const fs=require('fs'), vm=require('vm'); new vm.Script(fs.readFileSync(process.argv[1],'utf8'));", str(app_js)],
-                capture_output=True,
-                text=True,
-                timeout=10,
-            )
-            if proc.returncode != 0:
-                violations.append(f"app.js syntax error: {(proc.stderr or proc.stdout).strip()[:200]}")
+            for jf in js_files:
+                proc = subprocess.run(
+                    ["node", "-e", "const fs=require('fs'), vm=require('vm'); new vm.Script(fs.readFileSync(process.argv[1],'utf8'));", str(jf)],
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                )
+                if proc.returncode != 0:
+                    violations.append(f"{jf.name} syntax error: {(proc.stderr or proc.stdout).strip()[:200]}")
+
+    for folder in ("nexus", "copilot", "skills", "addons"):
+        base = ROOT_DIR / folder
+        if not base.exists():
+            continue
+        for ext in ("*.py", "*.js", "*.css", "*.html"):
+            for fp in base.rglob(ext):
+                if "__pycache__" in fp.parts:
+                    continue
+                line_count = len(fp.read_text(encoding="utf-8", errors="ignore").splitlines())
+                if line_count > 700:
+                    violations.append(f"{fp.relative_to(ROOT_DIR).as_posix()} has {line_count} lines (exceeds 700-line cap).")
 
     for required_id in ("ws-product-client-detail", "← Back"):
         if required_id not in html_text:
             violations.append(f"Missing '{required_id}' in index.html.")
 
-    for required_js in ("pcdProdSearch", "pcdTxSearch", "pcdSaveProductRow", "pcdDeleteProductRow", "pcdSaveTxRow", "pcdDeleteTxRow"):
+    for required_js in ("pcdProdSearch", "pcdTxSearch", "pcdSaveProductRow", "pcdDeleteProductRow", "pcdSaveTxRow", "pcdDeleteTxRow", "initCollapsibleCards", "initClickableTableRows", "initResizableTables"):
         if required_js not in js_text:
             violations.append(f"Missing DataTable/CRUD symbol '{required_js}' in app.js.")
+
+    # Enforce single-line card/table toolbars (both .card-head and inline search/filter bars above tables)
+    for m in re.finditer(r'<div[^>]*class="[^"]*card-head[^"]*"[^>]*>', html_text):
+        if "flex-wrap:wrap" in m.group(0).replace(" ", ""):
+            violations.append("Found flex-wrap:wrap on .card-head (must stay on single horizontal line).")
+
+    html_lines = html_text.splitlines()
+    for idx, line in enumerate(html_lines, 1):
+        if "flex-wrap:wrap" in line.replace(" ", "") and 'class="hero"' not in line:
+            ctx = "\n".join(html_lines[idx - 1 : min(len(html_lines), idx + 12)])
+            if ("<table" in ctx or "field-input" in ctx) and ("Search" in ctx or "Filter" in ctx):
+                violations.append(f"Line {idx}: Found flex-wrap:wrap on card/table toolbar (must use flex-wrap:nowrap).")
+
+    # Enforce consistent dark-pill Back button on every inside workspace section
+    ws_sections = list(re.finditer(r'<section id="(ws-[^"]+)"', html_text))
+    for idx, m in enumerate(ws_sections):
+        ws_id = m.group(1)
+        if ws_id in ("ws-overview", "ws-executive-briefing"):
+            continue
+        start = m.start()
+        end = ws_sections[idx + 1].start() if idx + 1 < len(ws_sections) else len(html_text)
+        block = html_text[start:end]
+        if "← Back" not in block or "rgba(255,255,255,0.08)" not in block:
+            violations.append(f"Workspace '{ws_id}' missing consistent dark-pill '← Back' button.")
 
     return {
         "ok": len(violations) == 0,
         "violation_count": len(violations),
         "violations": violations,
+    }
+
+
+def audit_html_js_integrity() -> dict[str, Any]:
+    """Verify every onclick handler in static HTML exists in static JS and every showWorkspace target section exists."""
+    html = _read_all_static_html()
+    js, _ = _read_all_static_js()
+
+    sections = set(re.findall(r'<section id="(ws-[^"]+)"', html))
+    js_funcs = set(re.findall(r'(?:async\s+)?function\s+([A-Za-z0-9_]+)\s*\(', js))
+    js_funcs |= set(re.findall(r'(?:window\.|const |let |var )([A-Za-z0-9_]+)\s*=\s*(?:async\s*)?\(', js))
+    js_funcs |= set(re.findall(r'window\.([A-Za-z0-9_]+)\s*=\s*function', js))
+
+    missing_fns = sorted(fn for fn in set(re.findall(r'onclick="([A-Za-z0-9_]+)\(', html)) if fn not in js_funcs)
+    missing_ws = sorted(ws for ws in set(re.findall(r"showWorkspace\('([^']+)'", html + "\n" + js)) if ws not in sections)
+    return {
+        "ok": len(missing_fns) == 0 and len(missing_ws) == 0,
+        "missing_fns": missing_fns,
+        "missing_ws": missing_ws,
     }
 
 
@@ -240,4 +319,5 @@ TOOLS = {
     "check_doc_and_skill_drift": check_doc_and_skill_drift,
     "audit_diff_constraints": audit_diff_constraints,
     "audit_ui_ux_standards": audit_ui_ux_standards,
+    "audit_html_js_integrity": audit_html_js_integrity,
 }

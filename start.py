@@ -36,6 +36,6 @@ if __name__ == "__main__":
         host=host,
         port=port,
         reload=not is_prod,
-        reload_dirs=[str(ROOT / "nexus"), str(ROOT / "copilot"), str(ROOT / "skills"), str(ROOT / "local_ai")] if not is_prod else None,
+        reload_dirs=[str(ROOT / "nexus"), str(ROOT / "copilot"), str(ROOT / "skills"), str(ROOT / "local_ai"), str(ROOT / "addons")] if not is_prod else None,
         access_log=not is_prod,
     )

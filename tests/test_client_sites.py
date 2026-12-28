@@ -118,6 +118,16 @@ class TestClientSitesMonitor(unittest.TestCase):
             r = client.post("/api/sites/travellounge/resume", json={})
             self.assertEqual(r.status_code, 200)
             self.assertEqual(r.json()["status"], "active")
+            # Remove test-generated incident rows so production Site Monitor stays clean
+            try:
+                from contextlib import closing
+                import sqlite3
+                from local_ai.db_core import MAU_DB_PATH
+                with closing(sqlite3.connect(str(MAU_DB_PATH), timeout=10.0)) as conn:
+                    conn.execute("DELETE FROM site_incidents WHERE summary LIKE '%Unit test outage%'")
+                    conn.commit()
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":

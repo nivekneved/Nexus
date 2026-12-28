@@ -1,33 +1,37 @@
 # ⚙️ SOVEREIGN SYSTEM ARCHITECTURE
 
-> **Consolidated Master Doc #3** — Current codebase architecture, databases, security shields, and provider registry.
+> **Consolidated Master Doc #3** — Layered architecture, `nexus/data/` repositories, `addons/`, white-label `tenant_config.json`, `mau.db` schema, and security shields.
 
-## 1. Core Technical Stack
-- **Frontend SPA:** `nexus/static/index.html`, `nexus/static/css/styles.css`, `nexus/static/js/app.js` (with Dark/Light theme toggle, URL hash + `localStorage` state persistence, and zero custom popups/modals).
-- **Backend API:** FastAPI + Uvicorn (`nexus/server.py`, `nexus/api/sites.py`) on `http://127.0.0.1:8000` with `GZipMiddleware` and SQLite WAL mode.
-- **AI & Skill Runtime (`copilot/runtime.py`):** Local-first Ollama inference + **35 registered skills** (`skills/`), deterministic `auto_route_skill()`, and `Deven Voice` gate (`copilot/voice_gate.py`).
-- **Unified Provider Registry (`nexus/core/env_providers.py`):** Reads `.env` safely (zero hardcoded secrets) for `ollama_local`, `ollama_cloud`, `gemini`, `openai`, `deepseek`, `smtp_primary`/`smtp_secondary` (`devenpawaray@gmail.com` & `kevinadlib@gmail.com`), `resend`, `green_api`, `github`, `supabase`, `gumroad`, and `amazon_associates` (`amazondev044-20`). Exposed via `GET /api/system/providers` and live-checked on demand via `GET /api/system/providers/validate`.
-- **Direct WhatsApp Bridge (`whatsapp_bridge/`):** Optional local Node.js Baileys bridge (`sync_whatsapp.mjs`) for personal/direct WhatsApp sync and QR linking into `mau.db` (`whatsapp_messages`, `whatsapp_blocked_contacts`).
+## 1. Layered Architecture (Total Separation of Concerns, All Files <= 700 Lines)
+- **Data & Persistence Layer (`nexus/data/`):**
+  - `db.py` (pooled/closing connection helpers + WAL/index init), `dealroom_repo.py`, `prospects_repo.py`, `ops_repo.py`, `sites_repo.py`, `crm_repo.py`, `crm_write_repo.py`, `inbox_repo.py`, `chief_repo.py`.
+  - **0 direct SQL leaks** in `nexus/api/` or `nexus/server.py`.
+- **Core Business & Utilities (`nexus/core/`):**
+  - `tenant_config.py` + `tenant_config.json` (white-label `brand`, `primary_issuer`, `issuers`, `settlement`).
+  - `dpa_sanitizer.py` (DPA 2017 clean-room export stripping personal WhatsApp/identity data).
+  - `chief_ops.py` (11 Chief-of-Staff functions: zero-regression gate, `<= 700`-line file cap check, API SQL leak scanner, white-label audit, receivables reconciliation, SLA health, daily cashflow brief, secret hygiene, pre-outreach safety check, morning execution plan, and `10.0/10` platform scorecard).
+  - `utils.py` (`clean_domain`, `read_env_var`, `creator_override_enabled`), `http_pool.py` (shared `httpx` connection pooling), `email_guard.py`, `env_providers.py`.
+- **Modular API Layer (`nexus/api/` & `addons/`):**
+  - Domain routers in `nexus/api/` (`sites.py`, `crm_products_routes.py`, `fin_docs_routes.py`, `whatsapp_inbox_routes.py`, `copilot_brief_routes.py`, `mind_ops_routes.py`, `dealroom.py`, `chief_ops_routes.py`, `tenant.py`, `addons.py`).
+  - Pluggable Addons (`addons/`): `sla_contracts` (with `/exit-readiness` & `/bulk-generate-proposals`), `ebooks_hub`, and `music_hub`.
+- **Frontend SPA (`nexus/static/`):**
+  - Shell `index.html` + `partials/part_01..04.html` assembled server-side.
+  - Design System CSS: `css/styles.css`, `css/styles_components.css`, `css/styles_utilities.css` (5 color themes + Light/Dark mode).
+  - Static UI Data: `data/ui_help.json` (29 help entries loaded lazily).
+  - Modular JS: `js/mod_01.js`..`mod_12.js` + `js/app.js` (single `bootAiDevenApp()` hook, zero custom modals, `localStorage` state + resizable columns).
 
 ## 2. Single Consolidated Database (`local_ai/mau.db`)
-- **`entities` (6,070):** Mauritian corporate/CRM directory (`4,147` OSINT-enriched, `2,662` with live emails, `2,394` MX-verified, `1,500` synthetic placeholder rows quarantined, `0` malformed syntax).
-- **`products_catalog` (11):** Single source of truth for all Web Apps, Music Albums, and Ebooks.
-- **`financial_documents` (9) & `transactions_ledger` (17):** Quotes, tax invoices, and verified payments.
-- **`client_sites` (4):** Live uptime monitor targets (`travellounge.mu`, `whatsapp-flight-addon.onrender.com`, `med360.mu`, `ennrevennsourir.org`) via `/api/sites/uptime-signal` and `/api/sites/check`.
-- **`whatsapp_messages` (2,001) & `whatsapp_blocked_contacts`:** Local WhatsApp inbox and contact blocklist.
-- **`email_suppression` (1,488):** Permanently blocked dead/no-MX/bounced domains & addresses.
-- **`kreol_dict` (2,166):** Bidirectional Mauritian Kreol FTS5 dictionary.
-- **Snapshots:** `local_ai/mau.db.bak_20261226` + `nexus/core/backup.py`.
+- **`entities` (`4,579`):** Mauritian corporate/CRM directory (indexed on `legal_name`; sample/demo rows purged).
+- **`products_catalog` (`11`):** Single source of truth for Web Apps, Music Albums, and Ebooks (`Rs 8,400/mo` baseline MRR).
+- **`financial_documents` & `transactions_ledger` (`17` tx / `Rs 320,800`):** Quotes, tax invoices, and verified payments.
+- **`client_sites` (`4`) & `site_incidents`:** Live uptime monitor & signed HMAC maintenance switch (`travellounge.mu`, `whatsapp-flight-addon.onrender.com`, `med360.mu`, `ennrevennsourir.org`).
+- **`whatsapp_messages` (`2,002`) & `whatsapp_blocked_contacts`:** Local WhatsApp inbox & contact blocklist.
+- **`email_suppression` & `kreol_dict` (`2,166`):** Bounce suppression and bidirectional Kreol dictionary.
 
-## 3. Security, Privacy & Deliverability Guardrails
-- **Localhost Shield & Headers:** Blocks foreign `Host` headers, cross-site mutations, path traversal, and direct HTTP access to `/output/invoices/`, `/output/case_files/`, `/output/job_applications/`, `/output/reports/`.
-- **Email Bounce & Deliverability Shield (`nexus/core/email_guard.py`):** Pre-send gate on `POST /api/deals/send-email` and `OutreachAutopilot` enforcing strict syntax, synthetic/disposable blocking, `email_suppression` checks, TTL-cached DNS MX verification, and automatic suppression on SMTP hard bounces.
-- **Connected Founder Profiles (`copilot/brand_brief.json`):** `linkedin.com/in/devenpawaray`, `mu.linkedin.com/in/devenpawaray`, `mu.linkedin.com/in/pawaray-deven-715790b2/fr`, `mu.linkedin.com/in/kevinadlib`.
-
-## 4. Launch & Verification
+## 3. Security, Privacy & Verification
+- **Localhost Shield & Headers:** Blocks foreign `Host` headers, cross-site mutations, path traversal, and direct HTTP access to sensitive `/output/*` directories.
+- **Email Bounce & Deliverability Shield (`nexus/core/email_guard.py`):** Pre-send syntax, synthetic/disposable blocking, `email_suppression`, and TTL-cached DNS MX verification.
+- **Verification Suite (`94` Tests + Playwright E2E):**
 ```powershell
-python start.py
-# Open http://127.0.0.1:8000
-
 cd aiCodes; .venv\Scripts\python.exe -m unittest discover -s tests
 ```

@@ -34,21 +34,8 @@ VALID_BOOKING_STATUSES = {"pending", "confirmed", "completed", "cancelled", "pro
 
 
 def _read_env_var(name: str, default: str = "") -> str:
-    val = os.environ.get(name, "").strip()
-    if val:
-        return val
-    if ENV_PATH.exists():
-        try:
-            for line in ENV_PATH.read_text(encoding="utf-8", errors="ignore").splitlines():
-                m = re.match(rf"^{re.escape(name)}\s*=\s*(.*)$", line.strip())
-                if m:
-                    raw = m.group(1).strip()
-                    if (raw.startswith('"') and raw.endswith('"')) or (raw.startswith("'") and raw.endswith("'")):
-                        raw = raw[1:-1]
-                    return raw.strip()
-        except OSError:
-            pass
-    return default
+    from nexus.core.utils import read_env_var
+    return read_env_var(name, default, env_path=ENV_PATH)
 
 
 def _api_bases() -> list[str]:
@@ -73,7 +60,8 @@ def _has_admin_auth() -> bool:
 
 
 def _creator_override_enabled() -> bool:
-    return _read_env_var("AIDEVEN_CREATOR_OVERRIDE", "false").lower() in {"1", "true", "yes"}
+    from nexus.core.utils import creator_override_enabled
+    return creator_override_enabled(env_path=ENV_PATH)
 
 
 def _ensure_tables(conn: sqlite3.Connection) -> None:
@@ -119,33 +107,13 @@ def _open_db() -> sqlite3.Connection:
 
 
 def _log_audit(tool: str, target_id: str, payload: dict[str, Any], status: str, summary: str) -> None:
-    try:
-        conn = _open_db()
-        try:
-            conn.execute(
-                """
-                INSERT INTO tl_audit_log (created_at, actor, tool, target_id, payload_json, status, response_summary)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    datetime.now(timezone.utc).isoformat(),
-                    "aiDeven",
-                    tool,
-                    target_id,
-                    json.dumps(payload, ensure_ascii=False)[:4000],
-                    status,
-                    str(summary)[:1000],
-                ),
-            )
-            conn.commit()
-        finally:
-            conn.close()
-    except sqlite3.Error:
-        pass
+    from skills.travellounge._shared import log_tl_audit
+    log_tl_audit(DB_PATH, tool, target_id, payload, status, summary, open_db=_open_db)
 
 
 def _hitl_gate(tool: str, target_id: str, preview: dict[str, Any], confirmed: bool) -> dict[str, Any] | None:
-    if confirmed or _creator_override_enabled():
+    from skills.travellounge._shared import hitl_tl_gate
+    def _check() -> dict[str, Any] | None:
         if not _has_admin_auth():
             return {
                 "ok": False,
@@ -153,15 +121,10 @@ def _hitl_gate(tool: str, target_id: str, preview: dict[str, Any], confirmed: bo
                 "error": "Set TL_ADMIN_API_SECRET or TL_SESSION_TOKEN in aiDeven/.env to run admin/write tools.",
             }
         return None
-    _log_audit(tool, target_id, preview, "HITL_REQUIRED", "Awaiting creator confirmation")
-    return {
-        "ok": False,
-        "status": "CONFIRMATION_REQUIRED",
-        "tool": tool,
-        "target_id": target_id,
-        "preview": preview,
-        "message": "HITL guardrail active. Re-call with confirmed=True (or set AIDEVEN_CREATOR_OVERRIDE=true) to execute.",
-    }
+    return hitl_tl_gate(
+        db_path=DB_PATH, tool=tool, target_id=target_id, preview=preview,
+        confirmed=confirmed, env_path=ENV_PATH, open_db=_open_db, auth_check=_check,
+    )
 
 
 def _db_query(payload: dict[str, Any], require_auth: bool = False, timeout: int = 20) -> dict[str, Any]:

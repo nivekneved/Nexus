@@ -1,0 +1,614 @@
+    <section id="ws-executive-briefing" style="display:block;">
+      <div style="display:flex; flex-direction:column; gap:16px; width:100%;">
+
+        <!-- FULL-WIDTH LEDGER RUBRIQUE & LIVE TELEMETRY STRIP -->
+        <div style="width:100%; display:grid; gap:12px;">
+          <div onclick="toggleRubriqueSection()" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px; font-size:0.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; padding:6px 10px; border-bottom:1px solid var(--border); background:rgba(128,128,128,0.08); border-radius:6px; cursor:pointer; user-select:none;" class="mono" title="Click to open/close Rubrique">
+            <span style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span>RUBRIQUE · VERIFIED CASH LEDGER &amp; LIVE TELEMETRY</span>
+              <span id="execSiteStatusCard" onclick="event.stopPropagation(); showWorkspace('ws-site-monitor');" style="padding:2px 9px; border-radius:999px; border:1px solid rgba(46,213,115,0.4); background:rgba(46,213,115,0.08); color:var(--emerald); font-size:0.7rem; cursor:pointer;" title="Click to monitor or pause sites">
+                <span id="execSiteStatusHeadline">● ALL PRODUCTS ONLINE</span>
+              </span>
+            </span>
+            <span><span id="rubriqueLastSync" style="color:var(--emerald); font-weight:600;">SYNC: LIVE</span><span id="rubriqueToggleIcon" style="margin-left:10px; color:var(--text);">▼</span></span>
+          </div>
+
+          <div id="rubriqueCardsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; width:100%;">
+            <!-- Tile 1: Total Verified Cash & MCB Settlement -->
+            <div class="card" style="padding:14px; background:rgba(255,255,255,0.02); border:1px solid var(--border); cursor:pointer;" onclick="showWorkspace('ws-record-payment', this)" title="Click to view itemized cash breakdown &amp; transaction receipts">
+              <div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;" class="mono">TOTAL VERIFIED CASH ↗</div>
+              <div style="font-size:1.35rem; font-weight:700; color:#fff; margin:4px 0 2px;" class="mono" id="revTotalMur">—</div>
+              <div style="font-size:0.74rem; color:var(--emerald);" class="mono"><span id="revTxCount">—</span> · ✓ Live ledger ↗</div>
+              <div style="font-size:0.72rem; color:var(--text); margin-top:8px; padding-top:8px; border-top:1px solid var(--border); line-height:1.4;" class="mono">
+                <div style="margin-bottom:4px;"><strong>MCB (Pamela Pawaray)</strong><br/><span style="color:var(--muted);">000450431134</span></div>
+                <div><strong>MCB (Deven Pawaray)</strong><br/><span style="color:var(--muted);">000443260370</span></div>
+              </div>
+            </div>
+
+            <!-- Tile 3: Proprietary Assets -->
+            <div class="card" style="padding:14px; background:rgba(255,255,255,0.02); border:1px solid var(--border); cursor:pointer;" onclick="showWorkspace('ws-ebook-storefront', this)" title="Click to open Product Management Studio">
+              <div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;" class="mono">PROPRIETARY PORTFOLIO ↗</div>
+              <div style="font-size:1.35rem; font-weight:700; color:#fff; margin:4px 0 2px;" class="mono" id="telProdCount">—</div>
+              <div style="font-size:0.72rem; color:var(--muted);">Single source: mau.db ↗</div>
+            </div>
+
+            <!-- Tile 4: Average Retainer SLA -->
+            <div class="card" style="padding:14px; background:rgba(255,255,255,0.02); border:1px solid var(--border); cursor:pointer;" onclick="showWorkspace('ws-ebook-storefront', this)" title="Click to view retainer breakdown">
+              <div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;" class="mono">AVERAGE RETAINER SLA ↗</div>
+              <div style="font-size:1.35rem; font-weight:700; color:#fff; margin:4px 0 2px;" class="mono" id="telAvgRetainer">—</div>
+              <div style="font-size:0.72rem; color:var(--muted);">Live from products_catalog ↗</div>
+            </div>
+
+            <!-- Tile 5: CRM & OSINT Telemetry -->
+            <div class="card" style="padding:14px; background:rgba(46,213,115,0.04); border:1px solid rgba(46,213,115,0.28); cursor:pointer;" onclick="showWorkspace('ws-client-directory', this)" title="Click to open CRM directory">
+              <div style="font-size:0.72rem; color:var(--emerald); text-transform:uppercase; letter-spacing:0.05em;" class="mono">CRM &amp; OSINT READINESS ↗</div>
+              <div style="font-size:1.35rem; font-weight:700; color:#fff; margin:4px 0 2px;" class="mono" id="telCrmTotal">—</div>
+              <div style="font-size:0.72rem; color:var(--muted);" id="telCrmSub">Loading live counts...</div>
+            </div>
+
+            <!-- Tile 6: Live Website Status -->
+            <div id="execWebsiteStatusTile" class="card" style="padding:14px; background:rgba(46,213,115,0.04); border:1px solid rgba(46,213,115,0.28); cursor:pointer;" onclick="showWorkspace('ws-site-monitor', this)" title="Click to open Site Monitor &amp; Pause">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <div style="font-size:0.72rem; color:var(--emerald); text-transform:uppercase; letter-spacing:0.05em;" class="mono" id="execWebsiteStatusTitle">LIVE WEBSITE STATUS ↗</div>
+                <button type="button" class="chip" style="font-size:0.68rem; padding:1px 7px; cursor:pointer;" onclick="runExecSiteCheckNow(event)" title="Run live HTTP check now">↻ Check</button>
+              </div>
+              <div style="font-size:1.15rem; font-weight:700; color:var(--emerald); margin:4px 0 4px;" class="mono" id="execSiteCountLabel">Checking...</div>
+              <div id="execSiteListMini" style="display:flex; flex-direction:column; gap:2px; font-size:0.72rem; color:var(--muted);" class="mono">Click 'Check' button to resync</div>
+            </div>
+
+
+          </div>
+        </div>
+
+        <!-- LEFT COLUMN: FEATURED STOREFRONT RUBRIQUE WITH 11 FULL COLUMNS -->
+        <div style="min-width:0; display:grid; gap:12px; width:100%;">
+          <div style="width:100%; display:grid; gap:10px;">
+            <!-- TABLE TITLE & TOOLBAR -->
+            <div onclick="toggleActiveProductsSection()" style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; padding:6px 10px; border-bottom:1px solid var(--border); background:rgba(128,128,128,0.08); border-radius:6px; cursor:pointer; user-select:none;" class="mono" title="Click to open/close Active Products and Services">
+              <span>ACTIVE PRODUCTS AND SERVICES</span>
+              <span id="activeProductsToggleIcon" style="color:var(--text);">▼</span>
+            </div>
+            <div id="activeProductsBody" class="card" style="padding:14px; width:100%; overflow-x:auto;">
+            <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:nowrap; overflow-x:auto; border-bottom:1px solid var(--border); padding-bottom:8px;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap; flex:1; white-space:nowrap;">
+                <input class="field-input" id="storefrontSearchInput" placeholder="🔍 Search clients, products, URLs..." style="font-size:0.78rem; width:200px; flex:0 0 auto;" oninput="searchStorefrontTable()" />
+                <div style="display:flex; gap:3px; flex-wrap:nowrap; white-space:nowrap;">
+                  <button class="chip sf-cat-tab active" style="font-size:0.7rem; padding:2px 7px; font-weight:bold;" onclick="filterStorefrontCategory('all', this)">All (<span id="sfAllCount">11</span> Active Lines)</button>
+                  <button class="chip sf-cat-tab" style="font-size:0.7rem; padding:2px 7px;" onclick="filterStorefrontCategory('turnkey', this)">Web App</button>
+                  <button class="chip sf-cat-tab" style="font-size:0.7rem; padding:2px 7px;" onclick="filterStorefrontCategory('ebook', this)">Ebooks</button>
+                  <button class="chip sf-cat-tab" style="font-size:0.7rem; padding:2px 7px;" onclick="filterStorefrontCategory('album', this)">Music Albums</button>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.74rem; padding:5px 11px;" onclick="toggleNewProductForm()">+ Add Product / Service</button>
+                <span class="badge" style="background:rgba(112,161,255,0.15); color:#70a1ff; font-size:0.7rem;" id="storefrontRecordBadge">11 Active Lines</span>
+              </div>
+            </div>
+
+            <div id="newProductRowForm" style="display:none; padding:12px; margin-bottom:12px; border:1px solid var(--border-strong); border-radius:8px; background:rgba(46,213,115,0.05);">
+              <div class="mono" style="font-size:0.75rem; font-weight:700; color:var(--accent); margin-bottom:8px;">+ ADD NEW PRODUCT / SERVICE (SAVES TO MAU.DB)</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:8px;">
+                <input class="field-input" id="npClient" list="npClientList" placeholder="Client Name *" style="font-size:0.8rem;" />
+                <datalist id="npClientList"></datalist>
+                <input class="field-input" id="npName" placeholder="Product / Service Name *" style="font-size:0.8rem;" />
+                <select class="field-select" id="npType" style="font-size:0.8rem;">
+                  <option value="Web App">Web App</option>
+                  <option value="Ebook">Ebook</option>
+                  <option value="Music Album">Music Album</option>
+                  <option value="Advisory / SLA">Advisory / SLA</option>
+                </select>
+                <input class="field-input" id="npDomain" placeholder="Website / Health URL" style="font-size:0.8rem;" />
+                <input class="field-input" id="npSetup" type="number" placeholder="Setup / Dev Fee (MUR)" style="font-size:0.8rem;" />
+                <input class="field-input" id="npRetainer" type="number" placeholder="Monthly SLA (MUR)" style="font-size:0.8rem;" />
+                <input class="field-input" id="npBuyout" type="number" placeholder="Buyout Price (MUR)" style="font-size:0.8rem;" />
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px; margin-top:10px;">
+                <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="checkbox" id="npMonitorSite" checked /> Register URL in Site Monitor &amp; Uptime Check
+                </label>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 14px;" onclick="saveNewProductRow()">💾 Save Product</button>
+                  <button type="button" class="chip" onclick="toggleNewProductForm(false)">Cancel</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.78rem;" id="storefrontDataTable">
+                <thead style="background:rgba(128,128,128,0.08); border-bottom:1px solid var(--border);">
+                  <tr>
+                    <th style="padding:6px 4px; width:24px; text-align:center;"><input type="checkbox" id="selectAllStorefrontCb" onclick="toggleSelectAllStorefrontRows(this)" /></th>
+                    <th style="padding:6px 6px; width:22px; color:var(--muted); cursor:pointer;" onclick="sortHtmlTable(this, 1)"># ↕</th>
+                    <th style="padding:6px 8px; cursor:pointer;" onclick="sortHtmlTable(this, 2)">Product &amp; Client ↕</th>
+                    <th style="padding:6px 8px; cursor:pointer;" onclick="sortHtmlTable(this, 3)">Website URL ↕</th>
+                    <th style="padding:6px 8px; cursor:pointer;" onclick="sortHtmlTable(this, 4)">Category ↕</th>
+                    <th style="padding:6px 8px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 5)">Setup Fee ↕</th>
+                    <th style="padding:6px 8px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 6)">Dev Fee ↕</th>
+                    <th style="padding:6px 8px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 7)">Total Fee ↕</th>
+                    <th style="padding:6px 8px; text-align:right; line-height:1.25; cursor:pointer;" onclick="sortHtmlTable(this, 8)">Maintenance /<br />Monthly ↕</th>
+                    <th style="padding:6px 8px; text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="storefrontTableTbody">
+                  <tr>
+                    <td colspan="10" style="padding:16px; text-align:center; color:var(--muted);">Loading active products &amp; services from mau.db...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- FOOTER PAGINATION BAR -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:0.75rem; color:var(--muted);" class="mono">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span id="sfPaginationSummary">Showing 1-11 of 11 records</span>
+                <span style="color:var(--border);">|</span>
+                <label>Rows per page:</label>
+                <select id="sfRowsPerPageSelect" style="background:rgba(0,0,0,0.3); color:var(--text); border:1px solid var(--border); font-size:0.72rem; border-radius:4px; padding:2px 4px;" onchange="changeStorefrontPageSize()">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button class="chip" style="font-size:0.72rem; padding:2px 8px;" onclick="prevStorefrontPage()">← Prev</button>
+                <span id="sfPageNumberLabel">Page 1 of 1</span>
+                <button class="chip" style="font-size:0.72rem; padding:2px 8px;" onclick="nextStorefrontPage()">Next →</button>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="ws-client-directory" style="display:none;">
+      <div class="hero" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <div class="eyebrow">Revenue Engine &amp; Sovereign CRM</div>
+          <h1>Client Directory &amp; Account Management</h1>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" style="background:var(--emerald-soft); color:var(--emerald); border:1px solid var(--emerald); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="openCreateClientPage()">
+            ➕ Add New Client
+          </button>
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-executive-briefing', this)">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px;">
+        <!-- TOOLBAR: SEARCH, FILTERS, BATCH ACTIONS & PRINT -->
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:nowrap; overflow-x:auto; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap; flex:1; white-space:nowrap;">
+            <input class="field-input" id="clientDirectorySearchInput" placeholder="🔍 Search clients by name, domain, email, title..." style="font-size:0.84rem; max-width:300px;" oninput="filterClientDirectoryTable()" />
+
+            <select class="field-input" id="clientDirDistrictFilter" style="font-size:0.8rem; max-width:160px;" onchange="filterClientDirectoryTable()">
+              <option value="">All Districts</option>
+              <option value="Port Louis">Port Louis</option>
+              <option value="Quatre Bornes">Quatre Bornes</option>
+              <option value="Curepipe">Curepipe</option>
+              <option value="Grand Baie">Grand Baie</option>
+              <option value="Ebene">Ebene Cybercity</option>
+              <option value="Flacq">Flacq</option>
+            </select>
+
+            <select class="field-input" id="clientDirCategoryFilter" style="font-size:0.8rem; max-width:170px;" onchange="filterClientDirectoryTable()">
+              <option value="">All Categories</option>
+              <option value="Hospitality &amp; Travel">Hospitality &amp; Travel</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="NGO">NGO</option>
+              <option value="Tech &amp; Web">Tech &amp; Web</option>
+              <option value="Ebook">Ebook</option>
+              <option value="Music">Music</option>
+              <option value="B2B Corporate">B2B Corporate</option>
+            </select>
+
+            <button class="chip" style="background:var(--accent-soft); color:var(--accent); font-weight:bold; font-size:0.75rem; padding:6px 12px;" onclick="printSelectedClientRoster()">
+              🖨️ Print Selected / Roster
+            </button>
+
+            <button class="chip" id="batchOsintClientsBtn" style="background:rgba(46,213,115,0.16); color:var(--emerald); border:1px solid rgba(46,213,115,0.4); font-weight:bold; font-size:0.75rem; padding:6px 12px; display:none;" onclick="executeBatchClientOsint()">
+              🔍 OSINT Selected (<span id="selectedClientsOsintCount">0</span>)
+            </button>
+
+            <button class="chip" id="osintAllClientsBtn" style="background:rgba(112,161,255,0.16); color:#70a1ff; border:1px solid rgba(112,161,255,0.4); font-weight:bold; font-size:0.75rem; padding:6px 12px;" onclick="executeOsintAllClients()">
+              🌐 OSINT All Records
+            </button>
+
+            <button class="chip" id="batchDeleteClientsBtn" style="background:rgba(255,71,87,0.15); color:#ff4757; border:1px solid rgba(255,71,87,0.3); font-weight:bold; font-size:0.75rem; padding:6px 12px; display:none;" onclick="executeBatchClientDelete()">
+              🗑️ Delete Selected (<span id="selectedClientsCount">0</span>)
+            </button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="badge" style="background:var(--emerald-soft); color:var(--emerald);" id="clientDirCountBadge">Loading Clients...</span>
+          </div>
+        </div>
+
+        <!-- CLIENT DIRECTORY TABLE -->
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.84rem;" id="clientDirectoryTable">
+            <thead style="background:rgba(128,128,128,0.08); border-bottom:1px solid var(--border);">
+              <tr>
+                <th style="padding:10px 6px; width:28px; text-align:center;"><input type="checkbox" id="selectAllClientsCb" onclick="toggleSelectAllClients(this)" /></th>
+                <th style="padding:10px 6px; width:36px; color:var(--muted); cursor:pointer;" onclick="sortClientDirectoryTable('id')" title="Click to Sort by Row"># ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortClientDirectoryTable('legal_name')" title="Click to Sort by Company Name">Client Name &amp; Title ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortClientDirectoryTable('_category')" title="Click to Sort by Category">Category ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortClientDirectoryTable('domains')" title="Click to Sort by Website Domain">Domain / Website ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortClientDirectoryTable('emails')" title="Click to Sort by Email Address">Email Address ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortClientDirectoryTable('phones')" title="Click to Sort by Phone Number">Phone Number ↕</th>
+                <th style="padding:10px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clientDirectoryTableBody">
+              <tr>
+                <td colspan="8" style="padding:20px; text-align:center; color:var(--muted);">Loading Golden Goose CRM directory...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- FOOTER DATATABLES PAGINATION BAR -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:0.75rem; color:var(--muted);" class="mono">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="clientDirPaginationSummary">Showing 1 to 25 of 4,352 records</span>
+            <span style="color:var(--border);">|</span>
+            <label>Rows per page:</label>
+            <select id="clientDirRowsPerPageSelect" style="background:rgba(0,0,0,0.3); color:var(--text); border:1px solid var(--border); font-size:0.72rem; border-radius:4px; padding:2px 6px;" onchange="changeClientDirPageSize()">
+              <option value="10">10</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="250">250</option>
+              <option value="999999">All</option>
+            </select>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="chip" style="font-size:0.72rem; padding:3px 10px;" onclick="prevClientDirPage()">← Prev</button>
+            <span id="clientDirPageNumberLabel" style="font-weight:bold; color:var(--text);">Page 1 of 1</span>
+            <button class="chip" style="font-size:0.72rem; padding:3px 10px;" onclick="nextClientDirPage()">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL WORKSPACE PAGE: CLIENT DATASHEET & STORY EDITOR (NO POPUPS - FULL PAGE WORKSPACE) -->
+    <section id="ws-client-datasheet" style="display:none;">
+      <div class="hero" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <div class="eyebrow">Sovereign CRM · Full Datasheet &amp; Case File</div>
+          <h1 id="dsPageTitle">Client Datasheet &amp; Corporate History</h1>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" style="background:var(--emerald-soft); color:var(--emerald); border:1px solid var(--emerald); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="submitSaveClientDatasheet()">
+            💾 Save Client Datasheet
+          </button>
+          <button class="btn-primary" style="background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="runOsintSearchFromDatasheetPage()">
+            🔍 OSINT Social Search
+          </button>
+          <button class="btn-primary" style="background:rgba(236,204,104,0.15); color:var(--gold); border:1px solid var(--gold); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="printCurrentDatasheetStatement()">
+            🖨️ Print Statement
+          </button>
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-client-directory', this)">
+            ← Back to Client Directory
+          </button>
+        </div>
+      </div>
+
+      <!-- DATASHEET FORM CARDS (SINGLE COLUMN VERTICAL WORKSPACE CARDS) -->
+      <div style="display:grid; gap:16px;">
+        <input type="hidden" id="dsClientId" />
+
+        <!-- CARD 1: CORPORATE IDENTITY & LEADERSHIP -->
+        <div class="card" style="padding:20px;">
+          <div style="font-weight:700; color:var(--accent); font-size:0.95rem; margin-bottom:12px;" class="mono">
+            🏢 CORPORATE IDENTITY &amp; EXECUTIVE LEADERSHIP
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Legal Company / Client Name *</label>
+              <input class="field-input" id="dsLegalName" placeholder="e.g. Absa Bank (Mauritius) Ltd" style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Executive Officer &amp; Title</label>
+              <input class="field-input" id="dsExecutiveTitle" placeholder="e.g. Managing Director &amp; CEO" style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Business Registration No. (BRN) / VAT</label>
+              <input class="field-input" id="dsBrn" placeholder="e.g. C07001234" style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Operating District / Location</label>
+              <input class="field-input" id="dsDistrict" placeholder="e.g. Ebene Cybercity / Port Louis" style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: DIGITAL ENDPOINTS & CONTACT CHANNELS -->
+        <div class="card" style="padding:20px;">
+          <div style="font-weight:700; color:var(--emerald); font-size:0.95rem; margin-bottom:12px;" class="mono">
+            📡 DIGITAL ENDPOINTS &amp; CONTACT CHANNELS
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Primary Domain / Website URL</label>
+              <input class="field-input" id="dsDomain" placeholder="e.g. absabank.mu" style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Primary Email Address(es)</label>
+              <input class="field-input" id="dsEmails" placeholder="e.g. contact@absabank.mu" style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Direct Phone Number(s)</label>
+              <input class="field-input" id="dsPhones" placeholder="e.g. +230 404 1000" style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">WhatsApp Direct Contact</label>
+              <input class="field-input" id="dsWhatsapp" placeholder="e.g. +230 5909 9219" style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: VERIFIED SOCIAL MEDIA PROFILES (OSINT) -->
+        <div class="card" style="padding:20px;">
+          <div style="font-weight:700; color:var(--gold); font-size:0.95rem; margin-bottom:12px;" class="mono">
+            🔗 VERIFIED SOCIAL MEDIA PROFILES (OSINT)
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">LinkedIn Company / Executive URL</label>
+              <input class="field-input" id="dsLinkedin" placeholder="https://www.linkedin.com/company/..." style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Facebook Page URL</label>
+              <input class="field-input" id="dsFacebook" placeholder="https://www.facebook.com/..." style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Instagram Profile URL</label>
+              <input class="field-input" id="dsInstagram" placeholder="https://www.instagram.com/..." style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">X (Twitter) Profile URL</label>
+              <input class="field-input" id="dsX" placeholder="https://x.com/..." style="font-size:0.88rem; margin-top:4px;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 4: THE WHOLE CORPORATE STORY & HISTORY -->
+        <div class="card" style="padding:20px;">
+          <div style="font-weight:700; color:var(--accent); font-size:0.95rem; margin-bottom:8px;" class="mono">
+            📜 THE WHOLE CORPORATE STORY &amp; HISTORY
+          </div>
+          <label style="font-size:0.75rem; color:var(--muted);">Complete Corporate Background, Industry Standing, Historical Telemetry &amp; Account Notes</label>
+          <textarea class="field-input" id="dsCorporateStory" rows="8" style="width:100%; font-size:0.88rem; margin-top:6px; line-height:1.6; font-family:sans-serif;" placeholder="Write or edit the complete story, background history, and notes for this corporate account..."></textarea>
+        </div>
+
+        <!-- BOTTOM ACTION BUTTONS -->
+        <div style="display:flex; justify-content:flex-end; align-items:center; margin-top:8px;">
+          <button class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.9rem; padding:12px 24px;" onclick="submitSaveClientDatasheet()">
+            💾 Save Client Datasheet &amp; Story
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPETITION-GRADE OPPORTUNITY SCORER WORKSPACE -->
+    <section id="ws-opportunity-scorer" style="display:none;">
+      <div class="hero" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <div class="eyebrow">Commercial Valuation &amp; Asset Factory</div>
+          <h1>Opportunity Scorer &amp; Asset Generator</h1>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">← Back to Overview</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- FORM PANEL -->
+        <div class="card span-6">
+          <div class="card-head">
+            <span class="card-title">Valuation &amp; Asset Generator Form</span>
+          </div>
+
+          <div style="display:grid; gap:10px; margin-top:8px;">
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Product / Offer Title *</label>
+              <input class="field-input" id="oppTitle13" placeholder="e.g. 48-Hour Executive IT Architecture Audit" style="font-size:0.84rem; margin-top:3px;" value="48-Hour Executive IT Architecture Audit" />
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label style="font-size:0.75rem; color:var(--muted);">Market Demand (1-10)</label>
+                <input class="field-input" id="oppDemand13" type="number" value="9" style="font-size:0.84rem; margin-top:3px;" />
+              </div>
+              <div>
+                <label style="font-size:0.75rem; color:var(--muted);">Willingness to Pay (1-10)</label>
+                <input class="field-input" id="oppWtp13" type="number" value="8" style="font-size:0.84rem; margin-top:3px;" />
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label style="font-size:0.75rem; color:var(--muted);">Setup Price (MUR)</label>
+                <input class="field-input" id="oppPrice13" type="number" value="35000" style="font-size:0.84rem; margin-top:3px;" />
+              </div>
+              <div>
+                <label style="font-size:0.75rem; color:var(--muted);">Delivery Days</label>
+                <input class="field-input" id="oppDays13" type="number" value="7" style="font-size:0.84rem; margin-top:3px;" />
+              </div>
+            </div>
+
+            <button class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.85rem; padding:12px; margin-top:6px;" onclick="scoreStage13Opportunity()">
+              🎯 Score Opportunity &amp; Build Landing Page HTML
+            </button>
+          </div>
+        </div>
+
+        <!-- OUTPUT PANEL -->
+        <div class="card span-6">
+          <div class="card-head">
+            <span class="card-title">Commercial Score &amp; Asset Output</span>
+          </div>
+          <div id="stage13OppResultBox" style="font-size:0.82rem; color:var(--text); line-height:1.6; font-family:monospace; background:rgba(0,0,0,0.3); border:1px solid var(--border); padding:14px; border-radius:6px; min-height:220px; white-space:pre-wrap;">
+Fill opportunity parameters and click '🎯 Score Opportunity' to output score &amp; HTML sales asset file...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPETITION-GRADE OVERDUE CHASER WORKSPACE -->
+    <section id="ws-overdue-chaser" style="display:none;">
+      <div class="hero" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <div class="eyebrow">Gallant Collection Protocol &amp; Late Payment Hygiene</div>
+          <h1>Payment Scenarios &amp; Overdue Chaser Workbench</h1>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">← Back to Overview</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- FORM PANEL -->
+        <div class="card span-6">
+          <div class="card-head">
+            <span class="card-title">Collection Scenario Form</span>
+            <span class="badge" style="background:rgba(236,204,104,0.15); color:var(--gold);">Bilingual Protocol</span>
+          </div>
+
+          <div style="display:grid; gap:12px; margin-top:8px;">
+            <div>
+              <label style="font-size:0.75rem; color:var(--muted);">Select Client &amp; Scenario *</label>
+              <select class="field-select" id="scenClientSelect14" style="font-size:0.84rem; margin-top:3px;">
+                <option value="Med360 (Mr Karan Juglall)|4200|7">Med360 — Mr Karan Juglall (med360.mu) — Rs 4,200/mo</option>
+                <option value="Travellounge &amp; Leisure Ltd (Pravin &amp; Leena Jhugroo)|4200|0">Travellounge &amp; Leisure Ltd — Pravin and Leena Jhugroo (travellounge.mu) — Rs 4,200/mo</option>
+                <option value="ADIT Foundation (Mr Karan Juglall)|8400|0">ADIT Foundation — Mr Karan Juglall (ennrevennsourir.org) — Rs 8,400/mo Retainer</option>
+                <option value="Med360 (Mr Karan Juglall)|25000|0">Med360 — Mr Karan Juglall (med360.mu) — Rs 25,000 Dev (Pay-As-You-Go)</option>
+                <option value="Travellounge &amp; Leisure Ltd (Pravin &amp; Leena Jhugroo)|200000|0">Travellounge &amp; Leisure Ltd — Pravin &amp; Leena Jhugroo (travellounge.mu) — Rs 200,000 Site &amp; Infra (Pay-As-You-Go)</option>
+              </select>
+            </div>
+
+            <button class="btn-primary" style="background:var(--gold); color:#090a0f; font-weight:bold; font-size:0.85rem; padding:12px; margin-top:6px;" onclick="generateStage14Chaser()">
+              ✉️ Draft Gallant Overdue Reminder (EN &amp; FR)
+            </button>
+          </div>
+        </div>
+
+        <!-- OUTPUT PANEL -->
+        <div class="card span-6">
+          <div class="card-head">
+            <span class="card-title">Bilingual Email Draft &amp; MCB Juice Link</span>
+          </div>
+          <div id="stage14ChaserResultBox" style="font-size:0.82rem; color:var(--text); line-height:1.6; font-family:sans-serif; background:rgba(0,0,0,0.3); border:1px solid var(--border); padding:14px; border-radius:6px; min-height:220px; white-space:pre-wrap;">
+Select client and click '✉️ Draft Gallant Overdue Reminder' to generate collection draft &amp; payment link...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUMROAD EBOOK STOREFRONT HUB & PRODUCT MANAGEMENT STUDIO -->
+    <section id="ws-ebook-storefront" style="display:none;">
+      <div class="hero" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <div class="eyebrow">Digital IP &amp; Publishing Hub</div>
+          <h1>Digital IP &amp; Ebook Storefront</h1>
+        </div>
+        <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-executive-briefing', this)">
+          ← Back to Overview
+        </button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:14px;">
+        <div class="card" style="padding:12px 14px;">
+          <div class="mono" style="font-size:0.7rem; color:var(--muted);">TOTAL EBOOKS</div>
+          <div id="ebKpiTotal" style="font-size:1.15rem; font-weight:700; margin-top:4px;">0</div>
+        </div>
+        <div class="card" style="padding:12px 14px;">
+          <div class="mono" style="font-size:0.7rem; color:var(--muted);">PAID / LEAD MAGNETS</div>
+          <div id="ebKpiSplit" style="font-size:1.15rem; font-weight:700; color:var(--emerald); margin-top:4px;">0 / 0</div>
+        </div>
+        <div class="card" style="padding:12px 14px;">
+          <div class="mono" style="font-size:0.7rem; color:var(--muted);">LOCAL PDFs READY</div>
+          <div id="ebKpiPdfs" style="font-size:1.15rem; font-weight:700; color:var(--accent); margin-top:4px;">0</div>
+        </div>
+        <div class="card" style="padding:12px 14px;">
+          <div class="mono" style="font-size:0.7rem; color:var(--muted);">SALES REVENUE (MUR)</div>
+          <div id="ebKpiCheckout" style="font-size:1.15rem; font-weight:700; color:var(--gold); margin-top:4px;">Rs 0</div>
+        </div>
+      </div>
+
+      <div id="ebookAddCard" class="card" style="display:none; padding:16px; margin-bottom:14px; border-color:var(--accent);">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; margin-bottom:10px;">
+          <span class="card-title" id="ebookFormTitle">➕ Register / Edit Ebook</span>
+          <button type="button" class="chip" onclick="toggleEbookAddForm(false)">Close</button>
+        </div>
+        <input type="hidden" id="ebEditId" />
+        <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
+          <input id="ebNewTitle" class="field-input" placeholder="Ebook Title *" />
+          <input id="ebNewCategory" class="field-input" value="Proprietary Ebook Product" placeholder="Category" />
+          <input id="ebNewPriceMur" class="field-input" type="number" value="690" placeholder="Price MUR (0 = Free)" />
+          <input id="ebNewCheckoutUrl" class="field-input" placeholder="Gumroad / Beacons URL" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+          <button type="button" class="btn-primary" style="background:var(--emerald); color:#090a0f; font-weight:700;" onclick="saveNewEbookProduct()">💾 Save Ebook</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px; margin-bottom:14px;">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:nowrap; overflow-x:auto; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px; white-space:nowrap;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+            <input class="field-input" id="ebookSearchInput" placeholder="🔍 Search ebooks by title or type..." style="font-size:0.82rem; width:240px; flex:0 0 auto;" oninput="renderEbookStorefrontRows()" />
+            <select id="ebookCategoryFilter" class="field-select" style="width:auto; font-size:0.8rem;" onchange="renderEbookStorefrontRows()">
+              <option value="ALL">All Ebooks</option>
+              <option value="PAID">Paid Ebooks</option>
+              <option value="FREE">Free Lead Magnets</option>
+            </select>
+            <span class="badge" style="background:var(--emerald-soft); color:var(--emerald);" id="ebookCountBadge">0 Ebooks</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-left:auto; white-space:nowrap;">
+            <button type="button" class="btn-primary" style="background:#38bdf8; color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px;" onclick="checkAllEbooksLive()">🔍 Check Live Purchase</button>
+            <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px;" onclick="toggleEbookAddForm()">+ Add Ebook</button>
+            <button type="button" class="btn-primary" style="background:var(--gold); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px;" onclick="launchQuarterlyEbookDrip()">📧 Quarterly Drip</button>
+            <button type="button" class="chip" onclick="loadEbookStorefrontWorkspace(true)">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div id="ebookLiveBanner" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:rgba(56,189,248,0.08); font-size:0.8rem;"></div>
+
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.84rem;" id="ebooksCatalogTable">
+            <thead style="background:rgba(128,128,128,0.08); border-bottom:1px solid var(--border);">
+              <tr>
+                <th style="padding:10px 6px; width:30px; text-align:center;"><input type="checkbox" onclick="toggleTableSelectAll(this)" /></th>
+                <th style="padding:10px 6px; width:38px; color:var(--muted); cursor:pointer;" onclick="sortHtmlTable(this, 1)"># ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortHtmlTable(this, 2)">Ebook Title &amp; Format ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortHtmlTable(this, 3)">Live Status ↕</th>
+                <th style="padding:10px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 4)">Price (MUR) ↕</th>
+                <th style="padding:10px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 5)">Sales / Revenue ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortHtmlTable(this, 6)">Assets &amp; Checkout ↕</th>
+                <th style="padding:10px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ebooksCatalogTbody">
+              <tr><td colspan="8" style="padding:20px; text-align:center; color:var(--muted);">Loading Ebooks Catalog...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ebookFunnelOutputCard" class="card" style="display:none; padding:16px; border-color:var(--emerald);">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; margin-bottom:8px;">
+          <span class="card-title" id="ebookFunnelTitle">📧 5-Day Ebook Sales Funnel</span>
+          <button type="button" class="chip" onclick="document.getElementById('ebookFunnelOutputCard').style.display='none'">Close</button>
+        </div>
+        <pre id="ebookFunnelBody" class="mono" style="margin:0; font-size:0.78rem; color:var(--text); white-space:pre-wrap; line-height:1.55;"></pre>
+      </div>
+    </section>
+
+    <!-- MUSIC SYNC & CATALOG HUB -->

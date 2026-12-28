@@ -1,0 +1,14 @@
+{
+  "id": "whatsapp_inbox",
+  "name": "WhatsApp Brief & Direct Bridge",
+  "version": "1.0.0",
+  "category": "Connect",
+  "description": "Local Baileys WhatsApp QR linking, direct chat brief, contact blocking, and AI reply drafting.",
+  "enabled": true,
+  "icon": "💬",
+  "menu_group": "grp-connect",
+  "workspace_id": "ws-whatsapp-brief",
+  "workspaces": ["ws-whatsapp-brief"],
+  "router_file": "",
+  "tools_file": ""
+}

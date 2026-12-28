@@ -120,6 +120,65 @@ class Orchestrator:
             db.commit()
             return obj.id
 
+    def _start_task_run(self, db: Any, task: Task, agent: AgentInterface) -> AgentRun:
+        task.status = "processing"
+        db.commit()
+        run = AgentRun(task_id=task.id, agent_name=agent.name, status="running")
+        db.add(run)
+        db.commit()
+        db.refresh(run)
+        return run
+
+    def _record_audit_and_commit(
+        self, db: Any, run: AgentRun, action_type: str, perm_level: int, details: Dict[str, Any]
+    ) -> None:
+        run.ended_at = datetime.now(timezone.utc)
+        db.add(
+            AuditLog(
+                agent_run_id=run.id,
+                action_type=action_type,
+                permission_level=perm_level,
+                details_json=json.dumps(details),
+            )
+        )
+        db.commit()
+
+    def _run_task_with_policy(
+        self, db: Any, task: Task, agent: AgentInterface, run: AgentRun
+    ) -> Dict[str, Any]:
+        context = json.loads(task.context_data_json)
+        HumanOperatingPolicy.validate_agent_action(
+            agent.name, "execute_task", task.permission_level_required, context
+        )
+        if task.permission_level_required >= PermissionLevel.EXTERNAL_APPROVAL or context.get("requires_approval"):
+            task.status = "requires_approval"
+            run.status = "blocked"
+            self._record_audit_and_commit(
+                db, run, "permission_blocked", task.permission_level_required,
+                {"reason": "External action requires operator approval."},
+            )
+            return {"ok": True, "status": "requires_approval", "task_id": task.id}
+
+        result = agent.execute(task)
+        task.status = "completed" if result.get("ok") else "failed"
+        task.result_data_json = json.dumps(result)
+        if not result.get("ok"):
+            task.failure_reason = result.get("error", "Unknown error during execution")
+        run.status = "success" if result.get("ok") else "failed"
+        self._record_audit_and_commit(
+            db, run, "task_executed", task.permission_level_required, {"result": result}
+        )
+        return {"ok": True, "status": task.status, "task_id": task.id, "result": result}
+
+    def _handle_execution_error(self, db: Any, task: Task, run: AgentRun, exc: Exception) -> Dict[str, Any]:
+        task.status = "failed"
+        task.failure_reason = str(exc)
+        run.status = "failed"
+        self._record_audit_and_commit(
+            db, run, "execution_error", task.permission_level_required, {"error": str(exc)}
+        )
+        return {"ok": False, "error": str(exc)}
+
     def execute_next_task(self) -> Dict[str, Any]:
         """Fetch the next queued task and execute it via the assigned agent."""
         with SessionLocal() as db:
@@ -134,73 +193,10 @@ class Orchestrator:
                 db.commit()
                 return {"ok": False, "error": task.failure_reason}
 
-            task.status = "processing"
-            db.commit()
-
-            run = AgentRun(task_id=task.id, agent_name=agent.name, status="running")
-            db.add(run)
-            db.commit()
-            db.refresh(run)
-
-            # --- PERMISSION & POLICY CHECK ---
-            context = json.loads(task.context_data_json)
+            run = self._start_task_run(db, task, agent)
             try:
-                HumanOperatingPolicy.validate_agent_action(
-                    agent.name, "execute_task", task.permission_level_required, context
-                )
-
-                if task.permission_level_required >= PermissionLevel.EXTERNAL_APPROVAL or context.get("requires_approval"):
-                    task.status = "requires_approval"
-                    run.status = "blocked"
-                    run.ended_at = datetime.now(timezone.utc)
-
-                    log = AuditLog(
-                        agent_run_id=run.id,
-                        action_type="permission_blocked",
-                        permission_level=task.permission_level_required,
-                        details_json=json.dumps({"reason": "External action requires operator approval."})
-                    )
-                    db.add(log)
-                    db.commit()
-                    return {"ok": True, "status": "requires_approval", "task_id": task.id}
-
-                # 2. Execute Task
-                result = agent.execute(task)
-
-                task.status = "completed" if result.get("ok") else "failed"
-                task.result_data_json = json.dumps(result)
-                if not result.get("ok"):
-                    task.failure_reason = result.get("error", "Unknown error during execution")
-
-                run.status = "success" if result.get("ok") else "failed"
-                run.ended_at = datetime.now(timezone.utc)
-
-                # Log success
-                log = AuditLog(
-                    agent_run_id=run.id,
-                    action_type="task_executed",
-                    permission_level=task.permission_level_required,
-                    details_json=json.dumps({"result": result})
-                )
-                db.add(log)
-                db.commit()
-
-                return {"ok": True, "status": task.status, "task_id": task.id, "result": result}
-
-            except Exception as e:
-                task.status = "failed"
-                task.failure_reason = str(e)
-                run.status = "failed"
-                run.ended_at = datetime.now(timezone.utc)
-
-                log = AuditLog(
-                    agent_run_id=run.id,
-                    action_type="execution_error",
-                    permission_level=task.permission_level_required,
-                    details_json=json.dumps({"error": str(e)})
-                )
-                db.add(log)
-                db.commit()
-                return {"ok": False, "error": str(e)}
+                return self._run_task_with_policy(db, task, agent, run)
+            except Exception as exc:
+                return self._handle_execution_error(db, task, run, exc)
 
 orchestrator = Orchestrator()

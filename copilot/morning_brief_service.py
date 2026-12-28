@@ -13,6 +13,7 @@ from datetime import date, datetime
 from typing import Any
 
 import httpx
+from nexus.core.http_pool import http_get
 
 JOKES = [
     "A developer goes to a bakery in Port Louis. His wife says: 'Buy a pain maison, and if they have gateaux piment, buy 10.' He comes back with 10 pain maison. Wife asks: 'Why did you buy 10?' He replies: 'Because they had gateaux piment.'",
@@ -117,7 +118,7 @@ def get_mauritius_weather_alerts() -> dict[str, Any]:
         return _WEATHER_CACHE["data"]
 
     try:
-        r = httpx.get(
+        r = http_get(
             "https://api.open-meteo.com/v1/forecast"
             "?latitude=-20.1609&longitude=57.5012"
             "&current=temperature_2m,rain,weather_code,wind_speed_10m,wind_gusts_10m",

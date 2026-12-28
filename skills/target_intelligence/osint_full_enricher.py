@@ -23,11 +23,8 @@ HEADERS = {
 }
 
 def clean_domain(dom_str: str) -> str:
-    if not dom_str:
-        return ""
-    d = dom_str.split(",")[0].strip()
-    d = re.sub(r"^https?://", "", d).split("/")[0].strip().lower()
-    return d
+    from nexus.core.utils import clean_domain as _shared_clean_domain
+    return _shared_clean_domain(dom_str)
 
 def fetch_domain_html(domain: str) -> str:
     if not domain or "mcci-member" in domain or "client.mu" in domain:

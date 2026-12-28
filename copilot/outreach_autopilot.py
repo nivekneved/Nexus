@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from nexus.core.http_pool import http_post
 
 from copilot.conversations_store import ConversationsStore, append_executive_footer
 from copilot.synergy_engine import _append_jsonl, log_error, SYNERGY_LOG
@@ -77,7 +78,7 @@ def send_prospect_whatsapp(
             headers = {"Content-Type": "application/json"}
             if openwa_key:
                 headers["X-Api-Key"] = openwa_key
-            r = httpx.post(
+            r = http_post(
                 f"{openwa_url}/api/sendText",
                 headers=headers,
                 json={"chatId": f"{digits}@c.us", "text": message[:1200], "session": os.getenv("OPENWA_SESSION", "default")},
@@ -280,6 +281,128 @@ class OutreachAutopilot:
         threading.Thread(target=self.run_one_batch, name="aiDeven-OutreachBatch", daemon=True).start()
         return {"ok": True, "started": True, **self.status()}
 
+    def _load_smtp_config(self) -> tuple[str, str, str] | None:
+        user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
+        pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
+        smtp_host = (os.getenv("SMTP_SERVER") or "smtp.gmail.com").strip()
+        if not user or not pwd:
+            self._emit("FAILED", "SMTP Config", "EMAIL_USER / EMAIL_PASSWORD not set in .env")
+            return None
+        return user, pwd, smtp_host
+
+    def _resolve_candidate_contact(self, cand: dict[str, str]) -> dict[str, Any]:
+        intel = lock_on_target(cand["company"], cand["domain"])
+        if not intel.get("mx_deliverable"):
+            return {"deliverable": False, "reason": intel.get("mx_note", "No MX")}
+        direct = intel.get("direct_emails") or []
+        generic = intel.get("generic_emails") or []
+        target_email = direct[0] if direct else (generic[0] if (self.allow_generic_fallback and generic) else "")
+        mu_mobile = extract_mu_mobile(intel.get("phones") or [])
+        contact_name = intel.get("contact_name", "Director")
+        subj, body = self._compose_email(cand["company"], contact_name, intel.get("recommended_sales_angle", ""), self.lang)
+        if target_email:
+            guard = validate_outbound_email(target_email, check_mx=True)
+            if not guard.get("ok"):
+                suppress_email_or_domain(target_email, kind="pre_send_blocked", reason=guard.get("reason", ""), source="outreach_autopilot")
+                target_email = ""
+        return {
+            "deliverable": True,
+            "target_email": target_email,
+            "mu_mobile": mu_mobile,
+            "contact_name": contact_name,
+            "subj": subj,
+            "body": body,
+        }
+
+    def _record_sent(self, sent: list[dict[str, str]], company: str, email: str, detail: str) -> None:
+        sent.append({"company": company, "email": email})
+        self.total_sent += 1
+        self.batch_sent_so_far = len(sent)
+        self._emit("SENT", company, detail, email=email)
+
+    def _try_whatsapp_fallback(
+        self, company: str, mu_mobile: str, body: str, sender_label: str, detail_prefix: str, sent: list[dict[str, str]]
+    ) -> bool:
+        if not mu_mobile:
+            return False
+        wa_res = send_prospect_whatsapp(mu_mobile, company, body, store=self.store, sender_label=sender_label, lang=self.lang)
+        if not wa_res.get("ok"):
+            return False
+        self._record_sent(sent, company, f"whatsapp:+{mu_mobile}", f"{detail_prefix} ({wa_res['mode']})")
+        return True
+
+    def _deliver_smtp_email(
+        self,
+        target_email: str,
+        company: str,
+        contact_name: str,
+        subj: str,
+        body: str,
+        smtp_cfg: tuple[str, str, str],
+    ) -> tuple[bool, str]:
+        user, pwd, smtp_host = smtp_cfg
+        msg = EmailMessage()
+        msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
+        msg["To"] = target_email
+        msg["Subject"] = subj
+        msg.set_content(append_executive_footer(body, lang=self.lang))
+        try:
+            with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:
+                srv.login(user, pwd)
+                srv.send_message(msg)
+            self.store.record_outbound(target_email, company, contact_name, "aiDeven Autopilot", subj, body, self.lang, "sent", "")
+            time.sleep(2.0)
+            return True, ""
+        except Exception as exc:
+            err_str = str(exc)
+            self.store.record_outbound(target_email, company, contact_name, "aiDeven Autopilot", subj, body, self.lang, "failed", err_str)
+            log_error("outreach_autopilot.send", err_str, {"to": target_email})
+            if any(code in err_str.lower() for code in ("550", "551", "553", "554", "user unknown", "no such user", "mailbox unavailable", "does not exist")):
+                suppress_email_or_domain(target_email, kind="hard_bounce", reason=err_str, source="outreach_autopilot")
+            return False, err_str
+
+    def _process_candidate(
+        self, cand: dict[str, str], smtp_cfg: tuple[str, str, str], sent: list[dict[str, str]], skipped: list[dict[str, str]]
+    ) -> None:
+        company = cand["company"]
+        info = self._resolve_candidate_contact(cand)
+        if not info["deliverable"]:
+            skipped.append({"company": company, "reason": info["reason"]})
+            self._emit("SKIPPED", company, info["reason"])
+            return
+        if not info["target_email"]:
+            if self._try_whatsapp_fallback(company, info["mu_mobile"], info["body"], "aiDeven Autopilot (WhatsApp)", "No email → WhatsApp", sent):
+                return
+            reason = "No direct decision-maker email and no +230 5xxx mobile found"
+            skipped.append({"company": company, "reason": reason})
+            self._emit("SKIPPED", company, reason)
+            return
+        ok, err_str = self._deliver_smtp_email(info["target_email"], company, info["contact_name"], info["subj"], info["body"], smtp_cfg)
+        if ok:
+            self._record_sent(sent, company, info["target_email"], f"Delivered via SMTP ({self.lang.upper()})")
+            return
+        if self._try_whatsapp_fallback(company, info["mu_mobile"], info["body"], "aiDeven Autopilot (WhatsApp Fallback)", "Email failed → WhatsApp fallback", sent):
+            return
+        skipped.append({"company": company, "reason": f"SMTP error: {err_str}"})
+        self._emit("FAILED", company, f"SMTP error: {err_str}", email=info["target_email"])
+
+    def _finalize_batch(self, sent: list[dict[str, str]], skipped: list[dict[str, str]], t0: float) -> dict[str, Any]:
+        reply_sync = self.store.sync_imap_replies()
+        self.last_run_ts = time.time()
+        run_summary = {
+            "iso_time": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "sent_count": len(sent),
+            "skipped_count": len(skipped),
+            "sent": sent,
+            "new_replies": reply_sync.get("new_replies", 0),
+            "elapsed_s": round(time.perf_counter() - t0, 1),
+        }
+        self.recent_runs.append(run_summary)
+        self._save_state()
+        self._emit("BATCH_DONE", "Autopilot", f"Sent {len(sent)}, skipped {len(skipped)}, {reply_sync.get('new_replies', 0)} new replies ({run_summary['elapsed_s']}s)")
+        _append_jsonl(SYNERGY_LOG, {"event": "outreach_autopilot_batch", **run_summary})
+        return {"ok": True, **run_summary}
+
     def run_one_batch(self) -> dict[str, Any]:
         """Execute one batch of up to `self.batch_size` emails to distinct uncontacted prospects."""
         with self._lock:
@@ -290,104 +413,18 @@ class OutreachAutopilot:
             self._emit("BATCH_START", "Autopilot", f"Target: {self.batch_size} emails ({self.lang.upper()})")
             t0 = time.perf_counter()
             try:
-                user = (os.getenv("EMAIL_USER") or os.getenv("EMAIL_ACCOUNT") or "").strip()
-                pwd = (os.getenv("EMAIL_PASSWORD") or "").strip()
-                smtp_host = (os.getenv("SMTP_SERVER") or "smtp.gmail.com").strip()
-                if not user or not pwd:
-                    self._emit("FAILED", "SMTP Config", "EMAIL_USER / EMAIL_PASSWORD not set in .env")
+                smtp_cfg = self._load_smtp_config()
+                if not smtp_cfg:
                     return {"ok": False, "error": "SMTP credentials not configured in .env", "sent_count": 0}
-
-                candidates = self._get_uncontacted_candidates(scan_limit=120)
                 sent: list[dict[str, str]] = []
                 skipped: list[dict[str, str]] = []
-
-                for cand in candidates:
+                for cand in self._get_uncontacted_candidates(scan_limit=120):
                     if len(sent) >= self.batch_size or self._stop_event.is_set():
                         break
                     self.batch_checked_so_far += 1
                     self.current_target = f"{cand['company']} ({cand['domain']})"
-                    intel = lock_on_target(cand["company"], cand["domain"])
-                    if not intel.get("mx_deliverable"):
-                        reason = intel.get("mx_note", "No MX")
-                        skipped.append({"company": cand["company"], "reason": reason})
-                        self._emit("SKIPPED", cand["company"], reason)
-                        continue
-
-                    direct = intel.get("direct_emails") or []
-                    generic = intel.get("generic_emails") or []
-                    target_email = direct[0] if direct else (generic[0] if (self.allow_generic_fallback and generic) else "")
-                    mu_mobile = extract_mu_mobile(intel.get("phones") or [])
-                    subj, body = self._compose_email(cand["company"], intel.get("contact_name", "Director"), intel.get("recommended_sales_angle", ""), self.lang)
-
-                    if target_email:
-                        guard = validate_outbound_email(target_email, check_mx=True)
-                        if not guard.get("ok"):
-                            suppress_email_or_domain(target_email, kind="pre_send_blocked", reason=guard.get("reason", ""), source="outreach_autopilot")
-                            target_email = ""
-
-                    if not target_email:
-                        if mu_mobile:
-                            wa_res = send_prospect_whatsapp(mu_mobile, cand["company"], body, store=self.store, sender_label="aiDeven Autopilot (WhatsApp)", lang=self.lang)
-                            if wa_res.get("ok"):
-                                sent.append({"company": cand["company"], "email": f"whatsapp:+{mu_mobile}"})
-                                self.total_sent += 1
-                                self.batch_sent_so_far = len(sent)
-                                self._emit("SENT", cand["company"], f"No email → WhatsApp ({wa_res['mode']})", email=f"whatsapp:+{mu_mobile}")
-                                continue
-                        reason = "No direct decision-maker email and no +230 5xxx mobile found"
-                        skipped.append({"company": cand["company"], "reason": reason})
-                        self._emit("SKIPPED", cand["company"], reason)
-                        continue
-
-                    msg = EmailMessage()
-                    msg["From"] = f"{os.getenv('FOUNDER_NAME', 'Karuna Deven Pawaray')} <{user}>"
-                    msg["To"] = target_email
-                    msg["Subject"] = subj
-                    full_body = append_executive_footer(body, lang=self.lang)
-                    msg.set_content(full_body)
-
-                    try:
-                        with smtplib.SMTP_SSL(smtp_host, 465, timeout=20) as srv:
-                            srv.login(user, pwd)
-                            srv.send_message(msg)
-                        self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "sent", "")
-                        sent.append({"company": cand["company"], "email": target_email})
-                        self.total_sent += 1
-                        self.batch_sent_so_far = len(sent)
-                        self._emit("SENT", cand["company"], f"Delivered via SMTP ({self.lang.upper()})", email=target_email)
-                        time.sleep(2.0)
-                    except Exception as exc:
-                        err_str = str(exc)
-                        self.store.record_outbound(target_email, cand["company"], intel.get("contact_name", "Director"), "aiDeven Autopilot", subj, body, self.lang, "failed", err_str)
-                        log_error("outreach_autopilot.send", err_str, {"to": target_email})
-                        if any(code in err_str.lower() for code in ("550", "551", "553", "554", "user unknown", "no such user", "mailbox unavailable", "does not exist")):
-                            suppress_email_or_domain(target_email, kind="hard_bounce", reason=err_str, source="outreach_autopilot")
-                        if mu_mobile:
-                            wa_res = send_prospect_whatsapp(mu_mobile, cand["company"], body, store=self.store, sender_label="aiDeven Autopilot (WhatsApp Fallback)", lang=self.lang)
-                            if wa_res.get("ok"):
-                                sent.append({"company": cand["company"], "email": f"whatsapp:+{mu_mobile}"})
-                                self.total_sent += 1
-                                self.batch_sent_so_far = len(sent)
-                                self._emit("SENT", cand["company"], f"Email failed → WhatsApp fallback ({wa_res['mode']})", email=f"whatsapp:+{mu_mobile}")
-                                continue
-                        skipped.append({"company": cand["company"], "reason": f"SMTP error: {exc}"})
-                        self._emit("FAILED", cand["company"], f"SMTP error: {exc}", email=target_email)
-
-                reply_sync = self.store.sync_imap_replies()
-                self.last_run_ts = time.time()
-                run_summary = {
-                    "iso_time": time.strftime("%Y-%m-%d %H:%M:%S"),
-                    "sent_count": len(sent),
-                    "skipped_count": len(skipped),
-                    "sent": sent,
-                    "new_replies": reply_sync.get("new_replies", 0),
-                    "elapsed_s": round(time.perf_counter() - t0, 1),
-                }
-                self.recent_runs.append(run_summary)
-                self._save_state()
-                self._emit("BATCH_DONE", "Autopilot", f"Sent {len(sent)}, skipped {len(skipped)}, {reply_sync.get('new_replies', 0)} new replies ({run_summary['elapsed_s']}s)")
-                _append_jsonl(SYNERGY_LOG, {"event": "outreach_autopilot_batch", **run_summary})
-                return {"ok": True, **run_summary}
+                    self._process_candidate(cand, smtp_cfg, sent, skipped)
+                return self._finalize_batch(sent, skipped, t0)
             finally:
                 self.in_progress = False
                 self.current_target = ""

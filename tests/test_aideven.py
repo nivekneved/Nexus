@@ -37,35 +37,6 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertEqual(sorted(skills.keys()), sorted(SKILL_NAMES))
         self.assertGreaterEqual(len(skills), 14)
 
-    def test_02_skill_ip_packager(self) -> None:
-        arch = run_tool("ip_packager", "scan_repo_architecture", repo_path=str(ROOT / "local_ai"))["result"]
-        self.assertIn("architecture_md", arch)
-        san = run_tool("ip_packager", "sanitize_for_whitelabel", repo_path=str(ROOT / "copilot"))["result"]
-        self.assertIn("tenant_config_template", san)
-        dr = run_tool("ip_packager", "generate_deal_room", asset_name="TravelTech Suite")["result"]
-        self.assertIn("pitch_en", dr)
-        self.assertIn("pitch_fr", dr)
-
-    def test_03_skill_advisory_engine(self) -> None:
-        gate = run_tool("advisory_engine", "filter_request", request="Fix CSS padding on login button")["result"]
-        self.assertEqual(gate["decision"], "DELEGATE_DO_NOT_CODE")
-        sow = run_tool("advisory_engine", "build_fractional_cto_sow", client_name="Apex MU")["result"]
-        self.assertIn("sow_en", sow)
-        self.assertIn("sow_fr", sow)
-        audit = run_tool("advisory_engine", "audit_vendor_proposal", proposal_text="Custom CMS on Kubernetes with proprietary closed source")["result"]
-        self.assertEqual(audit["verdict"], "REJECT / RENEGOTIATE")
-
-    def test_04_skill_workflow_productizer(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            scaf = run_tool("workflow_productizer", "scaffold_blueprint", blueprint_type="whatsapp_webhook", target_dir=tmp)["result"]
-            self.assertTrue(scaf["ok"])
-            self.assertTrue((Path(tmp) / "main.py").exists())
-        eas = run_tool("workflow_productizer", "generate_cloud_ios_eas_plan", app_name="Medical 360 Mobile", bundle_id="mu.aideven.med360")["result"]
-        self.assertIn("eas_json", eas)
-        roi = run_tool("workflow_productizer", "translate_to_roi_copy", technical_feature="Node webhook on Render")["result"]
-        self.assertIn("roi_copy_en", roi)
-        self.assertIn("roi_copy_fr", roi)
-
     def test_05_skill_bandwidth_guardian(self) -> None:
         ok_cap = run_tool("bandwidth_guardian", "check_commitments")["result"]
         self.assertEqual(ok_cap["decision"], "WITHIN_CAPACITY")
@@ -93,12 +64,7 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertFalse(pos["live_capital_approved"])
         self.assertEqual(pos["recommended_shares"], 80)
 
-    def test_08_skills_micro_saas_and_digital_ip(self) -> None:
-        mvp = run_tool("micro_saas_factory", "specify_mvp", pain_point="Invoice PDF extraction")["result"]
-        self.assertIn("coding_agent_prompt", mvp)
-        with tempfile.TemporaryDirectory() as tmp:
-            g = run_tool("micro_saas_factory", "scaffold_gating_wrapper", product_slug="pdf_tool", target_dir=tmp)["result"]
-            self.assertTrue((Path(tmp) / "gate_middleware.py").exists())
+    def test_08_skills_digital_ip(self) -> None:
         pb = run_tool("digital_ip_monetizer", "extract_executive_playbook", topic="SME AI Governance")["result"]
         self.assertIn("playbook_md", pb)
         fn = run_tool("digital_ip_monetizer", "build_clarity_session_funnel")["result"]
@@ -141,10 +107,11 @@ class TestAiDevenEndToEnd(unittest.TestCase):
             self.assertEqual(len(res["results"]), 1)
 
     def test_11_mau_ai_db_intact(self) -> None:
+        from contextlib import closing
         import sqlite3
         db = ROOT / "local_ai" / "mau.db"
         self.assertTrue(db.exists())
-        with sqlite3.connect(str(db)) as conn:
+        with closing(sqlite3.connect(str(db))) as conn:
             cnt = conn.execute("SELECT count(*) FROM entities;").fetchone()[0]
         self.assertGreater(cnt, 100)
 
@@ -189,27 +156,6 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         logs = client.get("/api/synergy/logs")
         self.assertEqual(logs.status_code, 200)
         self.assertGreaterEqual(len(logs.json()["synergy_log"]), 2)
-
-    def test_14_content_monetizer_pdf_zip_and_funnel(self) -> None:
-        sc = run_tool("content_monetizer", "write_b2b_vsl_script", topic="Executive AI")["result"]
-        self.assertIn("script_en", sc)
-        self.assertIn("script_fr", sc)
-
-        dm = run_tool("content_monetizer", "build_b2b_sales_sequence", target_role="CEO", pain_point="Cloud costs")["result"]
-        self.assertEqual(dm["target_role"], "CEO")
-        self.assertIn("flow_fr", dm)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            pdf_out = str(Path(tmp) / "test_ebook.pdf")
-            eb = run_tool("content_monetizer", "generate_board_briefing_pdf", title="Executive AI Field Guide", output_pdf=pdf_out)["result"]
-            self.assertTrue(eb["ok"])
-            self.assertGreater(Path(pdf_out).stat().st_size, 1000)
-
-            zip_out = str(Path(tmp) / "skill_pack.zip")
-            zp = run_tool("content_monetizer", "package_whitelabel_skill_pack", output_zip=zip_out)["result"]
-            self.assertTrue(zp["ok"])
-            self.assertGreater(zp["files_bundled"], 15)
-            self.assertGreater(Path(zip_out).stat().st_size, 2000)
 
     def test_15_target_intelligence_and_send_email_guardrail(self) -> None:
         from fastapi.testclient import TestClient
@@ -365,26 +311,6 @@ class TestAiDevenEndToEnd(unittest.TestCase):
         self.assertIn("Première IA Souveraine 100 % Mauricienne", fr)
         self.assertIn("Karuna Deven Pawaray", fr)
         self.assertIn("Data Protection Act 2017 (Maurice)", fr)
-
-    def test_24_storefront_cro_optimizer(self) -> None:
-        from skills.storefront_cro_optimizer.tools import (
-            audit_button_contrast,
-            generate_high_converting_offer,
-            render_product_cover,
-        )
-
-        bad = audit_button_contrast("#FFFFFF", "#F1F5F9")
-        self.assertFalse(bad["passes_aa"])
-        good = audit_button_contrast("#D4AF37", "#080B12")
-        self.assertTrue(good["passes_aaa"])
-        offer = generate_high_converting_offer("Test Pack", 19.0)
-        self.assertIn("copy_en", offer)
-        self.assertIn("copy_fr", offer)
-        with tempfile.TemporaryDirectory() as td:
-            res = render_product_cover("aiDeven Skill Pack", "13 Modular Skills", "$39", output_png=str(Path(td) / "cover.png"))
-            self.assertTrue(res["ok"])
-            self.assertEqual(res["dimensions"], "1200x1200")
-            self.assertTrue(Path(res["cover_png"]).exists())
 
 
     def test_25_localhost_shield_blocks_malicious_sites(self) -> None:

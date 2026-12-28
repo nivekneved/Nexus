@@ -24,6 +24,11 @@ _TELEMETRY_LOCK = threading.Lock()
 _TELEMETRY_CACHE: list[dict[str, Any]] | None = None
 _TELEMETRY_CACHE_TIME: float = 0.0
 _TELEMETRY_TTL_SEC: float = 120.0
+_HTTP_POOL = httpx.Client(
+    timeout=2.5,
+    follow_redirects=True,
+    limits=httpx.Limits(max_keepalive_connections=8, max_connections=16),
+)
 
 _LATENCY_HISTORY: dict[str, list[float]] = {
     "travellounge": [185.0, 172.0, 194.0, 168.0, 179.0, 165.0],
@@ -34,9 +39,9 @@ _LATENCY_HISTORY: dict[str, list[float]] = {
 def _probe_domain(dom: str, default_ms: float) -> tuple[int, str, float, bool]:
     t0 = time.perf_counter()
     try:
-        r = httpx.head(f"https://{dom}", timeout=2.5, follow_redirects=True)
+        r = _HTTP_POOL.head(f"https://{dom}")
         if r.status_code == 405:
-            r = httpx.get(f"https://{dom}", timeout=2.5, follow_redirects=True)
+            r = _HTTP_POOL.get(f"https://{dom}")
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
         if r.status_code < 400:
             return r.status_code, f"Live · {int(elapsed_ms)}ms", elapsed_ms, True
@@ -54,9 +59,9 @@ def check_project_infrastructure(live_probe: bool = True, force_refresh: bool = 
             return _TELEMETRY_CACHE
         return _compute_project_infrastructure(live_probe=live_probe)
 
-def _compute_project_infrastructure(live_probe: bool = True) -> list[dict[str, Any]]:
-    global _TELEMETRY_CACHE, _TELEMETRY_CACHE_TIME
-    projects = [
+def _default_project_catalog() -> list[dict[str, Any]]:
+    """Return baseline infrastructure metadata for monitored client projects."""
+    return [
         {
             "id": "travellounge",
             "name": "TravelLounge",
@@ -140,20 +145,24 @@ def _compute_project_infrastructure(live_probe: bool = True) -> list[dict[str, A
         },
     ]
 
-    if live_probe:
-        with ThreadPoolExecutor(max_workers=3) as pool:
-            futures = {
-                p["id"]: pool.submit(_probe_domain, p["domain"], p["hosting"]["latency_ms"])
-                for p in projects
-            }
-            for p in projects:
-                code, label, lat_ms, is_live = futures[p["id"]].result()
-                p["hosting"]["status_code"] = code
-                p["hosting"]["status_label"] = label
-                p["hosting"]["latency_ms"] = lat_ms
-                p["hosting"]["live"] = is_live
 
-    now_str = datetime.now().strftime("%H:%M:%S")
+def _probe_projects_hosting(projects: list[dict[str, Any]]) -> None:
+    """Concurrently probe project domains and update each project's hosting status in place."""
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = {
+            p["id"]: pool.submit(_probe_domain, p["domain"], p["hosting"]["latency_ms"])
+            for p in projects
+        }
+        for p in projects:
+            code, label, lat_ms, is_live = futures[p["id"]].result()
+            p["hosting"]["status_code"] = code
+            p["hosting"]["status_label"] = label
+            p["hosting"]["latency_ms"] = lat_ms
+            p["hosting"]["live"] = is_live
+
+
+def _enrich_projects_telemetry(projects: list[dict[str, Any]], now_str: str) -> None:
+    """Append latency history and attach computed telemetry health metadata to each project."""
     for p in projects:
         pid = p["id"]
         lat = float(p["hosting"]["latency_ms"])
@@ -170,6 +179,15 @@ def _compute_project_infrastructure(live_probe: bool = True) -> list[dict[str, A
             "health": "emerald" if lat < 600 else ("amber" if lat < 1500 else "rose"),
         }
 
+
+def _compute_project_infrastructure(live_probe: bool = True) -> list[dict[str, Any]]:
+    global _TELEMETRY_CACHE, _TELEMETRY_CACHE_TIME
+    projects = _default_project_catalog()
+
+    if live_probe:
+        _probe_projects_hosting(projects)
+
+    _enrich_projects_telemetry(projects, datetime.now().strftime("%H:%M:%S"))
     _TELEMETRY_CACHE = projects
     _TELEMETRY_CACHE_TIME = time.time()
     return projects
