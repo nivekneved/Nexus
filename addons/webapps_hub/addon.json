@@ -1,17 +1,16 @@
 {
   "id": "webapps_hub",
-  "name": "Turnkey WebApps & Site Monitor",
+  "name": "Turnkey Platform Hub",
   "version": "1.0.0",
   "category": "Product Hub & Marketing",
-  "description": "Turnkey client web platform hub, live HTTP uptime monitor, DNS/MX diagnostics, and signed HMAC maintenance switch.",
+  "description": "Turnkey client web platform hub, uptime/SLA tracker, and monthly Proof-of-Work report generator.",
   "enabled": true,
   "icon": "\ud83c\udf10",
   "menu_group": "grp-products",
   "workspace_id": "ws-turnkey-platforms",
   "workspaces": [
-    "ws-turnkey-platforms",
-    "ws-site-monitor"
+    "ws-turnkey-platforms"
   ],
-  "router_file": "router.py",
+  "router_file": "",
   "tools_file": ""
 }

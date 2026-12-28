@@ -15,21 +15,5 @@
     ],
     "notes": "For live HTTP probes, MX/SPF/DMARC email diagnostics, or emergency maintenance pause/resume, use Client Sites Monitor (#ws-site-monitor).",
     "how": "Click 📊 Generate Monthly Proof-of-Work Report."
-  },
-  "ws-site-monitor": {
-    "title": "Client Sites Monitor & Maintenance Switch",
-    "purpose": "Real-time uptime monitoring, email diagnostics, and signed HMAC maintenance pause/resume.",
-    "does": "Probes HTTP health across all client webapps, tests domain MX/SPF/DMARC/SMTP email health, and controls maintenance mode.",
-    "features": [
-      "Live Visual KPI & Alert Strip: Sites Health, Last Operation status, Latency Avg/Max, and Email/MX summary.",
-      "Live Operations Log (#siteMonitorOpsLog): shows behind-the-scenes DNS, SMTP, HTTP, and HMAC actions in real time.",
-      "Per-row 🔍 Check Live, ✉️ Test Email (MX/SPF/DMARC/SMTP + optional test email), ⏸ Pause / ▶ Resume, and Snippet."
-    ],
-    "steps": [
-      "1. Click 🔍 Run Live Health Check to probe all monitored platforms at once.",
-      "2. Click ✉️ Test Email on any platform to inspect MX/SPF/DMARC and SMTP port 25, then click 📤 Send Test Email to Myself if needed.",
-      "3. Use ⏸ Pause / ▶ Resume to toggle signed HMAC maintenance mode (HTTP 503) on any client site."
-    ],
-    "how": "Click 🔍 Run Live Health Check, ✉️ Test Email on any client row, or ⏸ Pause / ▶ Resume."
   }
 }

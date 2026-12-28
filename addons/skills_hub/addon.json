@@ -1,0 +1,17 @@
+{
+  "id": "skills_hub",
+  "name": "Skills Hub (21)",
+  "version": "1.0.0",
+  "category": "Daily Command",
+  "description": "Central directory of all 21 executable aiDeven runtime skills with interactive parameter runners.",
+  "enabled": false,
+  "icon": "?",
+  "menu_group": "grp-cmd",
+  "workspace_id": "ws-skills-hub",
+  "workspaces": [
+    "ws-skills-hub",
+    "ws-skill-detail"
+  ],
+  "router_file": "",
+  "tools_file": ""
+}

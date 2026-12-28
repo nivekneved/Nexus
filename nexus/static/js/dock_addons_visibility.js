@@ -222,3 +222,33 @@ function renderAddonsPageTable() {
   }).join('');
 }
 
+function scrollBackToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const mw = document.getElementById('mainWrapper');
+  if (mw && mw.scrollTop > 0) mw.scrollTo({ top: 0, behavior: 'smooth' });
+  const mainEl = document.querySelector('main');
+  if (mainEl && mainEl.scrollTop > 0) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateBackToTopVisibility() {
+  const btn = document.getElementById('backToTopBtn');
+  if (!btn) return;
+  const mw = document.getElementById('mainWrapper');
+  const mainEl = document.querySelector('main');
+  const y = Math.max(
+    window.scrollY || 0,
+    document.documentElement.scrollTop || 0,
+    mw ? mw.scrollTop : 0,
+    mainEl ? mainEl.scrollTop : 0
+  );
+  btn.classList.toggle('visible', y > 260);
+}
+
+(function bindBackToTopScroll() {
+  window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+  const mw = document.getElementById('mainWrapper');
+  if (mw) mw.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+  const mainEl = document.querySelector('main');
+  if (mainEl) mainEl.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+})();
+

@@ -1,0 +1,14 @@
+{
+  "ws-skills-hub": {
+    "title": "Skills Hub (21 Executable Skills)",
+    "purpose": "Central directory of all 21 aiDeven runtime skills.",
+    "does": "Search and browse What / Why descriptions for every installed skill.",
+    "how": "Click any skill card to open its Skill Detail runner."
+  },
+  "ws-skill-detail": {
+    "title": "Skill Detail & Interactive Tool Runner",
+    "purpose": "Inspect SKILL.md documentation and execute individual skill tools directly.",
+    "does": "Lists every Python tool in the selected skill with parameters and live execution.",
+    "how": "Select a tool row, fill parameters, and run it interactively."
+  }
+}

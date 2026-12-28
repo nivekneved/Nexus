@@ -142,18 +142,6 @@
     "does": "Records transaction date, client, amount (MUR), provider, and reference number.",
     "how": "Fill in the verified payment fields and click ➕ Add Verified Transaction."
   },
-  "ws-skills-hub": {
-    "title": "Skills Hub (21 Executable Skills)",
-    "purpose": "Central directory of all 21 aiDeven runtime skills.",
-    "does": "Search and browse What / Why descriptions for every installed skill.",
-    "how": "Click any skill card to open its Skill Detail runner."
-  },
-  "ws-skill-detail": {
-    "title": "Skill Detail & Interactive Tool Runner",
-    "purpose": "Inspect SKILL.md documentation and execute individual skill tools directly.",
-    "does": "Lists every Python tool in the selected skill with parameters and live execution.",
-    "how": "Select a tool row, fill parameters, and run it interactively."
-  },
   "ws-addons-hub": {
     "title": "Addons & Optional Modules",
     "purpose": "Activate or deactivate client-specific vertical modules (Ebooks, Music, WebApps, OSINT, WhatsApp, Jobs, SLAs).",
@@ -165,5 +153,21 @@
     "purpose": "Unified view of a client, their web app/product, and linked transactions.",
     "does": "Displays product metadata, live site status, and full DataTable CRUD for products and receipts.",
     "how": "Use Search, + Add, ✏️ Edit, or 🗑️ Delete directly on the client’s tables."
+  },
+  "ws-site-monitor": {
+    "title": "Client Sites Monitor & Maintenance Switch",
+    "purpose": "Real-time uptime monitoring, email diagnostics, and signed HMAC maintenance pause/resume.",
+    "does": "Probes HTTP health across all client webapps, tests domain MX/SPF/DMARC/SMTP email health, and controls maintenance mode.",
+    "features": [
+      "Live Visual KPI & Alert Strip: Sites Health, Last Operation status, Latency Avg/Max, and Email/MX summary.",
+      "Live Operations Log (#siteMonitorOpsLog): shows behind-the-scenes DNS, SMTP, HTTP, and HMAC actions in real time.",
+      "Per-row 🔍 Check Live, ✉️ Test Email (MX/SPF/DMARC/SMTP + optional test email), ⏸ Pause / ▶ Resume, and Snippet."
+    ],
+    "steps": [
+      "1. Click 🔍 Run Live Health Check to probe all monitored platforms at once.",
+      "2. Click ✉️ Test Email on any platform to inspect MX/SPF/DMARC and SMTP port 25, then click 📤 Send Test Email to Myself if needed.",
+      "3. Use ⏸ Pause / ▶ Resume to toggle signed HMAC maintenance mode (HTTP 503) on any client site."
+    ],
+    "how": "Click 🔍 Run Live Health Check, ✉️ Test Email on any client row, or ⏸ Pause / ▶ Resume."
   }
 }

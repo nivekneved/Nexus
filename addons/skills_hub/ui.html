@@ -1,0 +1,90 @@
+  <!-- ALL 21 SKILLS HUB -->
+  <section id="ws-skills-hub" style="display:none;">
+    <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:12px; margin-bottom:12px; overflow-x:auto;">
+      <div style="white-space:nowrap;">
+        <div class="mono" style="font-size:0.72rem; color:var(--accent); letter-spacing:0.08em;">COPILOT RUNTIME · ALL REGISTERED SKILLS</div>
+        <h2 style="margin:4px 0 0; font-size:1.35rem;">Skills Hub &amp; Playbook Launcher (<span id="skillsHubCount">21</span>)</h2>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-left:auto; white-space:nowrap;">
+        <input class="field-input" id="skillsHubSearch" placeholder="Search skills or tools..." style="width:220px; flex:0 0 auto; font-size:0.82rem;" oninput="filterSkillsHub()" />
+        <button class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700;" onclick="loadSkillsHubWorkspace()">↻ Refresh</button>
+        <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">← Back to Overview</button>
+      </div>
+    </div>
+    <div id="skillsHubCatBar" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+      <button type="button" class="chip active" onclick="setSkillsHubCategory('ALL', this)">All (21)</button>
+      <button type="button" class="chip" onclick="setSkillsHubCategory('revenue', this)">💰 Revenue &amp; Growth (8)</button>
+      <button type="button" class="chip" onclick="setSkillsHubCategory('intel', this)">📡 Intelligence &amp; Ops (7)</button>
+      <button type="button" class="chip" onclick="setSkillsHubCategory('security', this)">🛡️ Security &amp; Core (6)</button>
+    </div>
+    <div onclick="toggleSkillsHubGrid()" style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; padding:6px 10px; margin-bottom:12px; border-bottom:1px solid var(--border); background:rgba(128,128,128,0.08); border-radius:6px; cursor:pointer; user-select:none;" class="mono" title="Click to open/close Registered Skills">
+      <span>REGISTERED SKILLS &amp; PLAYBOOKS</span>
+      <span id="skillsHubToggleIcon" style="color:var(--text);">▼</span>
+    </div>
+    <div id="skillsHubGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:12px; margin-bottom:16px;"></div>
+
+  </section>
+
+  <!-- SKILL DETAIL WORKSPACE -->
+  <section id="ws-skill-detail" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:12px; margin-bottom:16px;">
+      <div>
+        <div class="mono" style="font-size:0.72rem; color:var(--accent); letter-spacing:0.08em;">SKILL DETAIL · PLAYBOOK &amp; INTERACTIVE TOOL RUNNER</div>
+        <h2 id="skillDetailTitle" style="margin:4px 0 0; font-size:1.35rem;">Skill Detail</h2>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 14px;" onclick="showWorkspace('ws-skills-hub')">← Back to Skills Hub</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px; margin-bottom:14px; display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px;">
+        <div id="skillDetailSlug" class="mono" style="font-size:0.85rem; font-weight:700; color:var(--accent);"></div>
+        <div id="skillDetailDocPath" class="mono" style="font-size:0.72rem; color:var(--muted);"></div>
+      </div>
+      <div style="font-size:0.84rem; color:var(--text); line-height:1.45;"><strong style="color:var(--accent);">What:</strong> <span id="skillDetailWhat"></span></div>
+      <div style="font-size:0.82rem; color:var(--muted); line-height:1.45;"><strong style="color:var(--gold);">Why:</strong> <span id="skillDetailWhy"></span></div>
+    </div>
+
+    <div class="card" style="padding:14px; margin-bottom:14px;">
+      <div class="mono auto-collapse-head" style="font-size:0.78rem; font-weight:700; color:var(--accent); cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="const b=this.nextElementSibling; const i=this.querySelector('.auto-collapse-icon'); const hide=b.style.display!=='none'; b.style.display=hide?'none':'block'; if(i) i.textContent=hide?'▶':'▼';">
+        <span>PLAYBOOK &amp; DOCUMENTATION (SKILL.MD)</span>
+        <span class="auto-collapse-icon">▼</span>
+      </div>
+      <pre id="skillDetailMarkdown" style="max-height:280px; overflow:auto; margin:10px 0 0; padding:12px; background:rgba(0,0,0,0.35); border:1px solid var(--border); border-radius:6px; font-size:0.76rem; color:var(--text); white-space:pre-wrap; line-height:1.45;"></pre>
+    </div>
+
+    <div class="card" style="padding:14px; margin-bottom:14px;">
+      <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; margin-bottom:10px; white-space:nowrap;">
+        <div class="mono" style="font-size:0.8rem; font-weight:700; color:var(--emerald); white-space:nowrap;">REGISTERED TOOLS (<span id="skillDetailToolsCount">0</span>)</div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-left:auto; white-space:nowrap;">
+          <input id="skillDetailToolSearch" class="field-input" placeholder="Search tools or params..." style="min-width:210px; font-size:0.8rem;" oninput="renderSkillDetailToolsTable()" />
+          <span id="skillDetailToolsFilteredCount" class="mono" style="font-size:0.74rem; color:var(--muted);">0 shown</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th style="width:32px;"><input type="checkbox" id="skillDetailSelectAll" onchange="toggleSkillDetailSelectAll(this.checked)" /></th>
+              <th style="cursor:pointer;" onclick="sortSkillDetailTools('idx')"># ↕</th>
+              <th style="cursor:pointer;" onclick="sortSkillDetailTools('name')">Tool Name ↕</th>
+              <th style="cursor:pointer;" onclick="sortSkillDetailTools('doc')">Description ↕</th>
+              <th style="cursor:pointer;" onclick="sortSkillDetailTools('params')">Parameters ↕</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="skillDetailToolsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="padding:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px; margin-bottom:10px;">
+        <div class="mono" style="font-size:0.8rem; font-weight:700; color:var(--gold);">INTERACTIVE TOOL RUNNER — <span id="skillDetailActiveTool">Select a tool above</span></div>
+        <button id="skillDetailRunBtn" class="btn-primary" style="background:var(--emerald); color:#090a0f; font-weight:700; display:none;" onclick="executeSkillDetailTool()">▶ Run Selected Tool</button>
+      </div>
+      <div id="skillDetailParamForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;"></div>
+      <pre id="skillDetailOutput" style="max-height:320px; overflow:auto; margin:0; padding:12px; background:rgba(0,0,0,0.45); border:1px solid var(--border); border-radius:6px; font-size:0.76rem; color:var(--emerald); white-space:pre-wrap;">Select any tool from the table above to inspect its parameters and run it live.</pre>
+    </div>
+  </section>

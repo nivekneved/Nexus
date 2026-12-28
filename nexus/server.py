@@ -287,6 +287,7 @@ from nexus.api.fin_docs_routes import router as fin_docs_router
 from nexus.api.mind_ops_routes import router as mind_ops_router
 from nexus.api.safe_contacts_routes import router as safe_contacts_router
 from nexus.api.settings_routes import router as settings_router
+from nexus.api.sites import router as sites_router
 from nexus.api.system_providers import router as system_providers_router
 from nexus.api.tenant import router as tenant_router
 from nexus.api.webhooks import router as webhooks_router
@@ -298,6 +299,7 @@ for _r in (
     addons_router,
     tenant_router,
     settings_router,
+    sites_router,
     system_providers_router,
     crm_products_router,
     safe_contacts_router,
