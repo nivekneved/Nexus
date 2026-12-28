@@ -80,7 +80,7 @@ if ($IncludeInstallers) {
         $reqNoTa = "$env:TEMP\req_no_ta.txt"
         Get-Content "$RepoRoot\requirements.txt" | Where-Object { $_ -notmatch '^ta\b' } | Set-Content $reqNoTa
         pip download --no-input --python-version 3.12 --implementation cp --abi cp312 --platform win_amd64 --only-binary=:all: -r $reqNoTa -d "$UsbRoot\installers\wheels" --quiet
-        pip download --no-input --no-deps "ta>=0.11.0" -d "$UsbRoot\installers\wheels" --quiet
+        pip wheel --no-deps "ta>=0.11.0" -w "$UsbRoot\installers\wheels" --quiet
     }
 }
 

@@ -1,5 +1,5 @@
 
-    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;500;600;700&display=swap');
+/* Fonts are served locally from /static/fonts/fonts.css (zero external CDN calls). */
 
     :root {
       --bg: #090a0f;
