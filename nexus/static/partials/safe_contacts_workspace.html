@@ -1,0 +1,130 @@
+<!-- PERSONAL CONTACTS ARCHIVE (43k SAFE_CONTACTS) -->
+<section id="ws-safe-contacts" style="display:none;">
+  <div class="hero" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <div>
+      <div class="eyebrow">Personal &amp; Archive Contacts Database</div>
+      <h1>Contacts Archive</h1>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button type="button" class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:700; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">← Back</button>
+    </div>
+  </div>
+
+  <!-- KPI SUMMARY -->
+  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px;">
+    <div class="card" style="padding:14px;"><div style="font-size:0.72rem; color:var(--muted);">TOTAL CONTACTS</div><div id="scKpiTotal" class="mono" style="font-size:1.3rem; font-weight:700; color:var(--accent); margin-top:4px;">—</div></div>
+    <div class="card" style="padding:14px;"><div style="font-size:0.72rem; color:var(--muted);">WITH EMAIL</div><div id="scKpiEmail" class="mono" style="font-size:1.3rem; font-weight:700; margin-top:4px;">—</div></div>
+    <div class="card" style="padding:14px;"><div style="font-size:0.72rem; color:var(--muted);">WITH PHONE</div><div id="scKpiPhone" class="mono" style="font-size:1.3rem; font-weight:700; margin-top:4px;">—</div></div>
+    <div class="card" style="padding:14px;"><div style="font-size:0.72rem; color:var(--muted);">WITH NAME</div><div id="scKpiName" class="mono" style="font-size:1.3rem; font-weight:700; margin-top:4px;">—</div></div>
+  </div>
+
+  <!-- CATEGORY CHIPS -->
+  <div class="card" style="padding:12px; margin-bottom:14px;">
+    <div id="scGroupChips" style="display:flex; gap:8px; align-items:center; overflow-x:auto; flex-wrap:nowrap; white-space:nowrap;"></div>
+  </div>
+
+  <!-- DATATABLE CARD -->
+  <div class="card" style="padding:16px;">
+    <div class="card-head" style="flex-wrap:nowrap; white-space:nowrap; gap:8px; margin-bottom:10px; overflow-x:auto;">
+      <input type="text" id="scSearchInput" list="scSearchList" class="field-input" placeholder="Search name, email, phone, domain..." style="min-width:220px; max-width:280px; padding:6px 10px; font-size:0.8rem;" onkeydown="if(event.key==='Enter'){scApplyFilters(0);}" />
+      <datalist id="scSearchList"></datalist>
+      <select id="scFilterSource" class="field-input" style="max-width:175px; padding:6px 8px; font-size:0.78rem;" onchange="scApplyFilters(0)"><option value="">All Sources</option></select>
+      <select id="scFilterMx" class="field-input" style="max-width:130px; padding:6px 8px; font-size:0.78rem;" onchange="scApplyFilters(0)"><option value="">All MX</option></select>
+      <select id="scFilterPhone" class="field-input" style="max-width:130px; padding:6px 8px; font-size:0.78rem;" onchange="scApplyFilters(0)">
+        <option value="">Any Phone</option><option value="1">Has Phone</option><option value="0">No Phone</option>
+      </select>
+      <select id="scFilterName" class="field-input" style="max-width:125px; padding:6px 8px; font-size:0.78rem;" onchange="scApplyFilters(0)">
+        <option value="">Any Name</option><option value="1">Has Name</option><option value="0">No Name</option>
+      </select>
+      <select id="scFilterEmail" class="field-input" style="max-width:125px; padding:6px 8px; font-size:0.78rem;" onchange="scApplyFilters(0)">
+        <option value="">Any Email</option><option value="1">Has Email</option><option value="0">Phone Only</option>
+      </select>
+      <button type="button" class="chip" style="cursor:pointer;" onclick="scApplyFilters(0)">Filter</button>
+      <button type="button" class="chip" style="cursor:pointer;" onclick="scResetFilters()">Reset</button>
+      <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px;" onclick="openSafeContactEditor(0)">+ Add Contact</button>
+      <button type="button" class="chip" id="scBulkMoveMuBtn" style="cursor:pointer; color:var(--emerald); display:none;" onclick="scBulkMove('entities')">→ MU B2B</button>
+      <button type="button" class="chip" id="scBulkMoveIntlBtn" style="cursor:pointer; color:var(--gold); display:none;" onclick="scBulkMove('international_entities')">→ Intl B2B</button>
+      <button type="button" class="chip" id="scBulkDelBtn" style="cursor:pointer; color:var(--rose); display:none;" onclick="scBulkDelete()">🗑️ Delete Selected</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; white-space:nowrap; font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
+      <span id="scEntryCounter" class="mono">Showing 0 of 0</span>
+      <span style="display:flex; gap:8px; align-items:center;">
+        <select id="scPageSize" class="field-input" style="padding:3px 6px; font-size:0.75rem; width:auto;" onchange="scApplyFilters(0)">
+          <option value="50">50 / page</option><option value="100" selected>100 / page</option><option value="250">250 / page</option>
+        </select>
+        <button type="button" class="chip" id="scPrevBtn" style="cursor:pointer;" onclick="scChangePage(-1)">← Prev</button>
+        <span id="scPageInfo" class="mono">Page 1</span>
+        <button type="button" class="chip" id="scNextBtn" style="cursor:pointer;" onclick="scChangePage(1)">Next →</button>
+      </span>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table id="scTable" class="data-table resizable-table" style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+        <thead>
+          <tr style="text-align:left; border-bottom:1px solid var(--border); color:var(--muted);">
+            <th style="width:36px; padding:8px;"><input type="checkbox" id="scSelectAll" onchange="scToggleSelectAll(this.checked)" /></th>
+            <th style="width:52px; padding:8px;">#</th>
+            <th style="padding:8px; cursor:pointer;" onclick="scSortBy('first_name')">First Name ↕</th>
+            <th style="padding:8px; cursor:pointer;" onclick="scSortBy('last_name')">Last Name ↕</th>
+            <th style="padding:8px; cursor:pointer;" onclick="scSortBy('email')">Email ↕</th>
+            <th style="padding:8px; cursor:pointer;" onclick="scSortBy('phone')">Phone ↕</th>
+            <th style="padding:8px; cursor:pointer;" onclick="scSortBy('contact_group')">Category ↕</th>
+            <th style="padding:8px; cursor:pointer;" onclick="scSortBy('source')">Source ↕</th>
+            <th style="padding:8px; cursor:pointer;" onclick="scSortBy('mx_status')">MX ↕</th>
+            <th style="padding:8px; width:110px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="scTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- DEDICATED FULL-PAGE CONTACT EDITOR -->
+<section id="ws-safe-contact-editor" style="display:none;">
+  <div class="hero" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <div>
+      <div class="eyebrow">Contacts Archive Editor</div>
+      <h1 id="scEditorTitle">Add Contact</h1>
+    </div>
+    <button type="button" class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:700; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-safe-contacts')">← Back</button>
+  </div>
+
+  <div class="card" style="padding:20px; max-width:920px;">
+    <input type="hidden" id="sceId" value="0" />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+      <div><label style="font-size:0.75rem; color:var(--muted);">First Name</label><input class="field-input" id="sceFirstName" style="margin-top:4px;" /></div>
+      <div><label style="font-size:0.75rem; color:var(--muted);">Last Name</label><input class="field-input" id="sceLastName" style="margin-top:4px;" /></div>
+      <div><label style="font-size:0.75rem; color:var(--muted);">Email</label><input class="field-input mono" id="sceEmail" style="margin-top:4px;" /></div>
+      <div><label style="font-size:0.75rem; color:var(--muted);">Phone</label><input class="field-input mono" id="scePhone" style="margin-top:4px;" /></div>
+      <div><label style="font-size:0.75rem; color:var(--muted);">Alt Emails</label><input class="field-input mono" id="sceAltEmails" style="margin-top:4px;" /></div>
+      <div><label style="font-size:0.75rem; color:var(--muted);">Alt Phones</label><input class="field-input mono" id="sceAltPhones" style="margin-top:4px;" /></div>
+      <div>
+        <label style="font-size:0.75rem; color:var(--muted);">Category (contact_group)</label>
+        <select class="field-input" id="sceGroup" style="margin-top:4px;">
+          <option value="personal_email">personal_email</option>
+          <option value="mauritius_domain">mauritius_domain</option>
+          <option value="corporate_or_other">corporate_or_other</option>
+          <option value="no_email">no_email</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:var(--muted);">Source</label>
+        <input class="field-input" id="sceSource" value="manual_ui" style="margin-top:4px;" />
+      </div>
+      <div><label style="font-size:0.75rem; color:var(--muted);">MX Status</label><select class="field-input" id="sceMx" style="margin-top:4px;"><option value="valid">valid</option><option value="no_email">no_email</option></select></div>
+      <div><label style="font-size:0.75rem; color:var(--muted);">Birth Date</label><input class="field-input" id="sceBirthDate" placeholder="YYYY-MM-DD" style="margin-top:4px;" /></div>
+      <div><label style="font-size:0.75rem; color:var(--muted);">Gender</label><input class="field-input" id="sceGender" style="margin-top:4px;" /></div>
+      <div><label style="font-size:0.75rem; color:var(--muted);">Locale</label><input class="field-input" id="sceLocale" style="margin-top:4px;" /></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
+      <span style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="chip" id="sceDeleteBtn" style="cursor:pointer; color:var(--rose); display:none;" onclick="scDeleteFromEditor()">🗑️ Delete Contact</button>
+        <button type="button" class="chip" id="sceMoveMuBtn" style="cursor:pointer; color:var(--emerald); display:none;" onclick="scMoveFromEditor('entities')">→ Move to MU B2B</button>
+        <button type="button" class="chip" id="sceMoveIntlBtn" style="cursor:pointer; color:var(--gold); display:none;" onclick="scMoveFromEditor('international_entities')">→ Move to Intl B2B</button>
+      </span>
+      <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; padding:10px 22px;" onclick="scSaveContact()">💾 Save Contact</button>
+    </div>
+  </div>
+</section>

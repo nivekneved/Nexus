@@ -96,6 +96,51 @@ function openClientDatasheetPage(id) {
 
   // Switch workspace to #ws-client-datasheet
   showWorkspace('ws-client-datasheet');
+  loadDatasheetMatchingContacts();
+}
+
+let _dsPendingPruneIds = new Set();
+
+async function loadDatasheetMatchingContacts() {
+  const box = document.getElementById('dsMatchedContactsBox');
+  const cntEl = document.getElementById('dsMatchedCount');
+  if (!box) return;
+  _dsPendingPruneIds = new Set();
+  const dom = (document.getElementById('dsDomain')?.value || '').trim();
+  const ph = (document.getElementById('dsPhones')?.value || '').trim();
+  const wa = (document.getElementById('dsWhatsapp')?.value || '').trim();
+  if (!dom && !ph && !wa) {
+    if (cntEl) cntEl.textContent = '0 found';
+    box.textContent = 'Add a corporate domain or phone number to match archive contacts.';
+    return;
+  }
+  box.textContent = 'Checking safe_contacts...';
+  try {
+    const qs = new URLSearchParams({ domains: dom, phones: ph, whatsapp: wa, limit: '50' });
+    const r = await fetch(`/api/clients/matching-contacts?${qs.toString()}`);
+    const d = await r.json();
+    const list = d.contacts || [];
+    if (cntEl) cntEl.textContent = `${list.length} found`;
+    if (!list.length) { box.textContent = 'No matching contacts found in safe_contacts.'; return; }
+    const safe = v => (typeof escHtml === 'function' ? escHtml(v || '') : String(v || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])));
+    box.innerHTML = `<table style="width:100%; border-collapse:collapse; font-size:0.78rem;"><thead><tr style="text-align:left; border-bottom:1px solid var(--border); color:var(--muted);"><th style="padding:6px;">#</th><th style="padding:6px;">Name</th><th style="padding:6px;">Email</th><th style="padding:6px;">Phone</th><th style="padding:6px;">Match</th><th style="padding:6px;">Action</th></tr></thead><tbody>${list.map((m, i) => `<tr style="border-bottom:1px solid var(--border);"><td style="padding:6px;">${i + 1}</td><td style="padding:6px; color:var(--text);">${safe(m.name || '—')}</td><td style="padding:6px;" class="mono">${safe(m.email || '—')}</td><td style="padding:6px;" class="mono">${safe(m.phone || '—')}</td><td style="padding:6px;"><span class="chip" style="font-size:0.68rem;">${safe(m.match_reason)}</span></td><td style="padding:6px;"><button type="button" class="chip" style="cursor:pointer; font-size:0.7rem;" onclick="appendMatchedContactToDatasheet(${Number(m.id)},'${safe(m.email)}','${safe(m.phone)}',this)">+ Add &amp; Prune</button></td></tr>`).join('')}</tbody></table>`;
+  } catch (e) {
+    if (cntEl) cntEl.textContent = 'Error';
+    box.textContent = `Lookup failed: ${e.message}`;
+  }
+}
+
+function appendMatchedContactToDatasheet(scId, email, phone, btn) {
+  const addVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el || !val) return;
+    const cur = el.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+    if (!cur.some(x => x.toLowerCase() === val.toLowerCase())) { cur.push(val); el.value = cur.join(', '); }
+  };
+  addVal('dsEmails', email);
+  addVal('dsPhones', phone);
+  if (scId) _dsPendingPruneIds.add(Number(scId));
+  if (btn) { btn.textContent = '✓ Will prune on Save'; btn.disabled = true; }
 }
 
 function openCreateClientPage() {
@@ -114,6 +159,11 @@ function openCreateClientPage() {
   document.getElementById('dsX').value = '';
   document.getElementById('dsCorporateStory').value = '';
   document.getElementById('dsPageTitle').innerText = 'Create New Client Datasheet';
+  const mc = document.getElementById('dsMatchedCount');
+  const mb = document.getElementById('dsMatchedContactsBox');
+  _dsPendingPruneIds = new Set();
+  if (mc) mc.textContent = '0 found';
+  if (mb) mb.textContent = 'Add a corporate domain or phone number to match archive contacts.';
 
   showWorkspace('ws-client-datasheet');
 }
@@ -166,6 +216,15 @@ async function submitSaveClientDatasheet() {
     });
     const d = await r.json();
     if (d.ok) {
+      if (_dsPendingPruneIds.size > 0) {
+        const pruneIds = Array.from(_dsPendingPruneIds);
+        await fetch('/api/clients/prune-safe-contacts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: pruneIds })
+        });
+        _dsPendingPruneIds = new Set();
+      }
       alert(`✅ Client Datasheet & Story Saved Successfully for "${name}"!`);
       loadClientDirectoryTable();
       showWorkspace('ws-client-directory');

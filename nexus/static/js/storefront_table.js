@@ -119,6 +119,9 @@ function showWorkspace(wsId, btn, opts) {
   if (wsId === 'ws-settings' && typeof loadSettingsWorkspace === 'function') {
     loadSettingsWorkspace();
   }
+  if (wsId === 'ws-safe-contacts' && typeof initSafeContactsView === 'function') {
+    initSafeContactsView();
+  }
   if (wsId === 'ws-client-directory' && typeof loadClientDirectoryTable === 'function') {
     loadClientDirectoryTable();
   } else if (wsId === 'ws-ebook-storefront' && typeof loadEbookStorefrontWorkspace === 'function') {

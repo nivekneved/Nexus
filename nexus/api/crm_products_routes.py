@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from copilot.runtime import discover_skills, run_tool
 from nexus.api._client_detail_helpers import _build_client_summary_metrics, _load_client_entity, _load_client_transactions, _load_product_row
+from nexus.core.db_path import get_mau_db_path
 from nexus.data import crm_repo, crm_write_repo
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -125,7 +126,7 @@ class ClientBatchDeleteReq(BaseModel):
 @router.get("/api/dashboard/metrics")
 def api_dashboard_metrics() -> dict[str, Any]:
     """100% live dynamic metrics queried directly from local_ai/mau.db (zero hardcoded counts)."""
-    db_path = ROOT_DIR / "local_ai" / "mau.db"
+    db_path = get_mau_db_path()
     if not db_path.exists():
         return {"ok": False, "error": "mau.db not found"}
 
@@ -174,7 +175,7 @@ def api_list_products() -> dict[str, Any]:
 @router.post("/api/products/update")
 def api_update_product(req: ProductUpdateReq) -> dict[str, Any]:
     """Update product pricing & details directly in mau.db (single source of truth)."""
-    deal_db = ROOT_DIR / "local_ai" / "mau.db"
+    deal_db = get_mau_db_path()
     if not deal_db.exists():
         raise HTTPException(status_code=500, detail="mau.db not found")
 
@@ -193,7 +194,7 @@ def api_update_product(req: ProductUpdateReq) -> dict[str, Any]:
 @router.post("/api/transactions/add")
 def api_add_transaction(req: TransactionAddReq) -> dict[str, Any]:
     """Add a new transaction with date to verified revenue ledger."""
-    deal_db = ROOT_DIR / "local_ai" / "mau.db"
+    deal_db = get_mau_db_path()
     tx_date = req.transaction_date or time.strftime("%Y-%m-%d")
     tx_ref = req.tx_ref or f"TX-{int(time.time())}"
 
@@ -223,7 +224,7 @@ def api_add_transaction(req: TransactionAddReq) -> dict[str, Any]:
 @router.post("/api/transactions/update")
 def api_update_transaction(req: TransactionUpdateReq) -> dict[str, Any]:
     """Update a verified transaction row in transactions_ledger."""
-    deal_db = ROOT_DIR / "local_ai" / "mau.db"
+    deal_db = get_mau_db_path()
     if not deal_db.exists():
         raise HTTPException(status_code=404, detail="mau.db not found")
     if crm_write_repo.update_transaction_row(req.tx_id, req.transaction_date, req.client_name, req.description, req.amount_mur, req.provider, req.tx_ref, db_path=deal_db) == 0:
@@ -234,7 +235,7 @@ def api_update_transaction(req: TransactionUpdateReq) -> dict[str, Any]:
 @router.post("/api/transactions/delete")
 def api_delete_transaction(req: TransactionDeleteReq) -> dict[str, Any]:
     """Delete a transaction row from transactions_ledger."""
-    deal_db = ROOT_DIR / "local_ai" / "mau.db"
+    deal_db = get_mau_db_path()
     if not deal_db.exists():
         raise HTTPException(status_code=404, detail="mau.db not found")
     if crm_write_repo.delete_transaction_row(req.tx_id, db_path=deal_db) == 0:
@@ -245,7 +246,7 @@ def api_delete_transaction(req: TransactionDeleteReq) -> dict[str, Any]:
 @router.post("/api/products/row-upsert")
 def api_upsert_product_row(req: ProductRowUpsertReq) -> dict[str, Any]:
     """Create or update a product/service row in products_catalog."""
-    deal_db = ROOT_DIR / "local_ai" / "mau.db"
+    deal_db = get_mau_db_path()
     if not deal_db.exists():
         raise HTTPException(status_code=404, detail="mau.db not found")
     pid = req.product_id.strip().lower().replace(" ", "_")
@@ -261,7 +262,7 @@ def api_upsert_product_row(req: ProductRowUpsertReq) -> dict[str, Any]:
 @router.post("/api/products/delete")
 def api_delete_product(req: ProductDeleteReq) -> dict[str, Any]:
     """Delete a product/service row from products_catalog."""
-    deal_db = ROOT_DIR / "local_ai" / "mau.db"
+    deal_db = get_mau_db_path()
     if not deal_db.exists():
         raise HTTPException(status_code=404, detail="mau.db not found")
     if crm_write_repo.delete_product_catalog_row(req.product_id, db_path=deal_db) == 0:
@@ -272,7 +273,7 @@ def api_delete_product(req: ProductDeleteReq) -> dict[str, Any]:
 @router.get("/api/transactions/list")
 def api_list_transactions(limit: int = 100) -> dict[str, Any]:
     """Return all verified transactions from transactions_ledger in mau.db."""
-    deal_db = ROOT_DIR / "local_ai" / "mau.db"
+    deal_db = get_mau_db_path()
     if not deal_db.exists():
         return {"ok": True, "count": 0, "total_mur": 0.0, "transactions": []}
 
@@ -285,7 +286,7 @@ def api_list_transactions(limit: int = 100) -> dict[str, Any]:
 @router.get("/api/products/client-detail")
 def api_product_client_detail(product_id: str = "", client: str = "", domain: str = "") -> dict[str, Any]:
     """Aggregate everything in mau.db for a clicked product/client row."""
-    deal_db = ROOT_DIR / "local_ai" / "mau.db"
+    deal_db = get_mau_db_path()
     if not deal_db.exists():
         raise HTTPException(status_code=404, detail="mau.db not found")
 
@@ -305,7 +306,7 @@ def api_product_client_detail(product_id: str = "", client: str = "", domain: st
 @router.get("/api/clients/golden-goose-export")
 def api_golden_goose_export() -> dict[str, Any]:
     """Export Golden Goose emergency sovereign database backup snapshot."""
-    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    mau_db = get_mau_db_path()
     backup_dir = ROOT_DIR / "backups"
     backup_dir.mkdir(parents=True, exist_ok=True)
 
@@ -322,7 +323,7 @@ def api_golden_goose_export() -> dict[str, Any]:
 @router.get("/api/clients/list")
 def list_clients_directory(q: str = "", district: str = "", sort_by: str = "legal_name", limit: int = 50, offset: int = 0) -> dict[str, Any]:
     """Fetch intaken client records from mau.db."""
-    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    mau_db = get_mau_db_path()
     if not mau_db.exists():
         return {"ok": True, "total": 0, "count": 0, "clients": []}
 
@@ -361,7 +362,7 @@ def list_clients_directory(q: str = "", district: str = "", sort_by: str = "lega
 @router.post("/api/clients/intake")
 def intake_client_hub(req: BatchIntakeReq) -> dict[str, Any]:
     """Ingest new client records via CSV/TSV paste, dropzone, form, or sector harvester."""
-    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    mau_db = get_mau_db_path()
     if not mau_db.exists():
         return {"ok": False, "error": "mau.db not found"}
 
@@ -417,8 +418,8 @@ def intake_client_hub(req: BatchIntakeReq) -> dict[str, Any]:
 
 @router.post("/api/clients/create")
 def create_client_record(req: ClientCreateReq) -> dict[str, Any]:
-    """Create a new client record in local_ai/mau.db."""
-    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    """Create a new client record in active mau.db."""
+    mau_db = get_mau_db_path()
     clean_name = req.legal_name.strip()
     if not clean_name:
         raise HTTPException(status_code=400, detail="Client legal name is required.")
@@ -432,8 +433,8 @@ def create_client_record(req: ClientCreateReq) -> dict[str, Any]:
 
 @router.post("/api/clients/update")
 def update_client_record(req: ClientUpdateReq) -> dict[str, Any]:
-    """Update an existing client record in local_ai/mau.db."""
-    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    """Update an existing client record in active mau.db."""
+    mau_db = get_mau_db_path()
     if mau_db.exists():
         crm_write_repo.update_entity_record(
             req.id, req.legal_name, req.executive_title, req.brn, req.district, req.domains,
@@ -444,19 +445,43 @@ def update_client_record(req: ClientUpdateReq) -> dict[str, Any]:
 
 @router.post("/api/clients/delete")
 def delete_client_record(req: ClientDeleteReq) -> dict[str, Any]:
-    """Delete a single client record from local_ai/mau.db."""
-    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    """Delete a single client record from active mau.db."""
+    mau_db = get_mau_db_path()
     if mau_db.exists():
         crm_write_repo.delete_entity_record(req.id, db_path=mau_db)
     return {"ok": True, "id": req.id, "message": "Client deleted successfully."}
 
 
+@router.get("/api/clients/matching-contacts")
+def get_matching_safe_contacts(
+    domains: str = "",
+    phones: str = "",
+    whatsapp: str = "",
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Return working safe_contacts matching a business entity's corporate domain, stem, or phone."""
+    rows = crm_repo.find_matching_safe_contacts(
+        domains=domains,
+        phones=phones,
+        whatsapp=whatsapp,
+        limit=max(1, min(int(limit), 200)),
+    )
+    return {"ok": True, "count": len(rows), "contacts": rows}
+
+
+@router.post("/api/clients/prune-safe-contacts")
+def prune_safe_contacts(req: ClientBatchDeleteReq) -> dict[str, Any]:
+    """Remove safe_contacts rows after they have been saved into a business datasheet."""
+    pruned = crm_repo.prune_safe_contacts_by_ids(req.ids)
+    return {"ok": True, "pruned_count": pruned}
+
+
 @router.post("/api/clients/batch-delete")
 def batch_delete_clients(req: ClientBatchDeleteReq) -> dict[str, Any]:
-    """Delete multiple client records from local_ai/mau.db."""
+    """Delete multiple client records from active mau.db."""
     if not req.ids:
         return {"ok": True, "deleted_count": 0}
-    mau_db = ROOT_DIR / "local_ai" / "mau.db"
+    mau_db = get_mau_db_path()
     if mau_db.exists():
         crm_write_repo.batch_delete_entities(req.ids, db_path=mau_db)
     return {"ok": True, "deleted_count": len(req.ids), "message": f"{len(req.ids)} clients deleted successfully."}

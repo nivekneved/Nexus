@@ -388,6 +388,22 @@
           <textarea class="field-input" id="dsCorporateStory" rows="8" style="width:100%; font-size:0.88rem; margin-top:6px; line-height:1.6; font-family:sans-serif;" placeholder="Write or edit the complete story, background history, and notes for this corporate account..."></textarea>
         </div>
 
+        <!-- CARD 5: MATCHING CONTACTS FROM SAFE_CONTACTS -->
+        <div class="card" style="padding:20px;">
+          <div class="card-head" style="flex-wrap:nowrap; white-space:nowrap; margin-bottom:10px;">
+            <span class="card-title mono" style="color:var(--accent); font-size:0.9rem;">
+              MATCHING CONTACTS (SAFE LIST)
+            </span>
+            <span style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+              <span id="dsMatchedCount" class="chip mono" style="font-size:0.72rem;">0 found</span>
+              <button type="button" class="chip" style="cursor:pointer; font-size:0.74rem;" onclick="loadDatasheetMatchingContacts()">↻ Refresh</button>
+            </span>
+          </div>
+          <div id="dsMatchedContactsBox" style="overflow-x:auto; font-size:0.8rem; color:var(--muted);">
+            Open a business datasheet to check matching contacts from the archive.
+          </div>
+        </div>
+
         <!-- BOTTOM ACTION BUTTONS -->
         <div style="display:flex; justify-content:flex-end; align-items:center; margin-top:8px;">
           <button class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.9rem; padding:12px 24px;" onclick="submitSaveClientDatasheet()">
