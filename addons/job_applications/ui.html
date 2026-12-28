@@ -1,0 +1,62 @@
+    <section id="ws-job-applications" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Intelligence &amp; Ops</div>
+          <h1>Executive Job Pipeline Tracker</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+      <div class="card span-12" style="background:var(--card); border:1px solid var(--border-strong);">
+        <div class="card-head">
+          <span class="card-title">Job Application Pipeline</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap:8px; padding:12px; background:rgba(0,0,0,0.2); border-bottom:1px solid var(--border); align-items:end;">
+          <div>
+            <label style="font-size:0.7rem; color:var(--muted);">Target Company</label>
+            <input id="jobTargetCompany" class="field-input" placeholder="e.g. MCB Group" style="font-size:0.75rem; margin-top:3px;" />
+          </div>
+          <div>
+            <label style="font-size:0.7rem; color:var(--muted);">Executive Role</label>
+            <input id="jobExecRole" class="field-input" placeholder="e.g. Head of IT" style="font-size:0.75rem; margin-top:3px;" />
+          </div>
+          <div>
+            <label style="font-size:0.7rem; color:var(--muted);">Salary Band</label>
+            <input id="jobSalaryBand" class="field-input" placeholder="e.g. Rs 150k MUR" style="font-size:0.75rem; margin-top:3px;" />
+          </div>
+          <div>
+            <label style="font-size:0.7rem; color:var(--muted);">Pipeline Status</label>
+            <select id="jobStatus" class="field-select" style="font-size:0.75rem; margin-top:3px;">
+              <option value="CV Sent">CV Sent</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Offer Stage">Offer Stage</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.75rem; padding:8px 12px; margin-bottom:2px;" onclick="addJobOpportunity()">
+            ➕ Add Opportunity
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.82rem;">
+            <thead style="background:rgba(128,128,128,0.08); border-bottom:1px solid var(--border);">
+              <tr>
+                <th style="padding:8px 6px; width:30px; text-align:center;"><input type="checkbox" onclick="document.querySelectorAll('#jobPipelineTableBody .job-cb').forEach(c=>c.checked=this.checked);" /></th>
+                <th style="padding:8px 6px; width:36px; color:var(--muted); cursor:pointer;" onclick="sortHtmlTable(this, 1)"># ↕</th>
+                <th style="padding:8px 10px; cursor:pointer;" onclick="sortHtmlTable(this, 2)">Target Company ↕</th>
+                <th style="padding:8px 10px; cursor:pointer;" onclick="sortHtmlTable(this, 3)">Executive Role ↕</th>
+                <th style="padding:8px 10px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 4)">Salary Band ↕</th>
+                <th style="padding:8px 10px; cursor:pointer;" onclick="sortHtmlTable(this, 5)">Pipeline Status ↕</th>
+                <th style="padding:8px 10px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobPipelineTableBody">
+              <tr><td colspan="7" style="padding:16px; text-align:center; color:var(--muted);">Loading job pipeline...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>

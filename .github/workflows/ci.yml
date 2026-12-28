@@ -1,0 +1,53 @@
+name: aiDeven CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check JS syntax (all SPA modules)
+        run: |
+          for f in nexus/static/js/*.js; do
+            node --check "$f"
+          done
+
+      - name: Check Python syntax (py_compile)
+        run: |
+          python -m compileall -q nexus copilot addons skills local_ai tests
+
+      - name: Run UI/UX & HTML/JS integrity audits
+        run: |
+          python -c "from skills.code_quality_guardian.tools import audit_ui_ux_standards, audit_html_js_integrity; u = audit_ui_ux_standards(); h = audit_html_js_integrity(); print('UI/UX:', u); print('HTML/JS:', h); assert u['ok'] and h['ok']"
+
+      - name: Check <= 700-line modularity cap
+        run: |
+          python -c "from pathlib import Path; skip={'.git','.venv','node_modules','__pycache__','backups','output','reports','whatsapp_bridge'}; bad=[(len(p.read_text(encoding='utf-8',errors='ignore').splitlines()), str(p)) for p in Path('.').rglob('*') if p.is_file() and p.suffix in {'.py','.js','.css','.html'} and not any(s in p.parts for s in skip) and len(p.read_text(encoding='utf-8',errors='ignore').splitlines())>700]; print('Oversized:', bad); assert not bad"
+
+      - name: Verify no raw SQL leaks in nexus/api
+        run: |
+          python -c "import re; from pathlib import Path; pat=re.compile(r'\b(SELECT|INSERT|UPDATE|DELETE)\s+.+\b(FROM|INTO|SET)\b|sqlite3\.connect\('); bad=[(str(p), i+1) for p in Path('nexus/api').glob('*.py') for i,l in enumerate(p.read_text(encoding='utf-8').splitlines()) if pat.search(l) and not l.strip().startswith(('#','\"\"\"'))]; print('SQL leaks:', bad); assert not bad"

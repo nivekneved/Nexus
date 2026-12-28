@@ -51,18 +51,6 @@
     "does": "Pre-drafts polite, non-pushy overdue reminders in English & French with attached 1-click MCB Juice deep-links.",
     "how": "Select client & days overdue ➔ Click ✉️ Draft Gallant Overdue Reminder."
   },
-  "ws-ebook-storefront": {
-    "title": "Ebook Storefront",
-    "purpose": "Proprietary digital PDF catalog and Gumroad checkout hub.",
-    "does": "Lists all proprietary ebooks with live pricing, Gumroad links, and direct sales metrics.",
-    "how": "Browse or click any ebook row/link to open its Gumroad checkout or edit catalog details."
-  },
-  "ws-music-catalog": {
-    "title": "Music Catalog & Sync Licensing (AD LIB RECORDS)",
-    "purpose": "Global electronic music discography (CD Baby, Spotify, Apple Music, Last.fm) & Commercial Sync Licensing.",
-    "does": "Tracks all 8 CD Baby releases (2 Delivered, 1 In Review, 5 Drafts), UPC metadata, tracklists, and streaming links. Royalties: Balance $3.00 ($8.00 away from $11 Pay Point · 27%), Total Earnings $235.88.",
-    "how": "Filter or search releases below, click any row to inspect metadata, or open Spotify / Apple Music artist profiles."
-  },
   "ws-security-policy": {
     "title": "Security & Policy Engine Guardian",
     "purpose": "Master gatekeeper enforcing Level 0–3 permissions and Human Operating Manual rules.",
@@ -92,29 +80,6 @@
     "purpose": "Running complete automated unit tests and static syntax audits.",
     "does": "Verifies unit tests, Python AST syntax parsing, JS syntax, and UI/UX compliance gates.",
     "how": "Click 🛡️ Run Full QA Audit Suite."
-  },
-  "ws-target-intel": {
-    "title": "Target Intelligence & Public OSINT",
-    "purpose": "Live domain & company OSINT reconnaissance before outreach.",
-    "does": "Inspects target websites, DNS/MX health, public contacts, and builds intelligence briefs.",
-    "how": "Enter a target domain (e.g. clientdomain.mu) and run OSINT reconnaissance."
-  },
-  "ws-turnkey-platforms": {
-    "title": "Turnkey Platform Hub",
-    "purpose": "Central hub for turnkey client web platform telemetry, SLA maintenance tracking, and monthly client Proof-of-Work reporting.",
-    "does": "Aggregates active client project status, SLA uptime/maintenance metrics, and compiles downloadable Monthly Proof-of-Work reports for retainer billing.",
-    "features": [
-      "Turnkey Uptime & Maintenance Tracker (#activeProjectsInfraBox) showing live project health and maintenance state.",
-      "1-click Monthly Proof-of-Work Report generator via POST /api/reports/real-proof-of-work.",
-      "Pairs with Client Sites Monitor (#ws-site-monitor) for live HTTP probes, DNS/MX email checks, and signed HMAC pause/resume."
-    ],
-    "steps": [
-      "1. Review the Turnkey Uptime & Maintenance Tracker panel for active client platform telemetry.",
-      "2. Click 📊 Generate Monthly Proof-of-Work Report to compile the client report file.",
-      "3. Retrieve the generated report from output/reports/<file_name> (shown in the confirmation alert) to attach to monthly retainer invoices."
-    ],
-    "notes": "For live HTTP probes, MX/SPF/DMARC email diagnostics, or emergency maintenance pause/resume, use Client Sites Monitor (#ws-site-monitor).",
-    "how": "Click 📊 Generate Monthly Proof-of-Work Report."
   },
   "ws-create-quote": {
     "title": "Quotations & Proposals Ledger",
@@ -188,34 +153,6 @@
     "purpose": "On-demand multi-inbox email harvester.",
     "does": "Scans configured Gmail accounts on demand and stores new leads into mau.db.",
     "how": "Click 🤖 Launch Manual Inbox Harvester whenever you want to sync."
-  },
-  "ws-whatsapp-brief": {
-    "title": "WhatsApp Brief & Direct Chats",
-    "purpose": "Local direct WhatsApp inbox, AI chat summary, and contact blocklist (Baileys).",
-    "does": "Syncs personal/business WhatsApp chats into mau.db, summarizes unread threads, and blocks spam contacts.",
-    "how": "Click 🔗 Link / Refresh QR for first-time pairing, or 🔄 Sync / Refresh WhatsApp to load latest messages."
-  },
-  "ws-job-applications": {
-    "title": "Executive Job Pipeline Tracker",
-    "purpose": "Track executive job applications and salary bands.",
-    "does": "Manages target companies, executive roles, salary bands, and application status in mau.db.",
-    "how": "Add a new opportunity above or click/update rows in the pipeline table."
-  },
-  "ws-site-monitor": {
-    "title": "Client Sites Monitor & Maintenance Switch",
-    "purpose": "Real-time uptime monitoring, email diagnostics, and signed HMAC maintenance pause/resume.",
-    "does": "Probes HTTP health across all client webapps, tests domain MX/SPF/DMARC/SMTP email health, and controls maintenance mode.",
-    "features": [
-      "Live Visual KPI & Alert Strip: Sites Health, Last Operation status, Latency Avg/Max, and Email/MX summary.",
-      "Live Operations Log (#siteMonitorOpsLog): shows behind-the-scenes DNS, SMTP, HTTP, and HMAC actions in real time.",
-      "Per-row 🔍 Check Live, ✉️ Test Email (MX/SPF/DMARC/SMTP + optional test email), ⏸ Pause / ▶ Resume, and Snippet."
-    ],
-    "steps": [
-      "1. Click 🔍 Run Live Health Check to probe all monitored platforms at once.",
-      "2. Click ✉️ Test Email on any platform to inspect MX/SPF/DMARC and SMTP port 25, then click 📤 Send Test Email to Myself if needed.",
-      "3. Use ⏸ Pause / ▶ Resume to toggle signed HMAC maintenance mode (HTTP 503) on any client site."
-    ],
-    "how": "Click 🔍 Run Live Health Check, ✉️ Test Email on any client row, or ⏸ Pause / ▶ Resume."
   },
   "ws-skills-hub": {
     "title": "Skills Hub (21 Executable Skills)",

@@ -34,8 +34,13 @@ function filterHtmlTable(tableId, query) {
 async function loadPageHelpRegistry() {
   if (window._pageHelpRegistry) return window._pageHelpRegistry;
   try {
-    const r = await fetch('/static/data/ui_help.json');
-    window._pageHelpRegistry = r.ok ? await r.json() : {};
+    const [coreRes, addonRes] = await Promise.all([
+      fetch('/static/data/ui_help.json'),
+      fetch('/api/addons/help'),
+    ]);
+    const coreHelp = coreRes.ok ? await coreRes.json() : {};
+    const addonHelp = addonRes.ok ? await addonRes.json() : {};
+    window._pageHelpRegistry = { ...coreHelp, ...addonHelp };
   } catch (_) {
     window._pageHelpRegistry = {};
   }

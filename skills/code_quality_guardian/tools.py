@@ -187,6 +187,9 @@ def audit_diff_constraints(target_dir: str = "") -> dict[str, Any]:
 def _read_all_static_js() -> tuple[str, list[Path]]:
     js_dir = ROOT_DIR / "nexus" / "static" / "js"
     files = sorted(js_dir.glob("*.js")) if js_dir.exists() else []
+    addons_dir = ROOT_DIR / "addons"
+    if addons_dir.exists():
+        files.extend(sorted(addons_dir.glob("*/ui.js")))
     ordered = [p for p in files if p.name != "app.js"] + [p for p in files if p.name == "app.js"]
     return "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in ordered), ordered
 
@@ -197,6 +200,10 @@ def _read_all_static_html() -> str:
     partials_dir = ROOT_DIR / "nexus" / "static" / "partials"
     if partials_dir.exists():
         for p in sorted(partials_dir.glob("*.html")):
+            parts.append(p.read_text(encoding="utf-8", errors="ignore"))
+    addons_dir = ROOT_DIR / "addons"
+    if addons_dir.exists():
+        for p in sorted(addons_dir.glob("*/ui.html")):
             parts.append(p.read_text(encoding="utf-8", errors="ignore"))
     return "\n".join(parts)
 

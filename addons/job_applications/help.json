@@ -1,0 +1,8 @@
+{
+  "ws-job-applications": {
+    "title": "Executive Job Pipeline Tracker",
+    "purpose": "Track executive job applications and salary bands.",
+    "does": "Manages target companies, executive roles, salary bands, and application status in mau.db.",
+    "how": "Add a new opportunity above or click/update rows in the pipeline table."
+  }
+}

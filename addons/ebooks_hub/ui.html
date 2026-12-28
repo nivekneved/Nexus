@@ -1,0 +1,97 @@
+    <section id="ws-ebook-storefront" style="display:none;">
+      <div class="hero" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <div class="eyebrow">Digital IP &amp; Publishing Hub</div>
+          <h1>Digital IP &amp; Ebook Storefront</h1>
+        </div>
+        <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-executive-briefing', this)">
+          ← Back to Overview
+        </button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:14px;">
+        <div class="card" style="padding:12px 14px;">
+          <div class="mono" style="font-size:0.7rem; color:var(--muted);">TOTAL EBOOKS</div>
+          <div id="ebKpiTotal" style="font-size:1.15rem; font-weight:700; margin-top:4px;">0</div>
+        </div>
+        <div class="card" style="padding:12px 14px;">
+          <div class="mono" style="font-size:0.7rem; color:var(--muted);">PAID / LEAD MAGNETS</div>
+          <div id="ebKpiSplit" style="font-size:1.15rem; font-weight:700; color:var(--emerald); margin-top:4px;">0 / 0</div>
+        </div>
+        <div class="card" style="padding:12px 14px;">
+          <div class="mono" style="font-size:0.7rem; color:var(--muted);">LOCAL PDFs READY</div>
+          <div id="ebKpiPdfs" style="font-size:1.15rem; font-weight:700; color:var(--accent); margin-top:4px;">0</div>
+        </div>
+        <div class="card" style="padding:12px 14px;">
+          <div class="mono" style="font-size:0.7rem; color:var(--muted);">SALES REVENUE (MUR)</div>
+          <div id="ebKpiCheckout" style="font-size:1.15rem; font-weight:700; color:var(--gold); margin-top:4px;">Rs 0</div>
+        </div>
+      </div>
+
+      <div id="ebookAddCard" class="card" style="display:none; padding:16px; margin-bottom:14px; border-color:var(--accent);">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; margin-bottom:10px;">
+          <span class="card-title" id="ebookFormTitle">➕ Register / Edit Ebook</span>
+          <button type="button" class="chip" onclick="toggleEbookAddForm(false)">Close</button>
+        </div>
+        <input type="hidden" id="ebEditId" />
+        <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
+          <input id="ebNewTitle" class="field-input" placeholder="Ebook Title *" />
+          <input id="ebNewCategory" class="field-input" value="Proprietary Ebook Product" placeholder="Category" />
+          <input id="ebNewPriceMur" class="field-input" type="number" value="690" placeholder="Price MUR (0 = Free)" />
+          <input id="ebNewCheckoutUrl" class="field-input" placeholder="Gumroad / Beacons URL" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+          <button type="button" class="btn-primary" style="background:var(--emerald); color:#090a0f; font-weight:700;" onclick="saveNewEbookProduct()">💾 Save Ebook</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px; margin-bottom:14px;">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:nowrap; overflow-x:auto; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px; white-space:nowrap;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+            <input class="field-input" id="ebookSearchInput" placeholder="🔍 Search ebooks by title or type..." style="font-size:0.82rem; width:240px; flex:0 0 auto;" oninput="renderEbookStorefrontRows()" />
+            <select id="ebookCategoryFilter" class="field-select" style="width:auto; font-size:0.8rem;" onchange="renderEbookStorefrontRows()">
+              <option value="ALL">All Ebooks</option>
+              <option value="PAID">Paid Ebooks</option>
+              <option value="FREE">Free Lead Magnets</option>
+            </select>
+            <span class="badge" style="background:var(--emerald-soft); color:var(--emerald);" id="ebookCountBadge">0 Ebooks</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-left:auto; white-space:nowrap;">
+            <button type="button" class="btn-primary" style="background:#38bdf8; color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px;" onclick="checkAllEbooksLive()">🔍 Check Live Purchase</button>
+            <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px;" onclick="toggleEbookAddForm()">+ Add Ebook</button>
+            <button type="button" class="btn-primary" style="background:var(--gold); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px;" onclick="launchQuarterlyEbookDrip()">📧 Quarterly Drip</button>
+            <button type="button" class="chip" onclick="loadEbookStorefrontWorkspace(true)">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div id="ebookLiveBanner" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:rgba(56,189,248,0.08); font-size:0.8rem;"></div>
+
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.84rem;" id="ebooksCatalogTable">
+            <thead style="background:rgba(128,128,128,0.08); border-bottom:1px solid var(--border);">
+              <tr>
+                <th style="padding:10px 6px; width:30px; text-align:center;"><input type="checkbox" onclick="toggleTableSelectAll(this)" /></th>
+                <th style="padding:10px 6px; width:38px; color:var(--muted); cursor:pointer;" onclick="sortHtmlTable(this, 1)"># ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortHtmlTable(this, 2)">Ebook Title &amp; Format ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortHtmlTable(this, 3)">Live Status ↕</th>
+                <th style="padding:10px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 4)">Price (MUR) ↕</th>
+                <th style="padding:10px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 5)">Sales / Revenue ↕</th>
+                <th style="padding:10px; cursor:pointer;" onclick="sortHtmlTable(this, 6)">Assets &amp; Checkout ↕</th>
+                <th style="padding:10px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ebooksCatalogTbody">
+              <tr><td colspan="8" style="padding:20px; text-align:center; color:var(--muted);">Loading Ebooks Catalog...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ebookFunnelOutputCard" class="card" style="display:none; padding:16px; border-color:var(--emerald);">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; margin-bottom:8px;">
+          <span class="card-title" id="ebookFunnelTitle">📧 5-Day Ebook Sales Funnel</span>
+          <button type="button" class="chip" onclick="document.getElementById('ebookFunnelOutputCard').style.display='none'">Close</button>
+        </div>
+        <pre id="ebookFunnelBody" class="mono" style="margin:0; font-size:0.78rem; color:var(--text); white-space:pre-wrap; line-height:1.55;"></pre>
+      </div>
+    </section>

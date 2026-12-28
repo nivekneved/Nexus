@@ -1,0 +1,104 @@
+    <section id="ws-target-intel" style="display:none;">
+      <div class="hero" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; margin-bottom:16px;">
+        <div>
+          <div class="eyebrow">Public Web Reconnaissance · Multi-Skill Chained OSINT</div>
+          <h1>Target Intelligence &amp; OSINT Command</h1>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="chip" style="background:rgba(56,189,248,0.15); color:#38bdf8; border:1px solid rgba(56,189,248,0.35); font-weight:700; padding:8px 14px; cursor:pointer;" onclick="loadOsintLiveStats()">🔄 Refresh Stats</button>
+          <button class="btn-primary" style="background:var(--emerald-soft); color:var(--emerald); border:1px solid var(--emerald); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="runFullDbOsintEnrichmentUI()">
+            ⚡ Auto-Enrich Incomplete Clients
+          </button>
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">← Back to Overview</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px; background:rgba(46,213,115,0.06); border:1px solid var(--border-strong); padding:14px 16px;">
+        <div style="font-weight:700; color:var(--accent); font-size:0.88rem; margin-bottom:4px;" class="mono">
+          💡 MULTI-ANCHOR PUBLIC WEB OSINT ENGINE (LEGAL OPEN-SOURCE INTELLIGENCE)
+        </div>
+        <div style="font-size:0.82rem; color:var(--text); line-height:1.5;">
+          Provide any anchor — <strong>Full Name</strong>, <strong>Mobile Phone</strong>, <strong>Email</strong>, or <strong>Company / Domain</strong>. Chains <code>osint</code> (self-adding profile → handle → contact discovery), <code>deep_linkedin_scraper</code>, <code>target_intelligence</code>, and <code>dpa2017_security_auditor</code> on public web data only (zero fabrication).
+        </div>
+      </div>
+
+      <!-- OSINT METRICS BAR -->
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:16px;" id="osintMetricsBar">
+        <div class="card" style="text-align:center; padding:14px;">
+          <div style="font-size:0.75rem; color:var(--muted);" class="mono">TOTAL DATABASE CLIENTS</div>
+          <div style="font-size:1.4rem; font-weight:bold; color:var(--text); font-family:monospace;" id="osintTotalClientsCount">—</div>
+        </div>
+        <div class="card" style="text-align:center; padding:14px;">
+          <div style="font-size:0.75rem; color:var(--muted);" class="mono">VERIFIED EMAILS</div>
+          <div style="font-size:1.4rem; font-weight:bold; color:var(--emerald); font-family:monospace;" id="osintEmailsCount">—</div>
+        </div>
+        <div class="card" style="text-align:center; padding:14px;">
+          <div style="font-size:0.75rem; color:var(--muted);" class="mono">OSINT-READY</div>
+          <div style="font-size:1.4rem; font-weight:bold; color:var(--gold); font-family:monospace;" id="osintPhonesCount">—</div>
+        </div>
+        <div class="card" style="text-align:center; padding:14px;">
+          <div style="font-size:0.75rem; color:var(--muted);" class="mono">NEED SOCIALS</div>
+          <div style="font-size:1.4rem; font-weight:bold; color:var(--accent); font-family:monospace;" id="osintDomainsCount">—</div>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- LEFT PANEL: MULTI-ANCHOR TARGET LOCK-ON FORM -->
+        <div class="card span-6">
+          <div class="card-head">
+            <span class="card-title">Multi-Anchor Public OSINT Target</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
+            Enter any combination (Name, Phone, Email, or Company/Domain) to chain public web discovery across skills.
+          </p>
+
+          <div style="display:grid; gap:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <input class="field-input" id="osintTargetCompany" placeholder="Full Name or Company (e.g. Sun Resorts)" style="font-size:0.82rem;" />
+              <input class="field-input" id="osintTargetPhone" placeholder="Mobile / Phone (e.g. +2305...)" style="font-size:0.82rem;" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <input class="field-input" id="osintTargetEmail" placeholder="Email (optional)" style="font-size:0.82rem;" />
+              <input class="field-input" id="osintTargetDomain" placeholder="Domain (e.g. clientdomain.mu)" style="font-size:0.82rem;" />
+            </div>
+
+            <!-- Selectable OSINT Skills & Tools Library -->
+            <div style="background:rgba(0,0,0,0.2); padding:10px; border-radius:6px; border:1px solid var(--border); margin:4px 0;">
+              <div style="font-size:0.76rem; font-weight:700; color:var(--accent); margin-bottom:6px;" class="mono">
+                Select OSINT Skills &amp; Vectors to Execute:
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:0.76rem;">
+                <label style="color:var(--text); cursor:pointer;"><input type="checkbox" class="osint-skill-chk" value="osint_chain" checked /> 🧠 Chained OSINT (Name/Phone/Socials)</label>
+                <label style="color:var(--text); cursor:pointer;"><input type="checkbox" class="osint-skill-chk" value="deep_linkedin" checked /> 💼 Deep LinkedIn Public Scraper</label>
+                <label style="color:var(--text); cursor:pointer;"><input type="checkbox" class="osint-chk" value="emailosint" checked /> 📧 emailosint.org</label>
+                <label style="color:var(--text); cursor:pointer;"><input type="checkbox" class="osint-chk" value="whois_dns" checked /> 🌐 WHOIS &amp; DNS Posture</label>
+                <label style="color:var(--text); cursor:pointer;"><input type="checkbox" class="osint-chk" value="domain_pattern" checked /> 👤 Domain Email Pattern</label>
+                <label style="color:var(--text); cursor:pointer;"><input type="checkbox" class="osint-chk" value="ssl_shodan" checked /> 🛡️ SSL &amp; DPA 2017 Audit</label>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-primary" style="flex:1; background:var(--emerald); color:#090a0f; font-weight:bold; font-size:0.8rem;" onclick="runMultiSkillOsintLaunch()">
+                🧠 Run Chained Multi-Skill OSINT
+              </button>
+              <button class="btn-primary" style="flex:1; background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.8rem;" onclick="run5VectorOsintScanForm()">
+                🎯 5-Vector Domain Scan
+              </button>
+              <button class="btn-primary" style="flex:1; background:var(--gold); color:#090a0f; font-weight:bold; font-size:0.8rem;" onclick="runEmailOsintOrgScanForm()">
+                📧 Email Endpoints
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: LIVE OSINT SCAN RESULTS OUTPUT -->
+        <div class="card span-6">
+          <div class="card-head">
+            <span class="card-title">Live Intelligence &amp; Chained Output</span>
+          </div>
+          <div id="osintOutputBox" style="font-size:0.8rem; color:var(--text); line-height:1.5; font-family:monospace; background:rgba(128,128,128,0.06); border:1px solid var(--border); padding:12px; border-radius:6px; min-height:240px; max-height:460px; overflow:auto; white-space:pre-wrap;">
+Ready for multi-anchor public OSINT (Name, Phone, Email, or Domain)...
+          </div>
+        </div>
+      </div>
+    </section>

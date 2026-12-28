@@ -1,0 +1,8 @@
+{
+  "ws-target-intel": {
+    "title": "Target Intelligence & Public OSINT",
+    "purpose": "Live domain & company OSINT reconnaissance before outreach.",
+    "does": "Inspects target websites, DNS/MX health, public contacts, and builds intelligence briefs.",
+    "how": "Enter a target domain (e.g. clientdomain.mu) and run OSINT reconnaissance."
+  }
+}

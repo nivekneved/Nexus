@@ -1,0 +1,326 @@
+
+    <!-- SECURITY & POLICY GUARDIAN -->
+    <section id="ws-security-policy" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Policy &amp; Security Engine</div>
+          <h1>Security &amp; Policy Engine Guardian</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.85rem; color:var(--text); font-family:monospace; padding:4px 0;">
+          ✓ Policy Engine Active: Rule 07 (Safety Before Semantics) &amp; Rule 84 (Simplicity as Proof) Enforced as Code.<br/>
+          ✓ Level 0-3 Permission Engine: Active. Level 2 External Actions Pause for HITL Sign-off.
+        </div>
+      </div>
+    </section>
+
+    <!-- BACKUP & RECOVERY MANAGER -->
+    <section id="ws-disaster-recovery" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Local Data Sovereignty</div>
+          <h1>Disaster Recovery &amp; Local Backup Manager</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+      <div class="bento">
+        <div class="card span-6" style="display:grid; gap:10px;">
+          <button class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.85rem; width:100%;" onclick="createBackupUI()">
+            ⚡ Create Instant Local Backup Snapshot
+          </button>
+          <button class="btn-primary" style="background:rgba(46,213,115,0.18); color:var(--emerald); border:1px solid var(--emerald); font-weight:bold; font-size:0.85rem; width:100%;" onclick="runDpaCleanExportUI()">
+            🛡️ Export DPA 2017 Clean-Room Handover DB
+          </button>
+        </div>
+        <div class="card span-6">
+          <div id="stage18BackupOutput" style="font-size:0.8rem; color:var(--text); font-family:monospace; padding:4px 0; min-height:100px; white-space:pre-wrap;">
+Click button to create local database backup snapshot...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STANDALONE WINDOWS PACKAGING -->
+    <section id="ws-windows-packaging" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Windows 11 Packaging</div>
+          <h1>Standalone Windows Packaging Studio</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.82rem; color:var(--text); font-family:monospace; padding:4px 0;">
+          ✓ PyInstaller Spec Generated: aiDeven.spec<br/>
+          ✓ Launcher Script: start.py / start.bat<br/>
+          ✓ Standalone Build Command: pyinstaller aiDeven.spec
+        </div>
+      </div>
+    </section>
+
+    <!-- SELF-IMPROVEMENT LOOP -->
+    <section id="ws-self-improvement" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Meta-Optimization Engine</div>
+          <h1>Self-Improvement &amp; Post-Mortem Loop</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+      <div class="bento">
+        <div class="card span-6">
+          <button class="btn-primary" style="background:var(--gold); color:#090a0f; font-weight:bold; font-size:0.85rem; width:100%;" onclick="runSelfImprovementUI()">
+            🔄 Execute Weekly Meta-Audit Loop
+          </button>
+        </div>
+        <div class="card span-6">
+          <div id="stage20ImproveOutput" style="font-size:0.8rem; color:var(--text); font-family:monospace; padding:4px 0; min-height:140px; white-space:pre-wrap;">
+Click button to run weekly meta-audit loop...
+          </div>
+        </div>
+      </div>
+
+      <div class="card span-12" style="margin-top:16px; padding:16px; border:1px solid var(--border-strong);">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; margin-bottom:12px;">
+          <span class="card-title" style="white-space:nowrap;">🧠 Recursive Goal-Seeking Loop (Plan → Execute → Critique → Iterate)</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-left:auto; white-space:nowrap;">
+            <select id="goalLoopMaxIters" class="field-select" style="width:auto; padding:5px 8px; font-size:0.78rem;">
+              <option value="2">2 Iterations</option>
+              <option value="3" selected>3 Iterations</option>
+              <option value="5">5 Iterations</option>
+            </select>
+            <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 14px; white-space:nowrap;" onclick="runRecursiveGoalLoopUI()">▶ Run Goal Loop</button>
+          </div>
+        </div>
+        <input id="goalLoopGoalInput" class="field-input" placeholder="Enter objective (e.g. Fetch revenue metrics or Research B2B compliance audit offer)..." style="width:100%; margin-bottom:10px; font-size:0.84rem;" />
+        <div id="goalLoopOutput" class="mono" style="font-size:0.78rem; color:var(--text); padding:10px 12px; background:rgba(0,0,0,0.35); border:1px solid var(--border); border-radius:8px; min-height:110px; white-space:pre-wrap;">Ready. Enter an objective above and click ▶ Run Goal Loop.</div>
+      </div>
+    </section>
+
+    <!-- MASTER SYSTEM VERIFICATION & QA AUDIT -->
+    <section id="ws-qa-audit" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Quality Assurance &amp; Compliance</div>
+          <h1>Master System Verification &amp; QA Audit</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+      <div class="bento">
+        <div class="card span-6">
+          <button class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.85rem; width:100%;" onclick="runFullQaAuditUI()">
+            🛡️ Run Full System QA Audit Suite
+          </button>
+        </div>
+        <div class="card span-6">
+          <div id="stage21QaOutput" style="font-size:0.8rem; color:var(--text); font-family:monospace; padding:4px 0; min-height:140px; white-space:pre-wrap;">
+Click button to run 100% QA Audit Suite...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TARGET INTELLIGENCE (DEEP OSINT RECONNAISSANCE) -->
+
+    <!-- MISSING WORKSPACE: SAAS SYSTEMS HUB -->
+
+    <!-- WORKSPACE: QUOTES -->
+    <section id="ws-create-quote" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Revenue Engine</div>
+          <h1>Quotations &amp; Proposals</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="goBackWorkspace()">
+            ← Back to Overview
+          </button>
+        </div>
+      </div>
+
+      <div class="card span-12" id="savedQuotesCard" style="margin-bottom:16px; padding:18px; border:1px solid var(--border-strong);">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:12px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;">
+            <span class="card-title">📋 Saved Quotations Ledger</span>
+            <span class="badge" id="quotesCountBadge" style="background:var(--accent-soft); color:var(--accent);">0 Quotes</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-left:auto;">
+            <input class="field-input" id="quotesTableSearch" placeholder="🔍 Search quotes..." style="font-size:0.8rem; width:210px;" oninput="renderFinDocsTable('quote')" />
+            <button type="button" class="btn-primary" style="background:var(--accent); color:#090a0f; font-weight:700; font-size:0.78rem; padding:6px 12px; white-space:nowrap;" onclick="resetFinDocEditor('quote')">+ New Quote</button>
+            <button type="button" class="chip" style="white-space:nowrap;" onclick="loadFinDocsTable('quote')">↻ Refresh</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="savedQuotesTable" style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+            <thead style="background:rgba(128,128,128,0.08); border-bottom:1px solid var(--border);">
+              <tr>
+                <th style="padding:8px 4px; width:28px; text-align:center;"><input type="checkbox" onclick="document.querySelectorAll('#savedQuotesTbody .fd-cb').forEach(c=>c.checked=this.checked);" /></th>
+                <th style="padding:8px 6px; width:34px; cursor:pointer;" onclick="sortHtmlTable(this, 1)"># ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 2)">Quote # ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 3)">Client ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 4)">Date ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 5)">Line Items ↕</th>
+                <th style="padding:8px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 6)">Subtotal ↕</th>
+                <th style="padding:8px; text-align:right; cursor:pointer;" onclick="sortHtmlTable(this, 7)">Total (MUR) ↕</th>
+                <th style="padding:8px; cursor:pointer;" onclick="sortHtmlTable(this, 8)">Status ↕</th>
+                <th style="padding:8px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="savedQuotesTbody"><tr><td colspan="10" style="padding:14px; text-align:center; color:var(--muted);">Loading quotations...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE: CREATE / EDIT QUOTE PAGE -->
+    <section id="ws-quote-editor" style="display:none;">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Revenue Engine</div>
+          <h1 id="quoteEditorPageTitle">Create / Edit Quotation &amp; Proposal</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-create-quote')">
+            ← Back to Quotes
+          </button>
+        </div>
+      </div>
+
+      <div class="card span-12" id="quoteEditorCard" style="background:var(--card); border:1px solid var(--border-strong); padding:24px;">
+        <div class="card-head" style="margin-bottom:14px;">
+          <span class="card-title">📝 Create / Edit Quotation &amp; Proposal</span>
+        </div>
+        <!-- Formal Quotation Letterhead -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:nowrap; padding-bottom:18px; border-bottom:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <img id="quoteIssuerLogo" src="/output/brand/devenweb_logo.jpg" alt="DevenWeb Logo" style="width:68px; height:68px; border-radius:10px; object-fit:contain; background:#ffffff; padding:6px; border:1px solid var(--border);" />
+            <div>
+              <div id="quoteIssuerName" style="font-size:1.25rem; font-weight:800; letter-spacing:0.04em; color:var(--text); line-height:1.15;">DevenWeb</div>
+              <div id="quoteIssuerTagline" style="font-size:0.9rem; font-weight:600; color:var(--gold); margin-top:2px;">Innovative Business Solutions</div>
+              <div id="quoteIssuerSub" style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Arsenal Branch Rd, Pamplemousses, Mauritius</div>
+              <div id="quoteIssuerContact" style="font-size:0.76rem; color:var(--accent); margin-top:2px;" class="mono">+230 58 16 94 20 · kevinadlib@gmail.com · devenweb.business.site</div>
+            </div>
+          </div>
+          <div style="text-align:right; min-width:220px;">
+            <div style="font-size:1.35rem; font-weight:900; letter-spacing:0.12em; color:var(--gold);">QUOTATION</div>
+            <div style="margin-top:6px;">
+              <select id="quoteIssuerSelect" class="field-select" style="font-size:0.78rem; padding:4px 8px;" onchange="applyIssuerCompany('quote', this.value)">
+                <option value="devenweb">DevenWeb Innovative Business Solutions</option>
+                <option value="intelliweb">IntelliWeb</option>
+                <option value="hypercubes">The Hypercubes / Ad Lib Records</option>
+              </select>
+            </div>
+            <div style="margin-top:6px; font-size:0.78rem; color:var(--muted);" class="mono">
+              Ref: <span class="badge" style="background:var(--accent-soft); color:var(--accent);">QUO-MU-2026-AUTO</span>
+            </div>
+            <div style="margin-top:6px; font-size:0.75rem; color:var(--muted);" class="mono">Currency: MUR (Mauritian Rupee)</div>
+          </div>
+        </div>
+
+        <!-- Client & Validity Row -->
+        <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:18px; margin-top:18px; padding-bottom:18px; border-bottom:1px solid var(--border);">
+          <div id="quoteExistingClientBox">
+            <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.08em; color:var(--accent); text-transform:uppercase; margin-bottom:6px;">Quoted To (Client)</div>
+            <select class="field-select" id="quoteExistingClientSelect" style="font-size:0.84rem; width:100%;">
+              <option value="">Loading clients from mau.db...</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.08em; color:var(--accent); text-transform:uppercase; margin-bottom:6px;">Quote Valid Until (Expiry Date)</div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input class="field-input" id="quoteExpiryDate" type="date" style="font-size:0.84rem; flex:1;" />
+              <button type="button" class="chip" style="background:var(--accent-soft); color:var(--accent); font-weight:bold; cursor:pointer;" onclick="setQuoteExpiryPreset(14)">⚡ +14 Days</button>
+              <button type="button" class="chip" style="background:var(--accent-soft); color:var(--accent); font-weight:bold; cursor:pointer;" onclick="setQuoteExpiryPreset(30)">⚡ +30 Days</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Itemized Scope & Pricing Table -->
+        <div style="margin-top:18px;">
+          <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; overflow-x:auto; gap:8px; margin-bottom:10px; white-space:nowrap;">
+            <span style="font-weight:700; color:var(--accent); font-size:0.84rem; letter-spacing:0.06em; text-transform:uppercase; white-space:nowrap;" class="mono">Itemized Deliverables &amp; Pricing (MUR)</span>
+            <div style="display:flex; gap:6px; flex-wrap:nowrap; align-items:center; margin-left:auto; white-space:nowrap;">
+              <select id="quoteProductPicker" class="field-select" style="font-size:0.74rem; padding:4px 8px; max-width:230px;" onchange="addProductToQuoteFromPicker(this)">
+                <option value="">+ Add Product from Catalog...</option>
+              </select>
+              <button type="button" class="chip" style="font-size:0.72rem; background:rgba(128,128,128,0.15);" onclick="addQuickPresetTask('Monthly SLA Maintenance Retainer', 4200, 'quote')">+ Retainer (Rs 4,200)</button>
+              <button type="button" class="chip" style="font-size:0.72rem; background:rgba(128,128,128,0.15);" onclick="addQuickPresetTask('48-Hour Executive IT Architecture Audit', 35000, 'quote')">+ IT Audit (Rs 35,000)</button>
+              <button type="button" class="chip" style="font-size:0.74rem; padding:4px 12px; background:var(--accent-soft); color:var(--accent); font-weight:bold;" onclick="addQuoteLineItem()">+ Add Task</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:2fr 1fr 36px; gap:8px; padding:8px 10px; background:rgba(128,128,128,0.1); border-radius:6px 6px 0 0; font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">
+            <span>Deliverable / Service Description</span>
+            <span>Amount (MUR)</span>
+            <span style="text-align:center;">Del</span>
+          </div>
+
+          <div id="quoteLineItemsContainer" style="display:grid; gap:6px; padding:10px 0;">
+            <div class="quote-item-row" style="display:grid; grid-template-columns:2fr 1fr 36px; gap:8px; align-items:center;">
+              <input class="field-input q-desc" placeholder="Job task description" style="font-size:0.82rem;" value="48-Hour Executive IT Architecture &amp; Risk Audit" />
+              <input class="field-input q-amt" type="number" placeholder="Price (MUR)" style="font-size:0.82rem;" value="35000" oninput="calcLiveQuoteTotal()" />
+              <button type="button" class="chip" style="color:var(--rose); padding:4px; font-size:0.78rem;" onclick="removeQuoteRow(this)">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Totals & Tax Row -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:14px; margin-top:12px; padding-top:14px; border-top:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="quoteApplyVat" style="width:16px; height:16px; cursor:pointer;" onchange="calcLiveQuoteTotal()" />
+            <label for="quoteApplyVat" style="font-size:0.82rem; color:var(--text); cursor:pointer;">Apply 15% MRA VAT (Taxable Quote)</label>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:14px;">
+            <span style="color:var(--muted); font-size:0.82rem; font-weight:700;">TOTAL QUOTED (MUR):</span>
+            <strong id="liveQuoteTotalMur" style="font-size:1.45rem; color:var(--gold);" class="mono">Rs 35,000 MUR</strong>
+          </div>
+        </div>
+
+        <!-- Banking & Settlement Footer -->
+        <div style="margin-top:16px; padding:12px 14px; background:rgba(128,128,128,0.06); border-radius:8px; font-size:0.76rem; color:var(--muted); line-height:1.55;">
+          <strong style="color:var(--text);">MCB Settlement Details:</strong>
+          <strong>Pamela Pawaray</strong> · Acc <span class="mono">000450431134</span> · SWIFT <span class="mono">MCBLMUMU</span>
+        </div>
+
+        <!-- Actions & Output -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:14px;">
+          <button type="button" class="btn-primary" style="width:100%; background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:bold; font-size:0.85rem;" onclick="previewFinDoc('quote')">
+            👁️ Preview Quote
+          </button>
+          <button class="btn-primary" style="width:100%; background:var(--accent); color:#090a0f; font-weight:bold; font-size:0.85rem;" onclick="submitQuoteForm()">
+            ⚡ Save Quote &amp; Generate Printable PDF
+          </button>
+          <button class="btn-primary" style="width:100%; background:rgba(46,213,115,0.15); color:var(--emerald); border:1px solid var(--emerald); font-weight:bold; font-size:0.85rem;" onclick="convertQuoteToInvoice()">
+            ⚡ Client Approved? Convert to Invoice ➔
+          </button>
+        </div>
+
+        <div id="quoteOutputBox" style="font-size:0.8rem; color:var(--text); line-height:1.5; font-family:monospace; background:rgba(0,0,0,0.3); border:1px solid var(--border); padding:10px; border-radius:6px; margin-top:12px; min-height:80px; white-space:pre-wrap;">
+Fill quote parameters above and click '⚡ Save Quote' to output generated quotation...
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE: MORNING PAPER (MAURITIUS HEADLINES) -->

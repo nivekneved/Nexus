@@ -1,0 +1,8 @@
+{
+  "ws-ebook-storefront": {
+    "title": "Ebook Storefront",
+    "purpose": "Proprietary digital PDF catalog and Gumroad checkout hub.",
+    "does": "Lists all proprietary ebooks with live pricing, Gumroad links, and direct sales metrics.",
+    "how": "Browse or click any ebook row/link to open its Gumroad checkout or edit catalog details."
+  }
+}

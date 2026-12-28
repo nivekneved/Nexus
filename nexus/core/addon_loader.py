@@ -54,6 +54,10 @@ def _parse_addon_manifest(addon_dir: Path) -> dict[str, Any] | None:
         "workspaces": list(data.get("workspaces") or ([data["workspace_id"]] if data.get("workspace_id") else [])),
         "router_file": str(data.get("router_file") or "router.py"),
         "tools_file": str(data.get("tools_file") or "tools.py"),
+        "ui_html_file": str(data.get("ui_html_file") or "ui.html"),
+        "ui_js_file": str(data.get("ui_js_file") or "ui.js"),
+        "help_file": str(data.get("help_file") or "help.json"),
+        "schema_file": str(data.get("schema_file") or "schema.sql"),
         "path": str(addon_dir),
     }
 
@@ -115,3 +119,77 @@ def set_addon_enabled(addon_id: str, enabled: bool) -> dict[str, Any]:
             manifest_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             return {"ok": True, "id": addon_id, "enabled": bool(enabled)}
     return {"ok": False, "error": f"Addon '{addon_id}' not found"}
+
+
+def render_enabled_addon_html() -> str:
+    """Concatenate `ui.html` sections from all enabled addons."""
+    chunks: list[str] = []
+    for addon in discover_addons():
+        if not addon["enabled"]:
+            continue
+        html_path = Path(addon["path"]) / addon["ui_html_file"]
+        if html_path.is_file():
+            chunks.append(html_path.read_text(encoding="utf-8"))
+    return "\n".join(chunks)
+
+
+def render_enabled_addon_scripts(cache_bust: str = "20261228a") -> str:
+    """Emit `<script>` tags for every enabled addon providing a `ui.js` file."""
+    tags: list[str] = []
+    for addon in discover_addons():
+        if not addon["enabled"]:
+            continue
+        js_path = Path(addon["path"]) / addon["ui_js_file"]
+        if js_path.is_file():
+            tags.append(f'<script src="/api/addons/{addon["id"]}/ui.js?v={cache_bust}"></script>')
+    return "\n  ".join(tags)
+
+
+def get_addon_ui_js(addon_id: str) -> str | None:
+    """Return `ui.js` text for an enabled addon, or None if missing/disabled."""
+    for addon in discover_addons():
+        if addon["id"] == addon_id and addon["enabled"]:
+            js_path = Path(addon["path"]) / addon["ui_js_file"]
+            if js_path.is_file():
+                return js_path.read_text(encoding="utf-8")
+    return None
+
+
+def get_addon_help_entries() -> dict[str, Any]:
+    """Merge `help.json` dictionaries from all enabled addons."""
+    merged: dict[str, Any] = {}
+    for addon in discover_addons():
+        if not addon["enabled"]:
+            continue
+        help_path = Path(addon["path"]) / addon["help_file"]
+        if not help_path.is_file():
+            continue
+        try:
+            data = json.loads(help_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                merged.update(data)
+        except Exception:
+            continue
+    return merged
+
+
+def run_addon_schemas(db_path: Path | None = None) -> list[str]:
+    """Execute idempotent `schema.sql` files for enabled addons against mau.db."""
+    from contextlib import closing
+    import sqlite3
+    from nexus.core.db_path import get_mau_db_path
+
+    target = db_path or get_mau_db_path()
+    applied: list[str] = []
+    for addon in discover_addons():
+        if not addon["enabled"]:
+            continue
+        schema_path = Path(addon["path"]) / addon["schema_file"]
+        if not schema_path.is_file():
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(str(target), timeout=15.0)) as conn:
+            conn.executescript(schema_path.read_text(encoding="utf-8"))
+            conn.commit()
+        applied.append(addon["id"])
+    return applied

@@ -5,7 +5,7 @@
   "category": "Product Hub & Marketing",
   "description": "CD Baby / streaming release catalog, live availability checks, royalty/sales tracking, and full CRUD.",
   "enabled": true,
-  "icon": "🎵",
+  "icon": "\ud83c\udfb5",
   "menu_group": "grp-products",
   "workspace_id": "ws-music-catalog",
   "router_file": "router.py",

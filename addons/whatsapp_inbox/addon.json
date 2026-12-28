@@ -9,6 +9,6 @@
   "menu_group": "grp-connect",
   "workspace_id": "ws-whatsapp-brief",
   "workspaces": ["ws-whatsapp-brief"],
-  "router_file": "",
+  "router_file": "router.py",
   "tools_file": ""
 }

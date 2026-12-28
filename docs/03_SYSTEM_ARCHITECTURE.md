@@ -15,10 +15,10 @@
   - Domain routers in `nexus/api/` (`sites.py`, `crm_products_routes.py`, `fin_docs_routes.py`, `whatsapp_inbox_routes.py`, `copilot_brief_routes.py`, `mind_ops_routes.py`, `dealroom.py`, `chief_ops_routes.py`, `tenant.py`, `addons.py`).
   - Pluggable Addons (`addons/`): `sla_contracts` (with `/exit-readiness` & `/bulk-generate-proposals`), `ebooks_hub`, and `music_hub`.
 - **Frontend SPA (`nexus/static/`):**
-  - Shell `index.html` + `partials/part_01..04.html` assembled server-side.
+  - Shell `index.html` + semantic partials (`executive_crm_storefront.html`, `catalog_ops_quotes.html`, `billing_comms_jobs.html`, `monitor_hubs_help.html`) assembled server-side.
   - Design System CSS: `css/styles.css`, `css/styles_components.css`, `css/styles_utilities.css` (5 color themes + Light/Dark mode).
   - Static UI Data: `data/ui_help.json` (29 help entries loaded lazily).
-  - Modular JS: `js/mod_01.js`..`mod_12.js` + `js/app.js` (single `bootAiDevenApp()` hook, zero custom modals, `localStorage` state + resizable columns).
+  - Semantic Modular JS: `core_telemetry.js`, `revenue_metrics.js`, `forms_protocols.js`, `sla_findoc_preview.js`, `crm_directory.js`, `storefront_table.js`, `drip_jobs_sla.js`, `voice_dealroom_logs.js`, `tables_help_editor.js`, `dock_addons_visibility.js`, `ollama_skills_ledger.js`, `product_client_detail.js` + `app.js` (single `bootAiDevenApp()` hook, zero custom modals, `localStorage` state + resizable columns).
 
 ## 2. Single Consolidated Database (`local_ai/mau.db`)
 - **`entities` (`4,579`):** Mauritian corporate/CRM directory (indexed on `legal_name`; sample/demo rows purged).

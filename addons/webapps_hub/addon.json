@@ -12,6 +12,6 @@
     "ws-turnkey-platforms",
     "ws-site-monitor"
   ],
-  "router_file": "",
+  "router_file": "router.py",
   "tools_file": ""
 }

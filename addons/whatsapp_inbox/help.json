@@ -1,0 +1,8 @@
+{
+  "ws-whatsapp-brief": {
+    "title": "WhatsApp Brief & Direct Chats",
+    "purpose": "Local direct WhatsApp inbox, AI chat summary, and contact blocklist (Baileys).",
+    "does": "Syncs personal/business WhatsApp chats into mau.db, summarizes unread threads, and blocks spam contacts.",
+    "how": "Click 🔗 Link / Refresh QR for first-time pairing, or 🔄 Sync / Refresh WhatsApp to load latest messages."
+  }
+}

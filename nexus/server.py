@@ -47,7 +47,12 @@ from copilot.conversations_store import ConversationsStore
 from copilot.outreach_autopilot import OutreachAutopilot
 from copilot.runtime import discover_skills
 from copilot.synergy_engine import log_error, self_heal_and_improve
-from nexus.core.addon_loader import mount_addons
+from nexus.core.addon_loader import (
+    mount_addons,
+    render_enabled_addon_html,
+    render_enabled_addon_scripts,
+    run_addon_schemas,
+)
 from nexus.core.artex_guard import LLMProfile, LLMPool, LLMRecorder, MaskedNotifier, ToolGuard
 from services.memory_mcp.client import MemoryClient
 
@@ -222,6 +227,8 @@ def dashboard() -> HTMLResponse:
         else m.group(0),
         raw,
     )
+    html_out = html_out.replace("<!-- ADDONS:UI_HTML -->", render_enabled_addon_html())
+    html_out = html_out.replace("<!-- ADDONS:UI_JS -->", render_enabled_addon_scripts())
     resp = HTMLResponse(content=html_out)
     resp.set_cookie(
         key=_SESSION_COOKIE_NAME,
@@ -261,27 +268,24 @@ from nexus.api.dealroom import router as dealroom_router
 from nexus.api.downloads import router as downloads_router
 from nexus.api.fin_docs_routes import router as fin_docs_router
 from nexus.api.mind_ops_routes import router as mind_ops_router
-from nexus.api.sites import router as sites_router
 from nexus.api.system_providers import router as system_providers_router
 from nexus.api.tenant import router as tenant_router
 from nexus.api.webhooks import router as webhooks_router
-from nexus.api.whatsapp_inbox_routes import router as whatsapp_inbox_router
 
 for _r in (
     dealroom_router,
     downloads_router,
     webhooks_router,
-    sites_router,
     addons_router,
     tenant_router,
     system_providers_router,
     crm_products_router,
     fin_docs_router,
-    whatsapp_inbox_router,
     copilot_brief_router,
     mind_ops_router,
     chief_ops_router,
 ):
     app.include_router(_r)
 
+run_addon_schemas()
 mount_addons(app)
