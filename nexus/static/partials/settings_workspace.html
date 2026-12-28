@@ -14,13 +14,24 @@
   <div class="card" style="padding:14px 16px; margin-bottom:14px;">
     <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; white-space:nowrap;">
       <span id="settingsStatusText" class="mono" style="font-size:0.8rem; color:var(--muted);">Ready. Secret values are never returned to the browser.</span>
-      <div style="display:flex; gap:8px; flex-wrap:nowrap;">
+      <div style="display:flex; gap:6px; flex-wrap:nowrap;">
+        <button type="button" id="settingsFilterRequiredBtn" class="chip" onclick="setSettingsFilterMode('required')">Required First</button>
+        <button type="button" id="settingsFilterAllBtn" class="chip" onclick="setSettingsFilterMode('all')">All Fields</button>
+        <button type="button" class="chip" onclick="copyRedactedDiagnostics()">Copy Diagnostics</button>
         <button type="button" class="chip" onclick="loadSettingsWorkspace()">↻ Reload</button>
         <button type="button" class="chip" onclick="validateSettingsProviders()">✓ Test Keys</button>
         <button type="button" class="btn-primary" style="background:var(--emerald); color:#090a0f; font-weight:700; padding:6px 14px; font-size:0.82rem;" onclick="saveSettingsWorkspace()">💾 Save Settings</button>
       </div>
     </div>
     <div id="settingsValidationOut" style="display:none; margin-top:10px; font-size:0.78rem;"></div>
+  </div>
+
+  <div class="card" style="padding:14px 16px; margin-bottom:14px;">
+    <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; white-space:nowrap; margin-bottom:10px;">
+      <span class="card-title">First-Run Preflight Checklist</span>
+      <span id="preflightSummaryBadge" class="mono" style="font-size:0.75rem; color:var(--muted);">Checking...</span>
+    </div>
+    <div id="settingsPreflightList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:8px;"></div>
   </div>
 
   <div class="bento" style="gap:14px;">

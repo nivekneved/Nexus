@@ -1,0 +1,178 @@
+{
+  "software": {
+    "python_312": {
+      "label": "Python 3.12 (64-bit)",
+      "required": true,
+      "url": "https://www.python.org/downloads/release/python-31210/",
+      "steps": [
+        "Download Windows installer (64-bit).",
+        "Run installer and CHECK 'Add python.exe to PATH' at the bottom.",
+        "Re-run SETUP_FIRST_TIME.bat after installation finishes."
+      ]
+    },
+    "ollama": {
+      "label": "Ollama (Local Offline AI)",
+      "required": false,
+      "url": "https://ollama.com/download/windows",
+      "steps": [
+        "Install Ollama for Windows (recommended if RAM >= 8 GB).",
+        "Open terminal and run: ollama pull qwen2.5:3b",
+        "If RAM < 8 GB, skip Ollama and enter one Cloud AI key instead."
+      ]
+    },
+    "nodejs": {
+      "label": "Node.js LTS (Optional — WhatsApp Bridge)",
+      "required": false,
+      "url": "https://nodejs.org/en/download",
+      "steps": [
+        "Download and install the Windows LTS installer.",
+        "Restart your terminal after installation."
+      ]
+    }
+  },
+  "keys": {
+    "GEMINI_API_KEY": {
+      "url": "https://aistudio.google.com/app/apikey",
+      "label": "Get Gemini Key",
+      "steps": [
+        "Sign in to Google AI Studio.",
+        "Click 'Create API key' and copy the key starting with AIza...",
+        "Paste it here and click Save Settings."
+      ]
+    },
+    "OPENAI_API_KEY": {
+      "url": "https://platform.openai.com/api-keys",
+      "label": "Get OpenAI Key",
+      "steps": [
+        "Sign in to OpenAI Platform (billing must be enabled).",
+        "Click 'Create new secret key' and copy the sk-... value.",
+        "Paste it here and click Save Settings."
+      ]
+    },
+    "ANTHROPIC_API_KEY": {
+      "url": "https://console.anthropic.com/settings/keys",
+      "label": "Get Claude Key",
+      "steps": [
+        "Sign in to Anthropic Console.",
+        "Open API Keys and click 'Create Key'.",
+        "Copy the sk-ant-... value and paste it here."
+      ]
+    },
+    "XAI_API_KEY": {
+      "url": "https://console.x.ai/",
+      "label": "Get Grok Key",
+      "steps": [
+        "Sign in to xAI Console.",
+        "Open API Keys and create a new key.",
+        "Copy the xai-... value and paste it here."
+      ]
+    },
+    "DEEPSEEK_API_KEY": {
+      "url": "https://platform.deepseek.com/api_keys",
+      "label": "Get DeepSeek Key",
+      "steps": [
+        "Sign in to DeepSeek Platform.",
+        "Click 'Create new API key' and copy it.",
+        "Paste it here and click Save Settings."
+      ]
+    },
+    "MISTRAL_API_KEY": {
+      "url": "https://console.mistral.ai/api-keys/",
+      "label": "Get Mistral Key",
+      "steps": [
+        "Sign in to Mistral Console.",
+        "Create a new API key and paste it here."
+      ]
+    },
+    "OPENROUTER_API_KEY": {
+      "url": "https://openrouter.ai/settings/keys",
+      "label": "Get OpenRouter Key",
+      "steps": [
+        "Sign in to OpenRouter.",
+        "Click 'Create Key' and paste the sk-or-... value here."
+      ]
+    },
+    "SMTP_PASS": {
+      "url": "https://myaccount.google.com/apppasswords",
+      "label": "Gmail App Password",
+      "steps": [
+        "Enable 2-Step Verification on your Google account first.",
+        "Open App Passwords, create a password named 'aiDeven'.",
+        "Paste the 16-character app password (NOT your normal Gmail password)."
+      ]
+    },
+    "EMAIL_PASS_1": {
+      "url": "https://myaccount.google.com/apppasswords",
+      "label": "Gmail App Password",
+      "steps": [
+        "For Gmail, NEVER use your normal account password.",
+        "Generate a 16-character App Password and paste it here."
+      ]
+    },
+    "EMAIL_PASS_2": {
+      "url": "https://myaccount.google.com/apppasswords",
+      "label": "Gmail App Password",
+      "steps": [
+        "For Gmail, generate a separate 16-character App Password.",
+        "Paste it here and click Save Settings."
+      ]
+    },
+    "TELEGRAM_BOT_TOKEN": {
+      "url": "https://t.me/BotFather",
+      "label": "Open @BotFather",
+      "steps": [
+        "Message @BotFather on Telegram and send /newbot.",
+        "Follow prompts to choose a name and username.",
+        "Copy the HTTP API token and paste it here."
+      ]
+    },
+    "GUMROAD_ACCESS_TOKEN": {
+      "url": "https://app.gumroad.com/settings/advanced",
+      "label": "Gumroad Settings",
+      "steps": [
+        "Open Gumroad Settings -> Advanced -> Create application.",
+        "Generate an access token and paste it here."
+      ]
+    },
+    "GITHUB_TOKEN": {
+      "url": "https://github.com/settings/tokens",
+      "label": "Get GitHub Token",
+      "steps": [
+        "Open GitHub -> Developer settings -> Personal access tokens.",
+        "Generate a fine-grained or classic token with minimal repo scope."
+      ]
+    },
+    "CLOUDFLARE_API_TOKEN": {
+      "url": "https://dash.cloudflare.com/profile/api-tokens",
+      "label": "Cloudflare Tokens",
+      "steps": [
+        "Open Cloudflare -> My Profile -> API Tokens.",
+        "Create a custom token scoped only to the needed zone/workers."
+      ]
+    },
+    "VERCEL_TOKEN": {
+      "url": "https://vercel.com/account/tokens",
+      "label": "Get Vercel Token",
+      "steps": [
+        "Open Vercel Account Settings -> Tokens.",
+        "Click 'Create', name it 'aiDeven', and copy the token."
+      ]
+    },
+    "RESEND_API_KEY": {
+      "url": "https://resend.com/api-keys",
+      "label": "Get Resend Key",
+      "steps": [
+        "Open Resend Dashboard -> API Keys.",
+        "Click 'Create API Key' and copy the re_... value."
+      ]
+    },
+    "SUPABASE_KEY": {
+      "url": "https://supabase.com/dashboard",
+      "label": "Supabase Dashboard",
+      "steps": [
+        "Open your project -> Project Settings -> API.",
+        "Copy the anon/publishable key and Project URL."
+      ]
+    }
+  }
+}
