@@ -8,8 +8,15 @@ from pydantic import BaseModel
 
 from nexus.core.env_providers import SUPPORTED_LLM_PROVIDERS, get_configured_providers, validate_all_providers
 from nexus.core.email_guard import get_email_health_stats, sanitize_mau_db_emails
+from nexus.core.ops_readiness import check_env_readiness
 
 router = APIRouter(tags=["system_providers"])
+
+
+@router.get("/api/system/readiness")
+def api_system_readiness() -> dict[str, Any]:
+    """Return safe pre-flight environment readiness diagnostics (no secrets exposed)."""
+    return check_env_readiness()
 
 
 class AiModeReq(BaseModel):

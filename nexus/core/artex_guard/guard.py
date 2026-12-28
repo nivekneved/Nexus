@@ -44,7 +44,7 @@ class ToolGuard:
         self.deny_regexes = [re.compile(p) for p in (deny_patterns or DEFAULT_DENY_PATTERNS)]
         self.approval_tools = set(approval_required_tools or DEFAULT_APPROVAL_TOOLS)
         self.pending: dict[str, dict[str, Any]] = {}
-        self.creator_override: bool = os.getenv("AIDEVEN_CREATOR_OVERRIDE", "true").strip().lower() in ("1", "true", "yes", "on")
+        self.creator_override: bool = os.getenv("AIDEVEN_CREATOR_OVERRIDE", "false").strip().lower() in ("1", "true", "yes", "on")
 
     def _log(self, record: dict[str, Any]) -> None:
         if not self.audit_log_path:
