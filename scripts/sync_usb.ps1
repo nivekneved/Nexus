@@ -51,6 +51,15 @@ if (-not $DryRun) {
 Write-Host "[3/4] Safe SQLite online backup -> $UsbRoot\data\mau.db" -ForegroundColor Cyan
 if (-not $DryRun) {
     $srcDb = Join-Path $RepoRoot "local_ai\mau.db"
+    $envFile = Join-Path $RepoRoot ".env"
+    if (Test-Path $envFile) {
+        $envLine = Get-Content $envFile | Where-Object { $_ -match "^MAU_DB_PATH=(.+)$" } | Select-Object -First 1
+        if ($envLine -match "^MAU_DB_PATH=(.+)$") {
+            $cand = $Matches[1].Trim().Trim('"').Trim("'")
+            if ($cand -and (Test-Path $cand)) { $srcDb = $cand }
+        }
+    }
+    Write-Host "  Active DB source: $srcDb" -ForegroundColor DarkGray
     $dstDb = Join-Path $UsbRoot "data\mau.db"
     $bakDb = Join-Path $UsbRoot ("backups\mau_pre_sync_" + (Get-Date -Format "yyyyMMdd_HHmmss") + ".db")
     if (Test-Path $dstDb) {
