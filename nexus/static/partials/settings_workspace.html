@@ -1,0 +1,95 @@
+<section id="ws-settings" style="display:none;">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">System Configuration</div>
+      <h1>Settings, API Keys &amp; Tokens</h1>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button type="button" class="btn-primary" style="background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); font-weight:700; font-size:0.82rem; padding:8px 16px;" onclick="showWorkspace('ws-executive-briefing', this)">
+        ← Back
+      </button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:14px 16px; margin-bottom:14px;">
+    <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:10px; white-space:nowrap;">
+      <span id="settingsStatusText" class="mono" style="font-size:0.8rem; color:var(--muted);">Ready. Secret values are never returned to the browser.</span>
+      <div style="display:flex; gap:8px; flex-wrap:nowrap;">
+        <button type="button" class="chip" onclick="loadSettingsWorkspace()">↻ Reload</button>
+        <button type="button" class="chip" onclick="validateSettingsProviders()">✓ Test Keys</button>
+        <button type="button" class="btn-primary" style="background:var(--emerald); color:#090a0f; font-weight:700; padding:6px 14px; font-size:0.82rem;" onclick="saveSettingsWorkspace()">💾 Save Settings</button>
+      </div>
+    </div>
+    <div id="settingsValidationOut" style="display:none; margin-top:10px; font-size:0.78rem;"></div>
+  </div>
+
+  <div class="bento" style="gap:14px;">
+    <div class="card span-12" style="padding:16px;">
+      <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; white-space:nowrap; margin-bottom:10px;">
+        <span class="card-title">Runtime, Database &amp; AI Mode</span>
+      </div>
+      <div id="settingsGroupRuntime" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;"></div>
+    </div>
+
+    <div class="card span-12" style="padding:16px;">
+      <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; white-space:nowrap; margin-bottom:10px;">
+        <span class="card-title">Cloud AI Provider Keys</span>
+      </div>
+      <div id="settingsGroupAiKeys" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;"></div>
+    </div>
+
+    <div class="card span-12" style="padding:16px;">
+      <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; white-space:nowrap; margin-bottom:10px;">
+        <span class="card-title">Email Accounts (SMTP / IMAP) &amp; Messaging</span>
+      </div>
+      <div id="settingsGroupEmailComms" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;"></div>
+    </div>
+
+    <div class="card span-12" style="padding:16px;">
+      <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; white-space:nowrap; margin-bottom:10px;">
+        <span class="card-title">Commerce &amp; Hosting Platform Tokens</span>
+      </div>
+      <div id="settingsGroupPlatforms" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;"></div>
+    </div>
+
+    <div class="card span-12" style="padding:16px;">
+      <div class="card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; white-space:nowrap; margin-bottom:10px;">
+        <span class="card-title">White-Label Brand &amp; Primary Settlement</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.78rem;">
+          <span>App Name</span>
+          <input id="tenantAppName" class="field-input" placeholder="Your App Name" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.78rem;">
+          <span>Operator Full Name</span>
+          <input id="tenantOperatorName" class="field-input" placeholder="Owner / Director Name" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.78rem;">
+          <span>Primary Bank Name</span>
+          <input id="tenantBankName" class="field-input" placeholder="e.g. MCB" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.78rem;">
+          <span>Primary Account Holder</span>
+          <input id="tenantAccountHolder" class="field-input" placeholder="Account Holder Name" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.78rem;">
+          <span>Primary Account Number</span>
+          <input id="tenantAccountNumber" class="field-input" placeholder="Account Number" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.78rem;">
+          <span>SWIFT / BIC</span>
+          <input id="tenantSwift" class="field-input" placeholder="SWIFT / BIC" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.78rem;">
+          <span>Mobile Payment / Juice Phone</span>
+          <input id="tenantJuicePhone" class="field-input" placeholder="+230XXXXXXXX" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.78rem;">
+          <span>Currency</span>
+          <input id="tenantCurrency" class="field-input" placeholder="MUR" />
+        </label>
+      </div>
+    </div>
+  </div>
+</section>

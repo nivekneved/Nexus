@@ -57,6 +57,50 @@ class TestBlankBootAndSecurity(unittest.TestCase):
         self.assertEqual(_format_env_value("pw#with$hash"), '"pw#with$hash"')
         self.assertEqual(_format_env_value('a"b'), '"a\\"b"')
 
+    def test_settings_api_masks_secrets_and_validates(self) -> None:
+        from nexus.core import env_settings
+        from nexus.server import app
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_env = Path(tmp) / ".env"
+            with patch.object(env_settings, "ENV_PATH", tmp_env):
+                # Save a secret + valid non-secret
+                client = TestClient(app)
+                r_save = client.post(
+                    "/api/system/settings",
+                    json={"updates": {"OPENAI_API_KEY": "sk-test-secret-9876", "SMTP_PORT": "587"}},
+                )
+                self.assertEqual(r_save.status_code, 200)
+                body = r_save.json()
+                self.assertTrue(body["ok"])
+                # Raw secret MUST NEVER appear in API response
+                self.assertNotIn("sk-test-secret-9876", r_save.text)
+                openai_field = next(f for f in body["fields"] if f["key"] == "OPENAI_API_KEY")
+                self.assertTrue(openai_field["is_set"])
+                self.assertEqual(openai_field["value"], "")
+                self.assertEqual(openai_field["masked"], "••••9876")
+
+                # Blank secret on subsequent save preserves existing secret
+                r_keep = client.post("/api/system/settings", json={"updates": {"OPENAI_API_KEY": ""}})
+                self.assertEqual(r_keep.status_code, 200)
+                self.assertIn("sk-test-secret-9876", tmp_env.read_text(encoding="utf-8"))
+
+                # Invalid port rejected with 400
+                r_bad = client.post("/api/system/settings", json={"updates": {"SMTP_PORT": "99999"}})
+                self.assertEqual(r_bad.status_code, 400)
+
+                # Clear secret explicitly removes it
+                r_clr = client.post("/api/system/settings", json={"clear_keys": ["OPENAI_API_KEY"]})
+                self.assertEqual(r_clr.status_code, 200)
+                self.assertNotIn("sk-test-secret-9876", tmp_env.read_text(encoding="utf-8"))
+
+    def test_settings_workspace_renders_in_spa(self) -> None:
+        from nexus.server import app
+
+        html = TestClient(app).get("/").text
+        self.assertIn('id="ws-settings"', html)
+        self.assertIn("settings_workspace.js", html)
+
 
 if __name__ == "__main__":
     unittest.main()

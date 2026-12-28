@@ -115,7 +115,7 @@ async function saveMusicReleaseForm() {
     body: JSON.stringify({
       id: getVal('musicEditId'),
       title,
-      artist: getVal('musicNewArtist') || 'The Hypercubes',
+      artist: getVal('musicNewArtist'),
       format: getVal('musicNewFormat') || 'Album',
       release_date: getVal('musicNewDate'),
       status: getVal('musicNewStatus') || 'Draft',
