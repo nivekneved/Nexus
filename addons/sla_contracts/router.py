@@ -3,36 +3,15 @@ Assignable SLA Contracts & MRR Tracker Router (/api/addons/sla_contracts/*).
 """
 from __future__ import annotations
 
-from contextlib import closing
-import sqlite3
 from typing import Any
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
+from addons.sla_contracts import repo
 from addons.sla_contracts.tools import generate_assignable_sla_contract
-from nexus.core.db_path import get_mau_db_path
 
 router = APIRouter(prefix="/api/addons/sla_contracts", tags=["sla_contracts"])
-
-
-def _ensure_sla_table(conn: sqlite3.Connection) -> None:
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS sla_contracts (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            client_name TEXT NOT NULL,
-            platform_name TEXT NOT NULL,
-            monthly_fee_mur REAL NOT NULL,
-            term_months INTEGER DEFAULT 12,
-            assignable INTEGER DEFAULT 1,
-            contract_path TEXT DEFAULT '',
-            status TEXT DEFAULT 'active',
-            created_at TEXT DEFAULT CURRENT_TIMESTAMP
-        )
-        """
-    )
-    conn.commit()
 
 
 class SlaCreateReq(BaseModel):
@@ -45,17 +24,7 @@ class SlaCreateReq(BaseModel):
 @router.get("/summary")
 def api_sla_summary() -> dict[str, Any]:
     """Return contracted assignable MRR alongside products_catalog retainer baseline."""
-    db_path = get_mau_db_path()
-    contracts: list[dict[str, Any]] = []
-    catalog_mrr = 0.0
-    if db_path.exists():
-        with closing(sqlite3.connect(str(db_path), timeout=5.0)) as conn:
-            conn.row_factory = sqlite3.Row
-            _ensure_sla_table(conn)
-            contracts = [dict(r) for r in conn.execute("SELECT * FROM sla_contracts ORDER BY id DESC").fetchall()]
-            catalog_mrr = float(
-                conn.execute("SELECT COALESCE(SUM(retainer_mur), 0) FROM products_catalog").fetchone()[0] or 0
-            )
+    contracts, catalog_mrr = repo.get_sla_summary_rows()
     contracted_mrr = round(sum(float(c["monthly_fee_mur"] or 0) for c in contracts if c.get("status") == "active"), 2)
     return {
         "ok": True,
@@ -76,15 +45,13 @@ def api_sla_generate(req: SlaCreateReq) -> dict[str, Any]:
         monthly_fee_mur=req.monthly_fee_mur,
         term_months=req.term_months,
     )
-    db_path = get_mau_db_path()
-    with closing(sqlite3.connect(str(db_path), timeout=5.0)) as conn:
-        _ensure_sla_table(conn)
-        conn.execute(
-            "INSERT INTO sla_contracts (client_name, platform_name, monthly_fee_mur, term_months, assignable, contract_path, status) "
-            "VALUES (?, ?, ?, ?, 1, ?, 'active')",
-            (res["client_name"], res["platform_name"], res["monthly_fee_mur"], res["term_months"], res["contract_path"]),
-        )
-        conn.commit()
+    repo.insert_sla_contract(
+        client_name=res["client_name"],
+        platform_name=res["platform_name"],
+        monthly_fee_mur=res["monthly_fee_mur"],
+        term_months=res["term_months"],
+        contract_path=res["contract_path"],
+    )
     return res
 
 

@@ -48,6 +48,6 @@ jobs:
         run: |
           python -c "from pathlib import Path; skip={'.git','.venv','node_modules','__pycache__','backups','output','reports','whatsapp_bridge'}; bad=[(len(p.read_text(encoding='utf-8',errors='ignore').splitlines()), str(p)) for p in Path('.').rglob('*') if p.is_file() and p.suffix in {'.py','.js','.css','.html'} and not any(s in p.parts for s in skip) and len(p.read_text(encoding='utf-8',errors='ignore').splitlines())>700]; print('Oversized:', bad); assert not bad"
 
-      - name: Verify no raw SQL leaks in nexus/api
+      - name: Verify no raw SQL leaks in nexus/api or addons routers
         run: |
-          python -c "import re; from pathlib import Path; pat=re.compile(r'\b(SELECT|INSERT|UPDATE|DELETE)\s+.+\b(FROM|INTO|SET)\b|sqlite3\.connect\('); bad=[(str(p), i+1) for p in Path('nexus/api').glob('*.py') for i,l in enumerate(p.read_text(encoding='utf-8').splitlines()) if pat.search(l) and not l.strip().startswith(('#','\"\"\"'))]; print('SQL leaks:', bad); assert not bad"
+          python -c "import re; from pathlib import Path; pat=re.compile(r'\b(SELECT|INSERT|UPDATE|DELETE)\s+.+\b(FROM|INTO|SET)\b|sqlite3\.connect\('); targets=list(Path('nexus/api').glob('*.py'))+list(Path('addons').glob('*/router.py')); bad=[(str(p), i+1) for p in targets for i,l in enumerate(p.read_text(encoding='utf-8').splitlines()) if pat.search(l) and not l.strip().startswith(('#','\"\"\"'))]; print('SQL leaks:', bad); assert not bad"
