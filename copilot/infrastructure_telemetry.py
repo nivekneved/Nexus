@@ -55,89 +55,23 @@ def check_project_infrastructure(live_probe: bool = True, force_refresh: bool = 
         return _compute_project_infrastructure(live_probe=live_probe)
 
 def _default_project_catalog() -> list[dict[str, Any]]:
-    """Return baseline infrastructure metadata for monitored client projects."""
+    """Load monitored projects from mau.db client_sites (zero hardcoded clients or fake metrics)."""
+    try:
+        from nexus.data import sites_repo
+        sites = sites_repo.list_all_sites()
+    except Exception:
+        return []
     return [
         {
-            "id": "travellounge",
-            "name": "TravelLounge",
-            "domain": "travellounge.mu",
-            "tech_stack": "React · Expo · Supabase · Neon · Render",
-            "supabase": {
-                "db_used_mb": 142.5,
-                "db_limit_mb": 500.0,
-                "usage_pct": 28.5,
-                "status": "Healthy",
-                "storage_mb": 18.4,
-            },
-            "neon_postgres": {
-                "compute_gb": 0.12,
-                "limit_gb": 0.50,
-                "branch": "main",
-                "scale_to_zero": "Active",
-                "status": "Online",
-            },
-            "hosting": {
-                "provider": "Vercel / Render",
-                "status_code": 200,
-                "status_label": "Live HTTP 200 OK",
-                "latency_ms": 175.0,
-                "live": False,
-            },
-        },
-        {
-            "id": "med360",
-            "name": "Med360",
-            "domain": "www.med360.mu",
-            "tech_stack": "React · React Native · Supabase · Vercel",
-            "supabase": {
-                "db_used_mb": 88.0,
-                "db_limit_mb": 500.0,
-                "usage_pct": 17.6,
-                "status": "Healthy",
-                "storage_mb": 12.1,
-            },
-            "neon_postgres": {
-                "compute_gb": 0.05,
-                "limit_gb": 0.50,
-                "branch": "main",
-                "scale_to_zero": "Active",
-                "status": "Online",
-            },
-            "hosting": {
-                "provider": "Vercel",
-                "status_code": 200,
-                "status_label": "Live HTTP 200 OK",
-                "latency_ms": 140.0,
-                "live": False,
-            },
-        },
-        {
-            "id": "ennrevennsourir",
-            "name": "Enn Revenn Sourir",
-            "domain": "ennrevennsourir.vercel.app",
-            "tech_stack": "React · Supabase · Vercel Portal",
-            "supabase": {
-                "db_used_mb": 45.2,
-                "db_limit_mb": 500.0,
-                "usage_pct": 9.0,
-                "status": "Healthy",
-                "storage_mb": 5.4,
-            },
-            "neon_postgres": {
-                "compute_gb": 0.02,
-                "limit_gb": 0.50,
-                "branch": "main",
-                "scale_to_zero": "Active",
-                "status": "Online",
-            },
-            "hosting": {
-                "provider": "Vercel",
-                "status_code": 200,
-                "status_label": "Live HTTP 200 OK",
-                "latency_ms": 95.0,
-                "live": False,
-            },
-        },
+            "id": str(s.get("slug") or ""),
+            "name": str(s.get("name") or ""),
+            "domain": str(s.get("domain") or ""),
+            "tech_stack": str(s.get("stack") or "web"),
+            "supabase": {"db_used_mb": 0.0, "db_limit_mb": 500.0, "usage_pct": 0.0, "status": "Unknown", "storage_mb": 0.0},
+            "neon_postgres": {"compute_gb": 0.0, "limit_gb": 0.5, "branch": "main", "scale_to_zero": "Unknown", "status": "Unknown"},
+            "hosting": {"provider": "Configured", "status_code": 0, "status_label": "Unchecked", "latency_ms": 0.0, "live": False},
+        }
+        for s in sites
     ]
 
 

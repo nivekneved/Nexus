@@ -160,108 +160,53 @@ def _load_guides() -> dict[str, Any]:
         return {"software": {}, "keys": {}}
 
 
+def _chk(cid: str, label: str, status: str, detail: str, url: str = "") -> dict[str, Any]:
+    return {"id": cid, "label": label, "status": status, "detail": detail, "url": url}
+
+
+def _check_database() -> dict[str, Any]:
+    db = get_mau_db_path()
+    if "onedrive" in str(db).lower():
+        return _chk("database", "SQLite Database", "warn", f"Inside OneDrive (WAL conflict risk): {db}")
+    if not db.is_file():
+        return _chk("database", "SQLite Database", "missing", "Missing")
+    try:
+        with closing(sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True, timeout=3.0)) as conn:
+            ic = conn.execute("PRAGMA integrity_check").fetchone()[0]
+        return _chk("database", "SQLite Database", "pass" if ic == "ok" else "missing", f"OK · {db}" if ic == "ok" else f"Integrity: {ic}")
+    except Exception as exc:
+        return _chk("database", "SQLite Database", "missing", f"Read error: {str(exc)[:80]}")
+
+
 def run_preflight_checks() -> dict[str, Any]:
     """Return structured PASS/WARN/MISSING checklist, software inventory, and guides."""
     guides = _load_guides()
-    sw = guides.get("software") or {}
-    env = read_env_map()
-    tenant = load_tenant_config()
-    brand = tenant.get("brand") or {}
-    settlement = tenant.get("settlement") or {}
-    software_inventory = detect_installed_software()
-
-    checks: list[dict[str, Any]] = []
+    sw, keys = guides.get("software") or {}, guides.get("keys") or {}
+    env, tenant = read_env_map(), load_tenant_config()
+    brand, settlement = tenant.get("brand") or {}, tenant.get("settlement") or {}
 
     py_ver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-    py_ok = sys.version_info[:2] == (3, 12)
-    checks.append({
-        "id": "python",
-        "label": f"Python ({py_ver})",
-        "status": "pass" if py_ok else "warn",
-        "detail": "Python 3.12 matched." if py_ok else "Python 3.12 recommended for bundled wheels.",
-        "url": (sw.get("python_312") or {}).get("url", ""),
-    })
-
     disk_gb = round(shutil.disk_usage(str(ROOT_DIR)).free / (1024 ** 3), 1)
-    checks.append({
-        "id": "disk",
-        "label": f"Disk Space ({disk_gb} GB free)",
-        "status": "pass" if disk_gb >= 5.0 else "warn",
-        "detail": "Sufficient disk space." if disk_gb >= 5.0 else "Free at least 5 GB before pulling local AI models.",
-        "url": "",
-    })
     ram_gb = _get_ram_gb()
-    if ram_gb is not None:
-        checks.append({
-            "id": "ram",
-            "label": f"System RAM ({ram_gb} GB)",
-            "status": "pass" if ram_gb >= 8.0 else "warn",
-            "detail": "Ready for local Ollama (3B-7B)." if ram_gb >= 8.0 else "Use a Cloud AI key instead of large local Ollama models.",
-            "url": "",
-        })
-
-    db_path = get_mau_db_path()
-    in_onedrive = "onedrive" in str(db_path).lower()
-    db_ok = False
-    db_detail = "Missing"
-    if db_path.is_file():
-        try:
-            with closing(sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True, timeout=3.0)) as conn:
-                ic = conn.execute("PRAGMA integrity_check").fetchone()[0]
-                db_ok = ic == "ok"
-                db_detail = f"OK · {db_path}" if db_ok else f"Integrity: {ic}"
-        except Exception as exc:
-            db_detail = f"Read error: {str(exc)[:80]}"
-    checks.append({
-        "id": "database",
-        "label": "SQLite Database",
-        "status": "warn" if in_onedrive else ("pass" if db_ok else "missing"),
-        "detail": f"Inside OneDrive (WAL conflict risk): {db_path}" if in_onedrive else db_detail,
-        "url": "",
-    })
-
-    ollama_url = env.get("OLLAMA_BASE_URL") or os.getenv("OLLAMA_BASE_URL") or "http://127.0.0.1:11434"
-    ollama_ok, ollama_detail = _check_ollama(ollama_url)
-    has_cloud = any(bool((env.get(k) or os.getenv(k) or "").strip()) for k in _CLOUD_AI_KEYS)
-    checks.append({
-        "id": "ollama",
-        "label": "Ollama (Local AI)",
-        "status": "pass" if ollama_ok else ("warn" if has_cloud else "missing"),
-        "detail": ollama_detail,
-        "url": (sw.get("ollama") or {}).get("url", ""),
-    })
-    checks.append({
-        "id": "ai_ready",
-        "label": "AI Provider Ready",
-        "status": "pass" if (ollama_ok or has_cloud) else "missing",
-        "detail": "At least one local or cloud AI provider is available." if (ollama_ok or has_cloud) else "Start Ollama or paste 1 Cloud AI key below (Gemini recommended).",
-        "url": (guides.get("keys") or {}).get("GEMINI_API_KEY", {}).get("url", ""),
-    })
-
+    ollama_ok, ollama_detail = _check_ollama(env.get("OLLAMA_BASE_URL") or os.getenv("OLLAMA_BASE_URL") or "http://127.0.0.1:11434")
+    has_cloud = any((env.get(k) or os.getenv(k) or "").strip() for k in _CLOUD_AI_KEYS)
     node_bin = shutil.which("node")
-    checks.append({
-        "id": "nodejs",
-        "label": "Node.js (Optional · WhatsApp)",
-        "status": "pass" if node_bin else "warn",
-        "detail": f"Found: {node_bin}" if node_bin else "Optional — install only if using WhatsApp bridge.",
-        "url": (sw.get("nodejs") or {}).get("url", ""),
-    })
+    has_brand = bool(str(brand.get("operator_name") or "").strip() and str(settlement.get("account_number") or "").strip())
 
-    has_brand = bool(str(brand.get("operator_name") or "").strip()) and bool(str(settlement.get("account_number") or "").strip())
-    checks.append({
-        "id": "tenant",
-        "label": "Brand & Settlement Config",
-        "status": "pass" if has_brand else "missing",
-        "detail": "Configured." if has_brand else "Fill Operator Name & Primary Bank Account in the White-Label section below.",
-        "url": "",
-    })
-
-    passed = sum(1 for c in checks if c["status"] == "pass")
-    missing = sum(1 for c in checks if c["status"] == "missing")
+    checks = [
+        _chk("python", f"Python ({py_ver})", "pass" if sys.version_info[:2] == (3, 12) else "warn", "Python 3.12 matched." if sys.version_info[:2] == (3, 12) else "Python 3.12 recommended for bundled wheels.", (sw.get("python_312") or {}).get("url", "")),
+        _chk("disk", f"Disk Space ({disk_gb} GB free)", "pass" if disk_gb >= 5.0 else "warn", "Sufficient disk space." if disk_gb >= 5.0 else "Free at least 5 GB before pulling local AI models."),
+        *([_chk("ram", f"System RAM ({ram_gb} GB)", "pass" if ram_gb >= 8.0 else "warn", "Ready for local Ollama (3B-7B)." if ram_gb >= 8.0 else "Use a Cloud AI key instead of large local Ollama models.")] if ram_gb is not None else []),
+        _check_database(),
+        _chk("ollama", "Ollama (Local AI)", "pass" if ollama_ok else ("warn" if has_cloud else "missing"), ollama_detail, (sw.get("ollama") or {}).get("url", "")),
+        _chk("ai_ready", "AI Provider Ready", "pass" if (ollama_ok or has_cloud) else "missing", "At least one local or cloud AI provider is available." if (ollama_ok or has_cloud) else "Start Ollama or paste 1 Cloud AI key below (Gemini recommended).", (keys.get("GEMINI_API_KEY") or {}).get("url", "")),
+        _chk("nodejs", "Node.js (Optional · WhatsApp)", "pass" if node_bin else "warn", f"Found: {node_bin}" if node_bin else "Optional — install only if using WhatsApp bridge.", (sw.get("nodejs") or {}).get("url", "")),
+        _chk("tenant", "Brand & Settlement Config", "pass" if has_brand else "missing", "Configured." if has_brand else "Fill Operator Name & Primary Bank Account in the White-Label section below."),
+    ]
     return {
         "ok": True,
-        "summary": {"total": len(checks), "passed": passed, "missing": missing},
-        "software_inventory": software_inventory,
+        "summary": {"total": len(checks), "passed": sum(c["status"] == "pass" for c in checks), "missing": sum(c["status"] == "missing" for c in checks)},
+        "software_inventory": detect_installed_software(),
         "checks": checks,
         "guides": guides,
     }

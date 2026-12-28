@@ -15,6 +15,7 @@ import importlib
 import importlib.util
 import inspect
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any, Callable
@@ -172,8 +173,8 @@ def get_all_tool_callables() -> list[Callable[..., Any]]:
         from nexus.core.addon_loader import get_addon_tools
         for tools_dict in get_addon_tools().values():
             callables.extend(tools_dict.values())
-    except Exception:
-        pass
+    except Exception as exc:
+        logging.getLogger(__name__).debug("addon tools load skipped: %s", exc)
     return callables
 
 def run_tool(skill_name: str, tool_name: str, **kwargs: Any) -> dict[str, Any]:
@@ -239,8 +240,8 @@ def select_relevant_tool_schemas(prompt: str, max_tools: int = 6) -> list[dict[s
         )
         if ranked:
             return [s for _, s in ranked[:max_tools]]
-    except Exception:
-        pass
+    except Exception as exc:
+        logging.getLogger(__name__).debug("tool ranking fallback: %s", exc)
     return all_schemas[:max_tools]
 
 # Preferred local models ranked for a 16 GB RAM Windows laptop
@@ -278,8 +279,8 @@ def list_installed_ollama_models(base_url: str | None = None) -> list[str]:
             r = client.get(f"{url}/api/tags")
             if r.status_code == 200:
                 return [m.get("name", "") for m in r.json().get("models", []) if m.get("name")]
-    except Exception:
-        pass
+    except Exception as exc:
+        logging.getLogger(__name__).debug("ollama model list failed: %s", exc)
     return []
 
 _SELECTED_OLLAMA_MODEL: str = ""
@@ -388,8 +389,8 @@ def _log_llm_call(provider: str, model: str, latency_ms: float, prompt: str, res
         }
         with log_path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
-    except Exception:
-        pass
+    except Exception as exc:
+        logging.getLogger(__name__).debug("llm call log skipped: %s", exc)
 
 def is_sovereign_local_only() -> bool:
     """Return True when strict sovereign local-only mode is enforced (blocks all cloud LLM calls)."""
