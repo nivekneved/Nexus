@@ -359,3 +359,36 @@ function initWorkspaceFormRetention() {
   });
 }
 
+async function loadAiModeSelector() {
+  const sel = document.getElementById('partnerProviderSelect');
+  if (!sel) return;
+  try {
+    const saved = localStorage.getItem('aideven_ai_provider') || '';
+    const r = await fetch('/api/system/ai-mode');
+    if (!r.ok) return;
+    const d = await r.json();
+    const target = saved || d.active_provider || 'ollama';
+    sel.value = target;
+    if (saved && saved !== d.active_provider) {
+      await selectAiModeProvider(saved, true);
+    }
+  } catch (_) {}
+}
+
+async function selectAiModeProvider(provider, silent = false) {
+  const chosen = (provider || 'ollama').trim().toLowerCase();
+  const localOnly = chosen === 'ollama';
+  try { localStorage.setItem('aideven_ai_provider', chosen); } catch (_) {}
+  try {
+    const r = await fetch('/api/system/ai-mode', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ local_only: localOnly, active_provider: chosen }),
+    });
+    const d = await r.json();
+    if (!silent && d.ok && typeof showToast === 'function') {
+      showToast(d.local_only ? 'AI Mode: Local Only (Ollama)' : `AI Mode: Cloud (${d.active_provider})`, 'info');
+    }
+  } catch (_) {}
+}
+

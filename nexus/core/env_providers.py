@@ -68,13 +68,79 @@ def get_configured_providers() -> dict[str, Any]:
     }
 
 
-def call_openai_compat(provider: str, prompt: str, system: str = "", model: str | None = None) -> dict[str, Any]:
-    """Call OpenAI, DeepSeek, or Ollama Cloud using their configured .env API keys."""
+SUPPORTED_LLM_PROVIDERS = (
+    "ollama",
+    "gemini",
+    "openai",
+    "anthropic",
+    "xai",
+    "deepseek",
+    "mistral",
+    "openrouter",
+    "ollama_cloud",
+)
+
+
+def _is_local_only() -> bool:
+    return os.getenv("AIDEVEN_SOVEREIGN_LOCAL_ONLY", "").strip().lower() in ("1", "true", "yes")
+
+
+def call_anthropic(prompt: str, system: str = "", model: str | None = None) -> dict[str, Any]:
+    """Call Anthropic Claude via /v1/messages (blocked if AIDEVEN_SOVEREIGN_LOCAL_ONLY=true)."""
     load_dotenv(ROOT_DIR / ".env", override=False)
+    if _is_local_only():
+        return {
+            "ok": False,
+            "blocked_local_only": True,
+            "error": "Cloud provider 'anthropic' blocked by AIDEVEN_SOVEREIGN_LOCAL_ONLY=true.",
+        }
+    api_key = (os.getenv("ANTHROPIC_API_KEY") or "").strip()
+    if not api_key:
+        return {"ok": False, "error": "ANTHROPIC_API_KEY not set in .env"}
+    chosen_model = model or os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+    payload: dict[str, Any] = {
+        "model": chosen_model,
+        "max_tokens": int(os.getenv("ANTHROPIC_MAX_TOKENS", "1024")),
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    if system:
+        payload["system"] = system
+    t0 = time.perf_counter()
+    r = http_post(
+        "https://api.anthropic.com/v1/messages",
+        headers={
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+            "Content-Type": "application/json",
+        },
+        json=payload,
+        timeout=45.0,
+    )
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    if r.status_code >= 400:
+        return {"ok": False, "provider": "anthropic", "model": chosen_model, "status_code": r.status_code, "error": r.text[:300]}
+    data = r.json()
+    blocks = data.get("content") or []
+    text = "".join(b.get("text", "") for b in blocks if isinstance(b, dict) and b.get("type") == "text")
+    return {"ok": True, "provider": "anthropic", "model": chosen_model, "text": text, "latency_ms": latency_ms}
+
+
+def call_openai_compat(provider: str, prompt: str, system: str = "", model: str | None = None) -> dict[str, Any]:
+    """Call OpenAI, Grok (xAI), DeepSeek, Mistral, OpenRouter, or Ollama Cloud (blocked if AIDEVEN_SOVEREIGN_LOCAL_ONLY=true)."""
+    load_dotenv(ROOT_DIR / ".env", override=False)
+    if _is_local_only():
+        return {
+            "ok": False,
+            "blocked_local_only": True,
+            "error": f"Cloud provider '{provider}' blocked by AIDEVEN_SOVEREIGN_LOCAL_ONLY=true.",
+        }
     p = (provider or "").strip().lower()
     cfg = {
         "openai": ("https://api.openai.com/v1/chat/completions", "OPENAI_API_KEY", os.getenv("OPENAI_MODEL", "gpt-4o-mini")),
+        "xai": ("https://api.x.ai/v1/chat/completions", "XAI_API_KEY", os.getenv("XAI_MODEL", "grok-3-mini")),
         "deepseek": ("https://api.deepseek.com/chat/completions", "DEEPSEEK_API_KEY", os.getenv("DEEPSEEK_MODEL", "deepseek-chat")),
+        "mistral": ("https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY", os.getenv("MISTRAL_MODEL", "mistral-small-latest")),
+        "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")),
         "ollama_cloud": ("https://ollama.com/api/chat", "OLLAMA_API_KEY", os.getenv("OLLAMA_CLOUD_MODEL", "qwen2.5:7b")),
     }.get(p)
     if not cfg:

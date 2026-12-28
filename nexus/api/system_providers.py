@@ -1,13 +1,47 @@
 """System Provider & Deliverability Router — keeps server.py modular."""
 from __future__ import annotations
 
+import os
 from typing import Any
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
 
-from nexus.core.env_providers import get_configured_providers, validate_all_providers
+from nexus.core.env_providers import SUPPORTED_LLM_PROVIDERS, get_configured_providers, validate_all_providers
 from nexus.core.email_guard import get_email_health_stats, sanitize_mau_db_emails
 
 router = APIRouter(tags=["system_providers"])
+
+
+class AiModeReq(BaseModel):
+    local_only: bool = True
+    active_provider: str = "ollama"
+
+
+@router.get("/api/system/ai-mode")
+def api_get_ai_mode() -> dict[str, Any]:
+    """Return active AI routing mode (local-only Ollama vs cloud provider)."""
+    local_only = os.getenv("AIDEVEN_SOVEREIGN_LOCAL_ONLY", "").strip().lower() in ("1", "true", "yes")
+    active = (os.getenv("AIDEVEN_ACTIVE_PROVIDER") or "ollama").strip().lower()
+    return {
+        "ok": True,
+        "local_only": local_only,
+        "active_provider": "ollama" if local_only else active,
+        "supported_providers": list(SUPPORTED_LLM_PROVIDERS),
+    }
+
+
+@router.post("/api/system/ai-mode")
+def api_set_ai_mode(req: AiModeReq) -> dict[str, Any]:
+    """Switch runtime between local-only Ollama and any supported online AI provider."""
+    provider = (req.active_provider or "ollama").strip().lower()
+    if provider not in SUPPORTED_LLM_PROVIDERS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported provider '{provider}'. Choose one of: {', '.join(SUPPORTED_LLM_PROVIDERS)}",
+        )
+    os.environ["AIDEVEN_SOVEREIGN_LOCAL_ONLY"] = "true" if req.local_only else "false"
+    os.environ["AIDEVEN_ACTIVE_PROVIDER"] = "ollama" if req.local_only else provider
+    return api_get_ai_mode()
 
 
 @router.get("/api/system/providers")

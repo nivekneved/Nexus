@@ -9,15 +9,18 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import threading
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 ADDONS_DIR = ROOT_DIR / "addons"
 
 _REQUIRED_KEYS = ("id", "name", "version")
+_ENABLED_LOCK = threading.Lock()
+_ENABLED_CACHE: dict[str, bool] = {}
 
 
 def _load_module_from_path(mod_name: str, file_path: Path):
@@ -76,10 +79,36 @@ def discover_addons() -> list[dict[str, Any]]:
     return addons
 
 
+def is_addon_enabled(addon_id: str) -> bool:
+    """Return cached runtime enabled state for an addon (updated on toggle)."""
+    with _ENABLED_LOCK:
+        if addon_id in _ENABLED_CACHE:
+            return _ENABLED_CACHE[addon_id]
+    for addon in discover_addons():
+        if addon["id"] == addon_id:
+            with _ENABLED_LOCK:
+                _ENABLED_CACHE[addon_id] = bool(addon["enabled"])
+            return bool(addon["enabled"])
+    return False
+
+
+def _make_addon_enabled_guard(addon_id: str):
+    """FastAPI dependency that blocks requests immediately when an addon is disabled."""
+    def _guard() -> None:
+        if not is_addon_enabled(addon_id):
+            raise HTTPException(
+                status_code=503,
+                detail=f"Addon '{addon_id}' is currently disabled.",
+            )
+    return _guard
+
+
 def mount_addons(app: FastAPI) -> list[str]:
-    """Mount FastAPI `router` objects from all enabled addons onto `app`."""
+    """Mount FastAPI `router` objects from all enabled addons onto `app` with live enable guard."""
     mounted: list[str] = []
     for addon in discover_addons():
+        with _ENABLED_LOCK:
+            _ENABLED_CACHE[addon["id"]] = bool(addon["enabled"])
         if not addon["enabled"]:
             continue
         router_path = Path(addon["path"]) / addon["router_file"]
@@ -88,7 +117,7 @@ def mount_addons(app: FastAPI) -> list[str]:
         mod = _load_module_from_path(f"addons.{addon['id']}.router", router_path)
         router = getattr(mod, "router", None) if mod else None
         if router is not None:
-            app.include_router(router)
+            app.include_router(router, dependencies=[Depends(_make_addon_enabled_guard(addon["id"]))])
             mounted.append(addon["id"])
     return mounted
 
@@ -117,6 +146,8 @@ def set_addon_enabled(addon_id: str, enabled: bool) -> dict[str, Any]:
             data = json.loads(manifest_path.read_text(encoding="utf-8"))
             data["enabled"] = bool(enabled)
             manifest_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+            with _ENABLED_LOCK:
+                _ENABLED_CACHE[addon_id] = bool(enabled)
             return {"ok": True, "id": addon_id, "enabled": bool(enabled)}
     return {"ok": False, "error": f"Addon '{addon_id}' not found"}
 

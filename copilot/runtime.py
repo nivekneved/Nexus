@@ -511,11 +511,18 @@ def chat_ollama(prompt: str, model: str | None = None, mode: str | None = None) 
 
 def chat(prompt: str, provider: str | None = None, model: str | None = None, mode: str | None = None) -> dict[str, Any]:
     """Unified local-first chat router honoring AIDEVEN_SOVEREIGN_LOCAL_ONLY and all configured .env providers."""
-    chosen = (provider or "ollama").lower()
+    chosen = (provider or os.getenv("AIDEVEN_ACTIVE_PROVIDER") or "ollama").strip().lower()
     if not is_sovereign_local_only():
         if chosen == "gemini":
             return chat_gemini(prompt, model=model)
-        if chosen in ("openai", "deepseek", "ollama_cloud"):
+        if chosen == "anthropic":
+            from nexus.core.env_providers import call_anthropic
+            from copilot.deven_mind import audit_deven_alignment
+            res = call_anthropic(prompt, system=load_system_prompt(), model=model)
+            if res.get("ok"):
+                res["deven_alignment"] = audit_deven_alignment(res.get("text", ""))
+            return res
+        if chosen in ("openai", "xai", "deepseek", "mistral", "openrouter", "ollama_cloud"):
             from nexus.core.env_providers import call_openai_compat
             from copilot.deven_mind import audit_deven_alignment
             res = call_openai_compat(chosen, prompt, system=load_system_prompt(), model=model)

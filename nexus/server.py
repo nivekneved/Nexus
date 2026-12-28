@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-aiDeven — First 100% Mauritian-First Sovereign AI & Executive Platform Server
+aiDeven — Local-First Business Operations OS & Multi-Provider AI Orchestrator
 -----------------------------------------------------------------------------
 Created in Mauritius by Karuna Deven Pawaray (English · Français · Kreol Morisien).
 Mounts:
@@ -63,7 +63,13 @@ app = FastAPI(title="aiDeven — Unified Sovereign AI Executive Platform", versi
 # your browser (DNS-rebinding + cross-site request forgery protection).
 # Only requests addressed to this machine, from aiDeven's own pages, are accepted.
 # ---------------------------------------------------------------------------
-_ALLOWED_HOSTS = {"127.0.0.1", "localhost", "::1", "testserver"} | {
+_IS_PROD = os.getenv("AIDEVEN_ENV", "").strip().lower() == "production"
+_COOKIE_SECURE = os.getenv("AIDEVEN_COOKIE_SECURE", "").strip().lower() in ("1", "true", "yes") or (
+    os.getenv("AIDEVEN_COOKIE_SECURE") is None and _IS_PROD
+)
+_ALLOWED_HOSTS = {"127.0.0.1", "localhost", "::1"} | (
+    set() if _IS_PROD else {"testserver"}
+) | {
     h.strip().lower() for h in os.getenv("AIDEVEN_ALLOWED_HOSTS", "").split(",") if h.strip()
 }
 
@@ -119,7 +125,7 @@ async def _localhost_shield(request: _Request, call_next):
             if o_host not in _ALLOWED_HOSTS:
                 return _JSONResponse({"ok": False, "error": "Cross-site request blocked"}, status_code=403)
         if (
-            host != "testserver"
+            (_IS_PROD or host != "testserver")
             and path_lower.startswith("/api/")
             and not any(path_lower.startswith(p) for p in _AUTH_EXEMPT_PREFIXES)
         ):
@@ -165,13 +171,13 @@ llm_recorder = LLMRecorder(log_path=ROOT_DIR / "data" / "llm_calls.jsonl")
 notifier = MaskedNotifier()
 llm_pool = LLMPool(
     profiles=[
+        LLMProfile(name="local-tool", provider="ollama", model=os.getenv("OLLAMA_TOOL_MODEL", "qwen2.5:1.5b"), base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")),
+        LLMProfile(name="local-fast", provider="ollama", model=os.getenv("OLLAMA_FAST_MODEL", "qwen2.5:0.5b"), base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")),
         LLMProfile(name="primary-fast", provider="gemini", model=os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash"), api_key_env="GEMINI_API_KEY"),
         LLMProfile(name="primary-pro", provider="gemini", model=os.getenv("GEMINI_MODEL", "gemini-2.5-pro"), api_key_env="GEMINI_API_KEY"),
         LLMProfile(name="openai-mini", provider="openai", model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"), api_key_env="OPENAI_API_KEY"),
         LLMProfile(name="deepseek-chat", provider="deepseek", model=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"), api_key_env="DEEPSEEK_API_KEY"),
         LLMProfile(name="ollama-cloud", provider="ollama_cloud", model=os.getenv("OLLAMA_CLOUD_MODEL", "qwen2.5:7b"), api_key_env="OLLAMA_API_KEY"),
-        LLMProfile(name="local-tool", provider="ollama", model=os.getenv("OLLAMA_TOOL_MODEL", "qwen2.5:1.5b"), base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")),
-        LLMProfile(name="local-fast", provider="ollama", model=os.getenv("OLLAMA_FAST_MODEL", "qwen2.5:0.5b"), base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")),
     ],
     rotate=False,
 )
@@ -235,7 +241,7 @@ def dashboard() -> HTMLResponse:
         value=_LOCAL_SESSION_TOKEN,
         httponly=True,
         samesite="strict",
-        secure=False,
+        secure=_COOKIE_SECURE,
         path="/",
     )
     return resp

@@ -1,7 +1,9 @@
-# aiDeven Autonomous Enterprise Operating System
+# aiDeven — Local-First Business Operations OS
 
-**aiDeven** is a local-first, white-labelable, zero-fabrication AI Business Operating System (`UTC+4`, `MUR / Rs`).
-It enforces total separation of concerns (**Data** in `nexus/data/` & `nexus/static/data/`, **HTTP/Business Logic** in `nexus/api/` & `nexus/core/`, **UI Design** in `nexus/static/css/`, `partials/`, & `js/`), `<= 700`-line modular files across the entire codebase, local Ollama inference (`copilot/runtime.py`), **21 executable skills** (`skills/`), **3 pluggable addons** (`addons/`), **11 Chief-of-Staff diagnostic functions** (`/api/chief/*`), and **94 automated tests** (including Playwright E2E).
+**aiDeven** is a self-hosted, white-labelable Business Operations OS (`UTC+4`, `MUR / Rs`) combining local SQLite CRM/billing/uptime management with a multi-provider AI orchestrator.
+It does **not** train custom foundation model weights — inference runs via local **Ollama** (default) or optional cloud APIs (Gemini, OpenAI, DeepSeek, Ollama Cloud), which can be blocked via `AIDEVEN_SOVEREIGN_LOCAL_ONLY=true`.
+
+Key specs: separated **Data** (`nexus/data/`, `nexus/static/data/`), **API/Logic** (`nexus/api/`, `nexus/core/`), and **UI** (`nexus/static/css/`, `partials/`, semantic JS modules), `<= 700`-line file cap, **21 skills** (`skills/`), **7 pluggable addons** (`addons/` with live `503` disable guard), **11 diagnostic functions** (`/api/chief/*`), and **96 automated tests**.
 
 ## Master Documentation (`docs/`)
 1. [**01_PARTNER_OATH_AND_LEGACY.md**](docs/01_PARTNER_OATH_AND_LEGACY.md) — Executive mandate and legacy pact.

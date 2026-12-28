@@ -204,6 +204,17 @@
       <div class="partner-dock" id="partnerDock">
         <span class="dock-drag-handle" id="dockDragHandle" title="Drag anywhere on screen">::</span>
         <button type="button" class="dock-ctrl-btn dock-min-only" onclick="toggleDockMinimize(false)" title="Expand chat bar">aiDeven · Open</button>
+        <select id="partnerProviderSelect" class="dock-full-only" aria-label="AI Provider Mode" onchange="selectAiModeProvider(this.value)" style="background:var(--bg-card); color:var(--accent); border:1px solid var(--border); border-radius:999px; padding:6px 10px; font-size:0.75rem; font-weight:600; outline:none; cursor:pointer; flex-shrink:0; max-width:170px;">
+          <option value="ollama">Local Only (Ollama)</option>
+          <option value="gemini">Cloud: Gemini</option>
+          <option value="openai">Cloud: ChatGPT (OpenAI)</option>
+          <option value="anthropic">Cloud: Claude (Anthropic)</option>
+          <option value="xai">Cloud: Grok (xAI)</option>
+          <option value="deepseek">Cloud: DeepSeek</option>
+          <option value="mistral">Cloud: Mistral</option>
+          <option value="openrouter">Cloud: OpenRouter</option>
+          <option value="ollama_cloud">Cloud: Ollama Cloud</option>
+        </select>
         <select id="partnerModelSelect" class="dock-full-only" aria-label="Local Ollama Model" onchange="selectLocalOllamaModel(this.value)" style="background:var(--bg-card); color:var(--accent); border:1px solid var(--border); border-radius:999px; padding:6px 10px; font-size:0.75rem; font-weight:600; outline:none; cursor:pointer; flex-shrink:0; max-width:190px;">
           <option value="">Auto (Best Local)</option>
         </select>

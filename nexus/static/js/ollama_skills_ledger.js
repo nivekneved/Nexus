@@ -1,4 +1,5 @@
 async function loadLocalOllamaModels() {
+  if (typeof loadAiModeSelector === 'function') loadAiModeSelector();
   const sel = document.getElementById('partnerModelSelect');
   if (!sel) return;
   try {
