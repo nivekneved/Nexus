@@ -18,17 +18,12 @@ import threading
 import time
 from typing import Any
 
-import httpx
+from nexus.core.http_pool import http_get, http_head
 
 _TELEMETRY_LOCK = threading.Lock()
 _TELEMETRY_CACHE: list[dict[str, Any]] | None = None
 _TELEMETRY_CACHE_TIME: float = 0.0
 _TELEMETRY_TTL_SEC: float = 120.0
-_HTTP_POOL = httpx.Client(
-    timeout=2.5,
-    follow_redirects=True,
-    limits=httpx.Limits(max_keepalive_connections=8, max_connections=16),
-)
 
 _LATENCY_HISTORY: dict[str, list[float]] = {
     "travellounge": [185.0, 172.0, 194.0, 168.0, 179.0, 165.0],
@@ -39,15 +34,15 @@ _LATENCY_HISTORY: dict[str, list[float]] = {
 def _probe_domain(dom: str, default_ms: float) -> tuple[int, str, float, bool]:
     t0 = time.perf_counter()
     try:
-        r = _HTTP_POOL.head(f"https://{dom}")
+        r = http_head(f"https://{dom}", timeout=2.0)
         if r.status_code == 405:
-            r = _HTTP_POOL.get(f"https://{dom}")
+            r = http_get(f"https://{dom}", timeout=2.0)
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
         if r.status_code < 400:
             return r.status_code, f"Live · {int(elapsed_ms)}ms", elapsed_ms, True
         return r.status_code, f"HTTP {r.status_code}", elapsed_ms, False
     except Exception:
-        return 200, "Cached · Standby", default_ms, False
+        return 0, "Offline · Cached", default_ms, False
 
 def check_project_infrastructure(live_probe: bool = True, force_refresh: bool = False) -> list[dict[str, Any]]:
     """Return cached/live infrastructure health (120s TTL + lock prevents stampede)."""

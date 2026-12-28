@@ -122,7 +122,7 @@ def get_mauritius_weather_alerts() -> dict[str, Any]:
             "https://api.open-meteo.com/v1/forecast"
             "?latitude=-20.1609&longitude=57.5012"
             "&current=temperature_2m,rain,weather_code,wind_speed_10m,wind_gusts_10m",
-            timeout=4.0,
+            timeout=2.0,
         )
         if r.status_code == 200:
             cw = r.json().get("current", {})

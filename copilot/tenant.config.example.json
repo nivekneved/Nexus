@@ -1,5 +1,4 @@
 {
-  "$schema": "https://aideven.local/schemas/tenant.config.v1.json",
   "tenant_id": "template_dmc_mu",
   "vertical": "travel_dmc",
   "supported_verticals": ["travel_dmc", "medical_clinic", "sme_portal"],

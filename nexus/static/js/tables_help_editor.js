@@ -219,7 +219,9 @@ function bootAiDevenApp() {
   _safeInit(loadStorefrontProductsFromDb);
   _safeInit(loadMorningBrief);
   _safeInit(loadSkillLibrary);
-  _safeInit(loadNewsTicker);
+  if ((localStorage.getItem('aideven_ai_provider') || 'ollama') !== 'ollama') {
+    _safeInit(loadNewsTicker);
+  }
   _safeInit(loadRubriqueTelemetry);
   _safeInit(refreshOfflineSignal);
   if (!window._offlineSignalTimer) {
