@@ -1,15 +1,16 @@
 """
 Settings & API Keys Workspace Router (/api/system/settings).
-Never returns raw secret values; uses atomic quoted .env writes.
+Never returns raw secret values; uses atomic quoted .env writes and owner RBAC.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from nexus.core.env_settings import get_settings_payload, save_settings_updates
+from nexus.core.rbac import require_role
 from nexus.core.tenant_config import load_tenant_config, save_tenant_config
 
 router = APIRouter(tags=["settings"])
@@ -30,7 +31,10 @@ def api_get_settings() -> dict[str, Any]:
 
 
 @router.post("/api/system/settings")
-def api_save_settings(req: SettingsSaveReq) -> dict[str, Any]:
+def api_save_settings(
+    req: SettingsSaveReq,
+    _role: str = Depends(require_role("owner")),
+) -> dict[str, Any]:
     """Validate and persist .env keys/tokens and optional tenant config."""
     res = save_settings_updates(req.updates, req.clear_keys)
     if not res.get("ok"):

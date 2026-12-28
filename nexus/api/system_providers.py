@@ -8,7 +8,9 @@ from pydantic import BaseModel
 
 from nexus.core.env_providers import SUPPORTED_LLM_PROVIDERS, get_configured_providers, validate_all_providers
 from nexus.core.email_guard import get_email_health_stats, sanitize_mau_db_emails
+from nexus.core.llm_router import probe_llm_provider_health
 from nexus.core.ops_readiness import check_env_readiness
+from nexus.data.billing_ops import get_cashflow_reconciliation_report
 
 router = APIRouter(tags=["system_providers"])
 
@@ -17,6 +19,18 @@ router = APIRouter(tags=["system_providers"])
 def api_system_readiness() -> dict[str, Any]:
     """Return safe pre-flight environment readiness diagnostics (no secrets exposed)."""
     return check_env_readiness()
+
+
+@router.get("/api/system/llm-health")
+def api_system_llm_health() -> dict[str, Any]:
+    """Probe local Ollama / configured LLM provider health on demand."""
+    return probe_llm_provider_health()
+
+
+@router.get("/api/system/reconciliation")
+def api_system_reconciliation() -> dict[str, Any]:
+    """Return ledger vs invoices cashflow reconciliation summary."""
+    return get_cashflow_reconciliation_report()
 
 
 class AiModeReq(BaseModel):
