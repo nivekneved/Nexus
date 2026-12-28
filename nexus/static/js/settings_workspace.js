@@ -72,9 +72,8 @@ function markSettingClear(key) {
   _setSettingsStatus(`Marked ${key} for clearing. Click Save Settings to apply.`, false);
 }
 
-async function openSettingsWorkspace(btn) {
+function openSettingsWorkspace(btn) {
   showWorkspace('ws-settings', btn);
-  await loadSettingsWorkspace();
 }
 
 async function loadSettingsWorkspace() {
