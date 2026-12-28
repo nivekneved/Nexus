@@ -520,20 +520,41 @@ function _buildPcdNextPaymentHtml(np, npAmountTxt) {
     </div>`;
 }
 
+function _splitTopLevel(str, sep) {
+  const out = []; let depth = 0, buf = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (ch === sep && depth === 0) { if (buf.trim()) out.push(buf.trim()); buf = ''; }
+    else buf += ch;
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out;
+}
+
 function _formatPcdStoryHtml(rawText) {
-  const txt = String(rawText || '').trim();
+  const txt = String(rawText || '').trim().replace(/\bRemaining\s+(?=Year \d+ Scope Balance)/gi, 'Remaining ');
   if (!txt) return '';
   const chunks = txt
-    .replace(/\s+(?=(?:Year \d+ Scope|Payment Timeline|Remaining [^:]{3,40}:|Delivered Milestones|\(\d+\)\s))/g, '\n')
-    .split(/\n+/)
-    .map(s => s.trim())
-    .filter(Boolean);
+    .replace(/\s+(?=(?:Year \d+ Scope(?!\s+Balance)|Payment Timeline|Remaining Year \d+ Scope Balance|Delivered Milestones|\(\d+\)\s))/g, '\n')
+    .split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const ulStyle = 'margin:4px 0 10px 18px; padding:0; list-style:disc; color:var(--text);';
+  const liStyle = 'margin:0 0 4px; line-height:1.45;';
+  const renderSection = (head, body, sep) => {
+    const items = _splitTopLevel(body.replace(/\.$/, ''), sep);
+    return `<div style="margin:0 0 10px;"><strong style="color:var(--gold);">${escHtml(head)}</strong>`
+      + `<ul style="${ulStyle}">${items.map(it => `<li style="${liStyle}">${escHtml(it)}</li>`).join('')}</ul></div>`;
+  };
   return chunks.map(line => {
-    const isBullet = /^\(\d+\)\s/.test(line) || /^[-•]\s/.test(line);
+    const mScope = line.match(/^(Year \d+ Scope(?!\s+Balance)[^:]*:)\s*(.+)$/i);
+    if (mScope) return renderSection(mScope[1], mScope[2], ',');
+    const mPay = line.match(/^(Payment Timeline[^:]*:)\s*(.+)$/i);
+    if (mPay) return renderSection(mPay[1], mPay[2], ';');
+    const mBul = line.match(/^(?:\(\d+\)|[-•])\s*(.+)$/);
+    if (mBul) return `<ul style="${ulStyle} margin-top:0; margin-bottom:6px;"><li style="${liStyle}">${escHtml(mBul[1])}</li></ul>`;
     const escaped = escHtml(line).replace(/^([^:]{3,55}:)/, '<strong style="color:var(--gold);">$1</strong>');
-    return isBullet
-      ? `<div style="margin:0 0 6px 10px; padding-left:10px; border-left:2px solid var(--border);">${escaped}</div>`
-      : `<p style="margin:0 0 10px;">${escaped}</p>`;
+    return `<p style="margin:0 0 8px;">${escaped}</p>`;
   }).join('');
 }
 
