@@ -29,6 +29,7 @@ nexus/static/data/*
 !nexus/static/data/ui_help.json
 !nexus/static/data/onboarding_guides.json
 eboxdatabase*.csv
+place_files_here/
 nexus/memory/
 nexus/.open-wa/
 legacy_box/
