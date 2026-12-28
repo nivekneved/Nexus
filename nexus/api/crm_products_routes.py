@@ -484,6 +484,33 @@ def prune_safe_contacts(req: ClientBatchDeleteReq) -> dict[str, Any]:
     return {"ok": True, "pruned_count": pruned}
 
 
+@router.get("/api/clients/platinum-export")
+def export_qualified_b2b_csv(tier: str = "platinum"):
+    """Download DPA-safe scored Platinum/Gold/All Mauritius B2B targets as CSV."""
+    import csv
+    import io
+    from fastapi.responses import Response
+
+    safe_tier = tier.strip().lower() if tier.strip().lower() in ("platinum", "gold", "all") else "platinum"
+    rows = crm_repo.list_qualified_b2b_targets(tier=safe_tier)
+    fields = [
+        "tier", "score", "id", "legal_name", "brn", "vat_no",
+        "district", "emails", "phones", "whatsapp", "domains",
+        "social_links", "enrichment_source",
+    ]
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore")
+    writer.writeheader()
+    for r in rows:
+        writer.writerow(r)
+    filename = f"{safe_tier}_mu_targets.csv"
+    return Response(
+        content=("\ufeff" + buf.getvalue()).encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 @router.post("/api/clients/batch-delete")
 def batch_delete_clients(req: ClientBatchDeleteReq) -> dict[str, Any]:
     """Delete multiple client records from active mau.db."""

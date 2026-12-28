@@ -208,3 +208,43 @@ def list_recent_messages(limit: int = 200, db_path: Path = MAU_DB) -> list[dict[
         (int(limit),),
         db_path=db_path,
     )
+
+
+def list_qualified_b2b_targets(tier: str = "platinum", db_path: Path | None = None) -> list[dict[str, Any]]:
+    """Return scored DPA-safe Mauritius B2B targets from entities (platinum, gold, or all)."""
+    target_db = db_path or get_mau_db_path()
+    mode = (tier or "platinum").strip().lower()
+    if mode == "platinum":
+        extra = "AND COALESCE(TRIM(brn),'') != ''"
+    elif mode == "gold":
+        extra = "AND COALESCE(TRIM(brn),'') = ''"
+    else:
+        extra = ""
+    rows = fetch_all(
+        f"""
+        SELECT id, legal_name, brn, vat_no, district, phones, emails, whatsapp,
+               domains, social_links, enrichment_source
+        FROM entities
+        WHERE COALESCE(TRIM(emails),'') != ''
+          AND COALESCE(TRIM(phones),'') != ''
+          AND COALESCE(TRIM(domains),'') != ''
+          {extra}
+        ORDER BY legal_name COLLATE NOCASE ASC
+        """,
+        db_path=target_db,
+    )
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        score = 65
+        if (r.get("brn") or "").strip():
+            score += 15
+        if (r.get("vat_no") or "").strip():
+            score += 10
+        if (r.get("whatsapp") or "").strip():
+            score += 5
+        if (r.get("social_links") or "").strip():
+            score += 5
+        row_tier = "PLATINUM" if (r.get("brn") or "").strip() else "GOLD"
+        out.append({"tier": row_tier, "score": score, **r})
+    out.sort(key=lambda x: (-x["score"], (x.get("legal_name") or "").lower()))
+    return out
