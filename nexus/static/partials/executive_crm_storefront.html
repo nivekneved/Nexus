@@ -25,18 +25,16 @@
               </div>
             </div>
 
-            <!-- Tile 3: Proprietary Assets -->
+            <!-- Tile 3: Proprietary Assets & Average Retainer SLA -->
             <div class="card" style="padding:14px; background:rgba(255,255,255,0.02); border:1px solid var(--border); cursor:pointer;" onclick="showWorkspace('ws-ebook-storefront', this)" title="Click to open Product Management Studio">
               <div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;" class="mono">PROPRIETARY PORTFOLIO ↗</div>
               <div style="font-size:1.35rem; font-weight:700; color:#fff; margin:4px 0 2px;" class="mono" id="telProdCount">—</div>
               <div style="font-size:0.72rem; color:var(--muted);">Single source: mau.db ↗</div>
-            </div>
-
-            <!-- Tile 4: Average Retainer SLA -->
-            <div class="card" style="padding:14px; background:rgba(255,255,255,0.02); border:1px solid var(--border); cursor:pointer;" onclick="showWorkspace('ws-ebook-storefront', this)" title="Click to view retainer breakdown">
-              <div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;" class="mono">AVERAGE RETAINER SLA ↗</div>
-              <div style="font-size:1.35rem; font-weight:700; color:#fff; margin:4px 0 2px;" class="mono" id="telAvgRetainer">—</div>
-              <div style="font-size:0.72rem; color:var(--muted);">Live from products_catalog ↗</div>
+              <div style="font-size:0.72rem; color:var(--text); margin-top:8px; padding-top:8px; border-top:1px solid var(--border); line-height:1.4;" class="mono">
+                <div style="color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; font-size:0.68rem;">Average Retainer SLA</div>
+                <div style="font-weight:700; color:#fff; font-size:0.95rem; margin:2px 0;" id="telAvgRetainer">—</div>
+                <div style="color:var(--muted);">Live from products_catalog ↗</div>
+              </div>
             </div>
 
             <!-- Tile 5: CRM & OSINT Telemetry -->
@@ -44,6 +42,7 @@
               <div style="font-size:0.72rem; color:var(--emerald); text-transform:uppercase; letter-spacing:0.05em;" class="mono">CRM &amp; OSINT READINESS ↗</div>
               <div style="font-size:1.35rem; font-weight:700; color:#fff; margin:4px 0 2px;" class="mono" id="telCrmTotal">—</div>
               <div style="font-size:0.72rem; color:var(--muted);" id="telCrmSub">Loading live counts...</div>
+              <div id="telCrmVipBreakdown" style="font-size:0.71rem; color:var(--text); margin-top:8px; padding-top:8px; border-top:1px solid var(--border); line-height:1.45;" class="mono">Loading lists...</div>
             </div>
 
             <!-- Tile 6: Live Website Status -->

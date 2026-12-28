@@ -371,6 +371,14 @@ async function loadRubriqueTelemetry() {
       setText('telAvgRetainer', `Rs ${Number(m.avg_retainer_mur).toLocaleString()} MUR/mo`);
       setText('telCrmTotal', `${Number(m.entities_total).toLocaleString()} Entities`);
       setText('telCrmSub', `${Number(m.osint_ready).toLocaleString()} OSINT-ready · ${Number(m.missing_socials).toLocaleString()} need socials`);
+      const vipEl = document.getElementById('telCrmVipBreakdown');
+      if (vipEl) {
+        const fmt = (n) => Number(n || 0).toLocaleString();
+        vipEl.innerHTML =
+          `<div><strong>MU B2B:</strong> ${fmt(m.entities_phones)} tel · ${fmt(m.entities_emails)} email · ${fmt(m.entities_brn)} BRN</div>` +
+          `<div><strong>Intl/Africa:</strong> ${fmt(m.intl_total)} (${fmt(m.intl_phones)} tel)</div>` +
+          `<div><strong>Archive:</strong> ${fmt(m.safe_total)} · <strong>MRA VAT:</strong> ${fmt(m.mra_vat_total)}</div>`;
+      }
 
       const pulseEl = document.getElementById('telEnginePulse');
       if (pulseEl) {

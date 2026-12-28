@@ -28,8 +28,33 @@ def get_dashboard_metrics_raw(db_path: Path = MAU_DB) -> dict[str, Any]:
     prod_rows = fetch_all("SELECT type, retainer_mur FROM products_catalog", db_path=db_path)
     kreol_count = int((fetch_one("SELECT COUNT(*) AS c FROM kreol_dict", db_path=db_path) or {}).get("c") or 0)
     hom_rules_count = int((fetch_one("SELECT COUNT(*) AS c FROM human_operating_manual", db_path=db_path) or {}).get("c") or 0)
+    entities_phones = int((fetch_one("SELECT COUNT(*) AS c FROM entities WHERE coalesce(trim(phones),'') != ''", db_path=db_path) or {}).get("c") or 0)
+    entities_emails = int((fetch_one("SELECT COUNT(*) AS c FROM entities WHERE coalesce(trim(emails),'') != ''", db_path=db_path) or {}).get("c") or 0)
+    entities_domains = int((fetch_one("SELECT COUNT(*) AS c FROM entities WHERE coalesce(trim(domains),'') != ''", db_path=db_path) or {}).get("c") or 0)
+    entities_brn = int((fetch_one("SELECT COUNT(*) AS c FROM entities WHERE coalesce(trim(brn),'') != ''", db_path=db_path) or {}).get("c") or 0)
+    try:
+        intl_total = int((fetch_one("SELECT COUNT(*) AS c FROM international_entities", db_path=db_path) or {}).get("c") or 0)
+        intl_phones = int((fetch_one("SELECT COUNT(*) AS c FROM international_entities WHERE coalesce(trim(phones),'') != ''", db_path=db_path) or {}).get("c") or 0)
+    except Exception:
+        intl_total, intl_phones = 0, 0
+    try:
+        safe_total = int((fetch_one("SELECT COUNT(*) AS c FROM safe_contacts", db_path=db_path) or {}).get("c") or 0)
+    except Exception:
+        safe_total = 0
+    try:
+        mra_vat_total = int((fetch_one("SELECT COUNT(*) AS c FROM mra_vat_registry", db_path=db_path) or {}).get("c") or 0)
+    except Exception:
+        mra_vat_total = 0
     return {
         "entities_total": entities_total,
+        "entities_phones": entities_phones,
+        "entities_emails": entities_emails,
+        "entities_domains": entities_domains,
+        "entities_brn": entities_brn,
+        "intl_total": intl_total,
+        "intl_phones": intl_phones,
+        "safe_total": safe_total,
+        "mra_vat_total": mra_vat_total,
         "osint_ready": osint_ready,
         "missing_socials": missing_socials,
         "tx_count": int(tx_row.get("cnt") or 0),
