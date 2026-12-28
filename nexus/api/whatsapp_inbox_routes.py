@@ -182,12 +182,16 @@ def api_whatsapp_draft_reply(payload: dict[str, str]) -> dict[str, Any]:
     name = (payload.get("chat_name") or jid).strip()
     if not jid and not name:
         raise HTTPException(status_code=400, detail="chat_jid or chat_name is required")
-    deal_db = ROOT_DIR / "local_ai" / "mau.db"
+    from nexus.core.db_path import get_mau_db_path
+    from nexus.core.tenant_config import get_operator_name
+
+    deal_db = get_mau_db_path()
+    operator = get_operator_name() or "the operator"
     rows = inbox_repo.list_thread_messages(jid=jid, name=name, limit=10, db_path=deal_db)
     rows.reverse()
     transcript = "\n".join(f"[{r['iso_time']}] {r['sender_name'] or r['direction']}: {r['body']}" for r in rows)
     prompt = (
-        f"Draft ONE short, natural WhatsApp reply from Deven Pawaray to {name} based on this thread. "
+        f"Draft ONE short, natural WhatsApp reply from {operator} to {name} based on this thread. "
         f"Match their language (English, French, or Mauritian Kreol). Output ONLY the reply text, no quotes or commentary.\n\n{transcript}"
     )
     try:

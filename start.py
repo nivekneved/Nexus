@@ -30,12 +30,13 @@ if __name__ == "__main__":
     host = os.getenv("AIDEVEN_HOST", "127.0.0.1")
     port = int(os.getenv("AIDEVEN_PORT", "8000"))
     is_prod = os.getenv("AIDEVEN_PROD", "0") == "1"
-    print(f"Launching aiDeven Sovereign Command Center at http://{host}:{port} ({'PROD' if is_prod else 'DEV'})")
+    dev_reload = (not is_prod) and (os.getenv("AIDEVEN_DEV_RELOAD", "0") == "1")
+    print(f"Launching aiDeven Sovereign Command Center at http://{host}:{port} ({'PROD' if is_prod else 'DEV'}{', reload' if dev_reload else ''})")
     uvicorn.run(
         "nexus.server:app",
         host=host,
         port=port,
-        reload=not is_prod,
-        reload_dirs=[str(ROOT / "nexus"), str(ROOT / "copilot"), str(ROOT / "skills"), str(ROOT / "local_ai"), str(ROOT / "addons")] if not is_prod else None,
+        reload=dev_reload,
+        reload_dirs=[str(ROOT / "nexus"), str(ROOT / "copilot"), str(ROOT / "skills"), str(ROOT / "local_ai"), str(ROOT / "addons")] if dev_reload else None,
         access_log=not is_prod,
     )

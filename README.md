@@ -3,7 +3,7 @@
 **aiDeven** is a self-hosted, white-labelable Business Operations OS (`UTC+4`, `MUR / Rs`) combining local SQLite CRM/billing/uptime management with a multi-provider AI orchestrator.
 It does **not** train custom foundation model weights — inference runs via local **Ollama** (default) or optional cloud APIs (Gemini, OpenAI, DeepSeek, Ollama Cloud), which can be blocked via `AIDEVEN_SOVEREIGN_LOCAL_ONLY=true`.
 
-Key specs: separated **Data** (`nexus/data/`, `nexus/static/data/`), **API/Logic** (`nexus/api/`, `nexus/core/`), and **UI** (`nexus/static/css/`, `partials/`, semantic JS modules), `<= 700`-line file cap, **21 skills** (`skills/`), **7 pluggable addons** (`addons/` with live `503` disable guard), **11 diagnostic functions** (`/api/chief/*`), and **96 automated tests**.
+Key specs: separated **Data** (`nexus/data/`, `nexus/static/data/`), **API/Logic** (`nexus/api/`, `nexus/core/`), and **UI** (`nexus/static/css/`, `partials/`, semantic JS modules), `<= 700`-line file cap, **21 skills** (`skills/`), **7 pluggable addons** (`addons/` with live `503` disable guard), **11 diagnostic functions** (`/api/chief/*`), **24 test modules** (`tests/`), and a `.bat`-launched first-run onboarding flow (`SETUP_FIRST_TIME.bat` + `#ws-settings` + `/api/system/preflight`).
 
 ## Master Documentation (`docs/`)
 1. [**01_PARTNER_OATH_AND_LEGACY.md**](docs/01_PARTNER_OATH_AND_LEGACY.md) — Executive mandate and legacy pact.

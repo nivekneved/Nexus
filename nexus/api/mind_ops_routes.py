@@ -104,8 +104,8 @@ class JobAutoHuntReq(BaseModel):
 
 class SynergyChainReq(BaseModel):
     goal: str = Field(min_length=2)
-    target_company: str = "Mauritius SME"
-    asset: str = "travellounge"
+    target_company: str = "Prospect"
+    asset: str = ""
 
 
 class GoalLoopReq(BaseModel):
@@ -541,8 +541,11 @@ def api_list_jobs() -> dict[str, Any]:
 
 @router.post("/api/watchdog/real-sla-check")
 def api_real_sla_watchdog() -> dict[str, Any]:
-    """Autonomous SLA Watchdog: Real domain pinging and logging."""
-    domains = ["https://www.med360.mu/", "https://travellounge.mu", "https://ennrevennsourir.org"]
+    """Autonomous SLA Watchdog: Real domain pinging from configured client sites."""
+    from nexus.data import sites_repo
+
+    domains = [str(s.get("health_url") or s.get("url") or "").strip() for s in sites_repo.list_all_sites()]
+    domains = [d for d in domains if d]
     results = []
 
     for d in domains:

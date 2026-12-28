@@ -21,11 +21,11 @@ class Base(DeclarativeBase):
     pass
 
 class BusinessProfile(Base):
-    """Stores the overarching identity and rules of the Sovereign Operator (Karuna Deven Pawaray)."""
+    """Stores the overarching identity and rules of the primary operator."""
     __tablename__ = "business_profiles"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    owner_name: Mapped[str] = mapped_column(String, default="Karuna Deven Pawaray")
+    owner_name: Mapped[str] = mapped_column(String, default="")
     timezone: Mapped[str] = mapped_column(String, default="Indian/Mauritius")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     max_active_clients: Mapped[int] = mapped_column(Integer, default=3)

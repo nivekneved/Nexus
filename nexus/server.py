@@ -4,13 +4,15 @@ aiDeven — Local-First Business Operations OS & Multi-Provider AI Orchestrator
 -----------------------------------------------------------------------------
 Created in Mauritius by Karuna Deven Pawaray (English · Français · Kreol Morisien).
 Mounts:
-  - /                       7-Stage Executive Command Center UI (zero mock numbers)
+  - /                       Workspace Command Center UI (backed by SQLite mau.db)
   - /api/health             Live system health across all subsystems
-  - /api/copilot/*          13-Skill Executive Co-Pilot (trilingual EN / FR / Kreol)
+  - /api/copilot/*          Executive Co-Pilot (trilingual EN / FR / Kreol)
+  - /api/system/settings    Masked .env & white-label tenant config UI
+  - /api/system/preflight   First-run software & environment readiness checks
   - /api/guard/*            aiDeven Guard defensive core (HITL, Pool, Notify)
-  - /api/memory/*           aiDeven local sovereign SQLite memory
-  - /local-ai/*             aiDeven Voice (36,524 Mauritian companies, FTS5, Kreol, Voice)
-  - /api/platform/agents    Verified working autonomous operations agents
+  - /api/memory/*           Local SQLite memory
+  - /local-ai/*             Local directory / FTS5 / Kreol voice app
+  - /api/platform/agents    Autonomous operations agents
 """
 
 from __future__ import annotations

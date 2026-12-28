@@ -82,14 +82,39 @@ def _probe_cli_version(binary: str, args: tuple[str, ...] = ("--version",)) -> t
 def detect_installed_software() -> dict[str, Any]:
     """Inventory installed prerequisite software so setup skips what already exists."""
     sw_guides = (_load_guides().get("software") or {})
+    py_ok = False
+    py_path = ""
+    py_ver = ""
+    py_launcher = shutil.which("py")
+    if py_launcher:
+        ok312, p312, v312 = _probe_cli_version("py", ("-3.12", "--version"))
+        if ok312 and "3.12" in v312:
+            py_ok, py_path, py_ver = True, p312, v312
+    if not py_ok:
+        found_py, p_py, v_py = _probe_cli_version("python", ("--version",))
+        if found_py and "3.12" in v_py:
+            py_ok, py_path, py_ver = True, p_py, v_py
+        elif found_py:
+            py_path, py_ver = p_py, f"{v_py} (requires 3.12)"
+
+    items: list[dict[str, Any]] = [
+        {
+            "id": "python",
+            "label": "Python 3.12",
+            "required": True,
+            "installed": py_ok,
+            "version": py_ver,
+            "path": py_path,
+            "action": "skip" if py_ok else "install_required",
+            "url": "" if py_ok else (sw_guides.get("python_312") or {}).get("url", ""),
+        }
+    ]
     specs = (
-        ("python", "Python 3.12", "python", ("--version",), True, (sw_guides.get("python_312") or {}).get("url", "")),
         ("ollama", "Ollama (Local AI)", "ollama", ("--version",), False, (sw_guides.get("ollama") or {}).get("url", "")),
         ("node", "Node.js (WhatsApp Bridge)", "node", ("--version",), False, (sw_guides.get("nodejs") or {}).get("url", "")),
         ("git", "Git (Updates)", "git", ("--version",), False, "https://git-scm.com/download/win"),
         ("docker", "Docker (Optional)", "docker", ("--version",), False, "https://www.docker.com/products/docker-desktop/"),
     )
-    items: list[dict[str, Any]] = []
     for key, label, binary, args, required, url in specs:
         ok, path, ver = _probe_cli_version(binary, args)
         items.append({
